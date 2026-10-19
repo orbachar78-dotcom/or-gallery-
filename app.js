@@ -570,7 +570,7 @@ function fxTiles(){if(!tileIO)return;[].forEach.call(wall.querySelectorAll(".til
 /* ---------- ambient colour sampled from the hero video ---------- */
 (function(){
   var cv=document.createElement("canvas");cv.width=8;cv.height=5;var cx;try{cx=cv.getContext("2d",{willReadFrequently:true})}catch(e){}
-  if(!cx||!hv)return;var cur=[24,34,44];
+  if(!cx||!hv||!canHover)return; /* phones: no colour sampling - a gradient cannot fade, so every update was a visible jump */var cur=[24,34,44];
   function samp(){if(document.hidden||hv.paused||hv.readyState<2)return;try{cx.drawImage(hv,0,0,8,5);var d=cx.getImageData(0,0,8,5).data,r=0,g=0,b=0,n=0;for(var i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];n++}
     var c=[r/n,g/n,b/n],mx=Math.max(c[0],c[1],c[2])||1,k=Math.min(1.6,150/mx);c=c.map(function(v){return Math.round(Math.min(255,v*k))});
     cur=cur.map(function(v,i){return Math.round(v*0.4+c[i]*0.6)});document.documentElement.style.setProperty("--amb",cur.join(" "))}catch(e){}}
@@ -1596,7 +1596,7 @@ laterNow("a11y",function(){
      scroll back in. A phone browser keeps a drawing surface for everything it might have to show; with a long page that is what runs it out
      of memory. This keeps the cost the same no matter how long the page is. */
   if(!canHover){var zs=[].slice.call(document.querySelectorAll("main > .hero, main > .mq, main > #services, main > #projects, main > .gwrap, main > #about, main > #faq, main > #closing"));
-    if(zs.length){var zio=new IntersectionObserver(function(en){en.forEach(function(x){x.target.classList.toggle("zz",!x.isIntersecting)})},{rootMargin:"220% 0px 220% 0px"});zs.forEach(function(z){zio.observe(z)})}}
+    if(zs.length){var zio=new IntersectionObserver(function(en){en.forEach(function(x){var t=x.target;clearTimeout(t._zzT);if(x.isIntersecting)t.classList.remove("zz");else t._zzT=setTimeout(function(){t.classList.add("zz")},1500)})},{rootMargin:"500% 0px 500% 0px"});zs.forEach(function(z){zio.observe(z)})}}
   /* closing strip and marquee: pause their loops when they leave the screen */
   [["#closing","away"],[".mq","away"]].forEach(function(a){var e=$(a[0]);if(!e)return;e.classList.add(a[1]);new IntersectionObserver(function(en){e.classList.toggle(a[1],!en[0].isIntersecting)},{rootMargin:"80px 0px"}).observe(e)});
 })();
