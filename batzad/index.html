@@ -536,7 +536,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:4px 0}
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.02-1512';
+const VERSION = '2026.12.02-1519';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -769,6 +769,8 @@ function toast(msg, ms) {
 }
 
 const sheets = [];
+// מריץ פעם אחת בפריים הבא — עם גיבוי טיימר למקרה שהדפדפן משהה אנימציות
+function nextFrame(fn) { let done = false; const run = () => { if (!done) { done = true; fn(); } }; try { requestAnimationFrame(run); } catch (e) { /* */ } setTimeout(run, 80); }
 function lockScroll(on) { document.documentElement.style.overflow = on ? 'hidden' : ''; document.body.style.overflow = on ? 'hidden' : ''; }
 // פותח גיליון תחתון. opts: {title, body, left:{label,a}, right:{label,a,strong}, full, cls, onClose, onMount}
 function openSheet(opts) {
@@ -785,7 +787,7 @@ function openSheet(opts) {
   scrim.addEventListener('click', () => { if (!opts.modal) closeSheet(); });
   attachDrag(el);
   lockScroll(true);
-  requestAnimationFrame(() => { scrim.classList.add('on'); el.classList.add('on'); });
+  nextFrame(() => { scrim.classList.add('on'); el.classList.add('on'); });
   if (opts.onMount) { try { opts.onMount(el); } catch (e) { reportError(e); } }
   if (!opts.noFocus) setTimeout(() => { try { el.focus({ preventScroll: true }); } catch (e) { /* */ } }, 50);
   return el;
@@ -817,7 +819,7 @@ function confirmBox(title, text, okLabel, danger) {
     const d = document.createElement('div'); d.className = 'dialog'; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'dlgT');
     d.innerHTML = '<h2 id="dlgT">' + esc(title) + '</h2>' + (text ? '<p>' + text + '</p>' : '') + '<div class="btns"><button class="btn ' + (danger ? 'danger' : '') + '" data-r="1">' + esc(okLabel || 'אישור') + '</button><button class="btn sec" data-r="0">ביטול</button></div>';
     document.body.appendChild(scrim); document.body.appendChild(d);
-    requestAnimationFrame(() => { scrim.classList.add('on'); d.classList.add('on'); });
+    nextFrame(() => { scrim.classList.add('on'); d.classList.add('on'); });
     const done = (v) => { d.classList.remove('on'); scrim.classList.remove('on'); setTimeout(() => { d.remove(); scrim.remove(); }, 250); resolve(v); };
     d.addEventListener('click', (e) => { const b = e.target.closest('[data-r]'); if (b) { e.stopPropagation(); done(b.dataset.r === '1'); } });
     scrim.addEventListener('click', () => done(false));
@@ -1433,11 +1435,14 @@ function playMoneyAnimation(inc, imp) {
       haptic(); close(x);
     });
     window.addEventListener('resize', onResize);
-    requestAnimationFrame(() => {
+    nextFrame(() => {
       ov.classList.add('on');
       layout(); makeBills();
       if (reduceMotion()) { finish(); draw(); return; }
       raf = requestAnimationFrame(frame);
+      // גיבוי: אם הדפדפן השהה את האנימציה — מציגים את התוצאה בכל מקרה
+      const maxT = bills.reduce((m, b) => Math.max(m, b.start + b.dur), 0) + 1500;
+      setTimeout(() => { if (!finished) { finish(); draw(); } }, maxT);
     });
   });
 }
