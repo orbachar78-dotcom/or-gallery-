@@ -1,5 +1,5 @@
 /* בצד — service worker: עובד גם בלי אינטרנט */
-const V = 'batzad-2026.12.02-1603';
+const V = 'batzad-2026.12.02-1615';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'favicon-32.png', 'vendor/pdf-lib.min.js', 'vendor/pdf.min.js', 'vendor/pdf.worker.min.js'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(V).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
