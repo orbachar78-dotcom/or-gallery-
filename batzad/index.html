@@ -764,7 +764,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:4px 0}
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.02-1615';
+const VERSION = '2026.12.02-1617';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -2012,6 +2012,21 @@ function fromAi(j) {
   const d = /^\d{4}-\d{2}-\d{2}$/.test(j.date || '') ? j.date : '';
   return { supplier: String(j.supplier || '').slice(0, 40), date: d, total: num(j.total), vat: num(j.vat), currency: String(j.currency || 'ILS').toUpperCase(), taxInvoice: !!j.taxInvoice, allocation: /\d{9}/.test(String(j.allocationNumber || '')), invoiceNo: String(j.invoiceNumber || '').slice(0, 30), categoryId: cat, confidence: num(j.confidence) || 0.8, notes: [] };
 }
+// זיהוי עם מפתח Claude API (באפליקציה המותקנת, אם הוזן מפתח בהגדרות העוזרת)
+async function apiVision(imgs, textHint) {
+  const content = [];
+  for (const b of imgs.slice(0, 2)) {
+    let blob = b;
+    try { const im = await decodeImage(b); try { blob = await canvasToBlob(drawScaled(im.src, im.w, im.h, 1600), 'image/jpeg', 0.85); } finally { im.done(); } } catch (e) { /* use original */ }
+    const d = await blobToDataURL(blob); content.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: d.slice(d.indexOf(',') + 1) } });
+  }
+  content.push({ type: 'text', text: aiPrompt(textHint) });
+  const res = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': S.settings.aiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model: S.settings.aiModel || AI_MODELS[0][0], max_tokens: 600, messages: [{ role: 'user', content }] }) });
+  if (!res.ok) throw new Error('api ' + res.status);
+  const j = await res.json(); const t = (j.content || []).map((x) => x.text || '').join('');
+  const a = t.indexOf('{'), z = t.lastIndexOf('}'); if (a < 0 || z < a) throw new Error('no json');
+  return JSON.parse(t.slice(a, z + 1));
+}
 // מזהה קובץ אחד שעבר processFile. onStage(text, progress)
 async function recognizeFile(f, onStage) {
   const st = (t, p) => { try { onStage && onStage(t, p); } catch (e) { /* */ } };
@@ -2028,6 +2043,16 @@ async function recognizeFile(f, onStage) {
       if (f.type === 'application/pdf') { if (doc) imgs = await pdfToJpegs(doc, Math.min(2, ai.lim.images.maxCount || 1)); }
       else imgs = [new Blob([f.data], { type: f.type })];
       const j = await ai.s.json(aiPrompt(text), { images: imgs, modelTier: 'default' });
+      if (j && typeof j === 'object') { res = fromAi(j); source = 'ai'; }
+    } catch (e) { res = null; }
+  }
+  if (!res && S.settings.aiKey) {
+    try {
+      st('Claude מזהה את הקבלה…', 0.4);
+      let imgs = [];
+      if (f.type === 'application/pdf') { if (!doc) doc = await pdfOpen(f.data); imgs = await pdfToJpegs(doc, 2); }
+      else imgs = [new Blob([f.data], { type: f.type })];
+      const j = await apiVision(imgs, text);
       if (j && typeof j === 'object') { res = fromAi(j); source = 'ai'; }
     } catch (e) { res = null; }
   }
