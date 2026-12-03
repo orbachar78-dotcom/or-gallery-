@@ -341,6 +341,128 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:4px 0}
 .logo-anim .led{animation:led 1s steps(2,start) infinite}
 @keyframes led{50%{opacity:.15}}
 
+/* ===== net card ===== */
+.netb{margin-top:6px}
+.netrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+.netbig{font-size:clamp(26px,8.4vw,36px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.netcuts{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--mute)}
+.netcuts span{display:inline-flex;align-items:center;gap:6px}
+.netcuts b{color:var(--ink);font-weight:700}
+.netbar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--card2);margin-top:10px}
+.netbar i{display:block;height:100%;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+
+/* ===== month picker ===== */
+.mpick{overflow-x:auto;overflow-y:hidden;margin:0 -16px;padding:2px 16px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.mpick::-webkit-scrollbar{display:none}
+.mtrack{position:relative;display:flex;gap:8px;width:max-content}
+.mthumb{position:absolute;left:0;top:0;border-radius:16px;background:linear-gradient(160deg,var(--vat),#8f6bff);box-shadow:0 8px 24px -8px rgba(107,146,255,.7);opacity:0;transition:transform .5s cubic-bezier(.34,1.4,.5,1),width .35s,height .35s,opacity .2s;pointer-events:none;z-index:0}
+.mthumb.on{opacity:1}
+.mtile{position:relative;z-index:1;flex:none;width:62px;min-height:88px;border-radius:16px;background:var(--card2);display:grid;justify-items:center;align-content:end;gap:2px;padding:8px 4px 8px;scroll-snap-align:center;transition:background .25s,color .25s}
+.mtile[aria-pressed="true"]{background:transparent;color:#fff}
+.mtile .mbar{width:22px;height:34px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:4px}
+.mtile .mbar i{display:block;width:100%;border-radius:6px;background:var(--line2);transition:height .6s cubic-bezier(.2,.8,.2,1),background .25s}
+.mtile[aria-pressed="true"] .mbar i{background:rgba(255,255,255,.9)}
+.mtile.zero .mbar i{opacity:.5}
+.mtile.all .mbar i{background:linear-gradient(180deg,var(--you),var(--vat))}
+.mtile .mn{font-weight:800;font-size:15px;line-height:1}
+.mtile .my{font-size:11px;color:var(--mute);line-height:1}
+.mtile[aria-pressed="true"] .my{color:rgba(255,255,255,.8)}
+.mtile.pop{animation:mpop .45s cubic-bezier(.34,1.6,.5,1)}
+@keyframes mpop{0%{transform:scale(.88)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+.stag{animation:stagIn .42s cubic-bezier(.2,.8,.2,1) both}
+@keyframes stagIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.swap{animation:swapIn .35s ease both}
+@keyframes swapIn{from{opacity:.2}to{opacity:1}}
+
+/* ===== VAT back card ===== */
+.vatback{background:linear-gradient(160deg,rgba(107,146,255,.16),rgba(107,146,255,.03) 60%),var(--card)}
+.vbhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.vbhead h3{margin:0}
+.vbbadge{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--vat-s);color:var(--vat)}
+.vbbig{font-size:clamp(34px,11vw,46px);font-weight:800;letter-spacing:-.02em;color:var(--vat);line-height:1.1;margin:2px 0 6px}
+.vbrow{margin-top:10px;display:grid;gap:6px}
+.vbrow s{text-decoration-thickness:1.5px;opacity:.8}
+.vbbar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--card2)}
+.vbbar .vbafter{background:linear-gradient(90deg,var(--tax),#ffb08a);transition:width 1.3s cubic-bezier(.2,.8,.2,1)}
+.vbbar .vbcut{background:repeating-linear-gradient(-45deg,var(--vat) 0 6px,rgba(107,146,255,.45) 6px 12px);transition:width 1.3s cubic-bezier(.2,.8,.2,1)}
+.vbdep{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.vbdep .small{display:inline-flex;align-items:center;gap:6px}
+
+/* ===== receipts origin ===== */
+.seg.origin button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;font-size:14px}
+.seg.origin .cnt{font-size:12px;min-width:22px;height:20px;padding:0 6px;border-radius:99px;background:var(--card2);display:inline-grid;place-items:center;color:var(--mute)}
+.seg.origin button[aria-pressed="true"] .cnt{background:var(--vat-s);color:var(--vat)}
+.item .ic{position:relative}
+.obadge{position:absolute;bottom:-4px;left:-4px;width:20px;height:20px;border-radius:7px;background:var(--vat);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px var(--card)}
+.obadge svg{width:13px;height:13px}
+.scanhero{position:relative;overflow:hidden}
+.scanhero .shg{position:absolute;top:-18px;left:-18px;width:120px;height:120px;color:var(--vat);opacity:.08}
+.scanhero .shg svg{width:100%;height:100%}
+.aiscan{position:relative;display:flex;align-items:center;gap:14px;min-height:74px;padding:12px 16px;border-radius:18px;background:linear-gradient(135deg,var(--vat),#8f6bff);color:#fff;cursor:pointer;margin-bottom:10px;overflow:hidden;box-shadow:0 10px 30px -12px rgba(107,146,255,.8)}
+.aiscan svg{width:34px;height:34px;flex:none}
+.aiscan span{display:grid;gap:2px}
+.aiscan b{font-size:18px}
+.aiscan small{opacity:.85;font-size:13px}
+.aiscan::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);animation:aishine 3.2s ease-in-out infinite}
+@keyframes aishine{0%,55%{transform:translateX(120%)}100%{transform:translateX(-120%)}}
+.aiscan:active{transform:scale(.98)}
+.aiscan:focus-within{outline:3px solid rgba(255,255,255,.7);outline-offset:-3px}
+.aiscan input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}
+.pick.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pick.two label{min-height:64px;grid-auto-flow:column;gap:8px}
+.pick.two label svg{width:22px;height:22px}
+
+/* ===== AI scan stage ===== */
+.sstage{display:grid;gap:12px;margin-bottom:8px}
+.sscount{text-align:center;font-size:13px;color:var(--mute);font-weight:650}
+.ssframe{position:relative;margin:0 auto;width:min(78vw,320px);aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:var(--card2);box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
+.ssimg{position:absolute;inset:0;display:grid;place-items:center}
+.ssimg img{width:100%;height:100%;object-fit:contain;background:#fff;animation:ssin .5s ease both}
+@keyframes ssin{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+.ssph svg{width:64px;height:64px;color:var(--line2)}
+.ssgrid{position:absolute;inset:0;opacity:0;background-image:linear-gradient(rgba(107,146,255,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(107,146,255,.18) 1px,transparent 1px);background-size:22px 22px;transition:opacity .4s}
+.sslaser{position:absolute;left:-10%;right:-10%;height:3px;top:0;opacity:0;background:linear-gradient(90deg,transparent,#7fe3ff 20%,#fff 50%,#7fe3ff 80%,transparent);box-shadow:0 0 18px 6px rgba(127,227,255,.55),0 0 60px 20px rgba(107,146,255,.25)}
+.sstage.scanning .sslaser{opacity:1;animation:laser 1.6s cubic-bezier(.45,0,.55,1) infinite alternate}
+.sstage.scanning .ssgrid{opacity:1;animation:gridp 1.6s ease-in-out infinite alternate}
+@keyframes laser{from{top:2%}to{top:97%}}
+@keyframes gridp{from{opacity:.25}to{opacity:.75}}
+.ssc{position:absolute;width:28px;height:28px;border:3px solid var(--vat);opacity:.9;transition:border-color .3s,transform .3s}
+.ssc.tl{top:10px;left:10px;border-right:0;border-bottom:0;border-radius:10px 0 0 0}
+.ssc.tr{top:10px;right:10px;border-left:0;border-bottom:0;border-radius:0 10px 0 0}
+.ssc.bl{bottom:10px;left:10px;border-right:0;border-top:0;border-radius:0 0 0 10px}
+.ssc.br{bottom:10px;right:10px;border-left:0;border-top:0;border-radius:0 0 10px 0}
+.sstage.scanning .ssc{animation:cpulse 1.2s ease-in-out infinite}
+@keyframes cpulse{50%{transform:scale(.9)}}
+.sstage.done .ssc{border-color:var(--you)}
+.sstage.done .ssframe{animation:okflash .7s ease}
+@keyframes okflash{30%{box-shadow:0 0 0 4px var(--you),0 20px 50px -20px rgba(0,0,0,.6)}}
+.sstage.bad .ssc{border-color:var(--bad)}
+.ssstatus{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:650;font-size:15px;min-height:24px}
+.ssdots{display:inline-flex;gap:4px}
+.ssdots i{width:6px;height:6px;border-radius:50%;background:var(--vat);animation:dot 1s ease-in-out infinite}
+.ssdots i:nth-child(2){animation-delay:.15s}.ssdots i:nth-child(3){animation-delay:.3s}
+.sstage.done .ssdots,.sstage.bad .ssdots{display:none}
+@keyframes dot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+.ssprog{height:4px;border-radius:99px;background:var(--card2);overflow:hidden}
+.ssprog i{display:block;height:100%;width:4%;background:linear-gradient(90deg,var(--vat),#8f6bff);transition:width .5s ease}
+.ssfields{display:grid;gap:2px;background:var(--card);border-radius:16px;padding:6px 14px}
+.sf{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;min-height:42px;border-bottom:1px solid var(--line)}
+.sf:last-child{border-bottom:0}
+.sfl{font-size:13px;color:var(--mute);min-width:92px}
+.sfv{font-weight:700;text-align:start;min-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sk{display:inline-block;width:70%;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--card2) 25%,var(--line) 50%,var(--card2) 75%);background-size:200% 100%;animation:sk 1.2s linear infinite;vertical-align:middle}
+@keyframes sk{from{background-position:200% 0}to{background-position:-200% 0}}
+.sfc{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--you);color:#06281c;transform:scale(0);transition:transform .35s cubic-bezier(.34,1.6,.5,1)}
+.sfc svg{width:14px;height:14px}
+.sf.in .sfv{animation:pour .4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pour{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+.sf.ok .sfc{transform:scale(1)}
+.sf.miss .sfc{transform:scale(1);background:var(--card2);color:var(--mute)}
+.scanrow.drop{animation:drop .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes drop{from{opacity:0;transform:translateY(-24px) scale(.96)}to{opacity:1;transform:none}}
+.ssdown{text-align:center}
+@media (prefers-reduced-motion: reduce){.sstage.scanning .sslaser,.sstage.scanning .ssgrid,.aiscan::after,.ssdots i,.sk{animation:none}.mthumb{transition:none}}
+
 </style>
 </head>
 <body>
@@ -779,7 +901,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:4px 0}
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.02-1626';
+const VERSION = '2026.12.03-1701';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -836,7 +958,7 @@ const I = {
 
 // ---------- defaults ----------
 // רשימת הלקוחות (מקודדת כדי שלא תופיע כטקסט גלוי בקוד)
-const DEFAULT_CLIENTS_B64 = 'WyLXoteV15LXmdeo15UiLCAi16jXmdeZ15gg16TXqteo15XXoNeV16og15DXldeV15nXqNeZ15nXnSIsICLXmNeo15nXp9ehIiwgIteQ15XXqNeZIiwgIteZ15XXkNecINeh16jXldeh15kiLCAi16jXldeq150g15LXldec158iLCAi157Xmdeb15DXnCDXlNeo15kg15bXlNeRIiwgItep15nXqNefINeS16jXoNeV16oiXQ==';
+const DEFAULT_CLIENTS_B64 = 'WyLXoteV15LXmdeo15Ug15PXldeo15XXnyIsICLXqNeZ15nXmCDXpNeq16jXldeg15XXqiDXkNeV15XXmdeo15nXmdedIiwgItec15DXldeg15jXldekINeU15PXqNeaINec15DXoNeo15LXmdeUINee16rXl9eT16nXqiDXkdei17TXniIsICLXkNeV16jXmSIsICLXmdeV15DXnCDXodeo15XXodeZIiwgIteo15XXqtedINeS15XXnNefIiwgItee15nXm9eQ15wg15TXqNeZINeW15TXkSIsICLXqdeZ16jXnyDXkteo16DXldeqIl0=';
 function decodeB64Json(b) { try { return JSON.parse(decodeURIComponent(escape(atob(b)))); } catch (e) { return []; } }
 const CLIENT_COLORS = ['#3E6BF0', '#F0582B', '#16A061', '#8B6CF0', '#D97706', '#0EA5E9', '#DB2777', '#65A30D', '#7C3AED', '#0D9488'];
 function defaultClients() {
@@ -910,9 +1032,11 @@ function haptic() {
 }
 
 // ===================== storage =====================
+// שני מנועים עם אותו ממשק: ענן של Claude (db + assets) כשהאפליקציה רצה בתוך Claude, ו־IndexedDB באייפון.
 const STORES = ['kv', 'incomes', 'expenses', 'payments', 'transfers', 'files'];
+const clone = (o) => JSON.parse(JSON.stringify(o));
 const DB = {
-  db: null, mem: null, ok: false,
+  db: null, mem: null, ok: false, mode: 'local', cloud: null, assets: null,
   open() {
     return new Promise((res, rej) => {
       let r;
@@ -924,19 +1048,31 @@ const DB = {
     });
   },
   async init() {
+    // 1) ענן של Claude
+    if (window.claude && typeof window.claude.use === 'function') {
+      try {
+        const t = sleep(10000).then(() => null);
+        const db = await Promise.race([window.claude.use('db'), t]);
+        if (db) {
+          this.cloud = db; this.mode = 'cloud'; this.ok = true;
+          try { this.assets = await Promise.race([window.claude.use('assets'), sleep(10000).then(() => null)]); } catch (e) { this.assets = null; }
+          return true;
+        }
+      } catch (e) { /* fall back */ }
+    }
+    // 2) IndexedDB במכשיר
     try {
       if (!('indexedDB' in window) || !window.indexedDB) throw new Error('no idb');
       this.db = await Promise.race([this.open(), sleep(4000).then(() => { throw new Error('timeout'); })]);
-      this.ok = true;
+      this.ok = true; this.mode = 'local';
     } catch (e) {
-      this.mem = {}; STORES.forEach((s) => { this.mem[s] = new Map(); }); this.ok = false;
+      this.mem = {}; STORES.forEach((s) => { this.mem[s] = new Map(); }); this.ok = false; this.mode = 'memory';
     }
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* ignore */ }
     return this.ok;
   },
-  async ensure() { if (this.ok && !this.db) this.db = await this.open(); },
+  async ensure() { if (this.mode === 'local' && !this.db) this.db = await this.open(); },
   async run(store, mode, fn) {
-    if (!this.ok) return fn(null);
     await this.ensure();
     const attempt = () => new Promise((res, rej) => {
       let out, t;
@@ -953,15 +1089,63 @@ const DB = {
       throw e;
     }
   },
-  all(store) { return this.ok ? this.run(store, 'readonly', (s) => s.getAll()) : Promise.resolve(Array.from(this.mem[store].values())); },
-  get(store, key) { return this.ok ? this.run(store, 'readonly', (s) => s.get(key)) : Promise.resolve(this.mem[store].get(key)); },
-  put(store, obj) { if (!this.ok) { this.mem[store].set(obj[store === 'kv' ? 'key' : 'id'], obj); return Promise.resolve(); } return this.run(store, 'readwrite', (s) => s.put(obj)); },
-  del(store, key) { if (!this.ok) { this.mem[store].delete(key); return Promise.resolve(); } return this.run(store, 'readwrite', (s) => s.delete(key)); },
-  clear(store) { if (!this.ok) { this.mem[store].clear(); return Promise.resolve(); } return this.run(store, 'readwrite', (s) => s.clear()); }
+  // ---- cloud helpers ----
+  cKey(store) { return store === 'kv' ? 'key' : 'id'; },
+  async cRetry(fn) { try { return await fn(); } catch (e) { if (e && e.code === 'unavailable') { await sleep(600 + Math.random() * 600); return fn(); } throw e; } },
+  async cAll(store) { const snap = await this.cRetry(() => this.cloud.collection(store).get()); return snap.docs.map((d) => clone(d.data())); },
+  async cGet(store, key) { const s = await this.cRetry(() => this.cloud.doc(store + '/' + key).get()); return s.exists ? clone(s.data()) : undefined; },
+  async cPut(store, obj) { return this.cRetry(() => this.cloud.doc(store + '/' + obj[this.cKey(store)]).set(clone(obj))); },
+  async cDel(store, key) { return this.cRetry(() => this.cloud.doc(store + '/' + key).delete()); },
+  async blobOf(meta) { const r = await fetch(meta.url || '/_blob/' + meta.assetId); if (!r.ok) throw new Error('הקובץ לא נמצא בענן'); return r.arrayBuffer(); },
+  // ---- public API ----
+  async all(store) {
+    if (this.mode === 'cloud') {
+      const rows = await this.cAll(store);
+      if (store !== 'files') return rows;
+      const out = []; for (const m of rows) { try { out.push(Object.assign({}, m, { data: await this.blobOf(m) })); } catch (e) { /* skip missing */ } } return out;
+    }
+    if (this.mode === 'local') return this.run(store, 'readonly', (s) => s.getAll());
+    return Array.from(this.mem[store].values());
+  },
+  async get(store, key) {
+    if (this.mode === 'cloud') {
+      const m = await this.cGet(store, key);
+      if (!m || store !== 'files') return m;
+      return Object.assign({}, m, { data: await this.blobOf(m) });
+    }
+    if (this.mode === 'local') return this.run(store, 'readonly', (s) => s.get(key));
+    return this.mem[store].get(key);
+  },
+  async put(store, obj) {
+    if (this.mode === 'cloud') {
+      if (store === 'files') {
+        if (!this.assets) throw new Error('שמירת קבצים בענן לא זמינה');
+        const blob = new Blob([obj.data], { type: obj.type || 'application/octet-stream' });
+        const up = await this.assets.upload(blob, { type: obj.type === 'application/pdf' ? 'application/pdf' : obj.type === 'image/png' ? 'image/png' : 'image/jpeg' });
+        return this.cPut('files', { id: obj.id, assetId: up.id, url: up.url || '', type: obj.type, name: obj.name || '', size: obj.size || up.sizeBytes });
+      }
+      return this.cPut(store, obj);
+    }
+    if (this.mode === 'local') return this.run(store, 'readwrite', (s) => s.put(obj));
+    this.mem[store].set(obj[store === 'kv' ? 'key' : 'id'], obj);
+  },
+  async del(store, key) {
+    if (this.mode === 'cloud') {
+      if (store === 'files') { const m = await this.cGet('files', key); if (m && m.assetId && this.assets) { try { await this.assets.delete(m.assetId); } catch (e) { /* keep going */ } } }
+      return this.cDel(store, key);
+    }
+    if (this.mode === 'local') return this.run(store, 'readwrite', (s) => s.delete(key));
+    this.mem[store].delete(key);
+  },
+  async clear(store) {
+    if (this.mode === 'cloud') { const rows = await this.cAll(store); for (const r of rows) await this.del(store, r[this.cKey(store)]); return; }
+    if (this.mode === 'local') return this.run(store, 'readwrite', (s) => s.clear());
+    this.mem[store].clear();
+  }
 };
 
 // ===================== state =====================
-const S = { settings: null, clients: [], categories: [], incomes: [], expenses: [], payments: [], transfers: [], tab: 'home', incView: 'period', recFilter: 'all', calc: null };
+const S = { settings: null, clients: [], categories: [], incomes: [], expenses: [], payments: [], transfers: [], tab: 'home', incView: 'period', incMonth: '', recFilter: 'all', recOrigin: 'all', calc: null };
 
 async function loadState() {
   const kv = await DB.all('kv');
@@ -969,15 +1153,44 @@ async function loadState() {
   S.settings = Object.assign({}, DEFAULT_SETTINGS, m.settings || {});
   S.clients = Array.isArray(m.clients) ? m.clients : defaultClients();
   S.categories = Array.isArray(m.categories) ? mergeCategories(m.categories) : defaultCategories();
+  S.lastScan = m.lastScan && typeof m.lastScan === 'object' ? m.lastScan : null;
   S.incomes = await DB.all('incomes');
   S.expenses = await DB.all('expenses');
   S.payments = await DB.all('payments');
   S.transfers = await DB.all('transfers');
   if (!m.clients) await DB.put('kv', { key: 'clients', value: S.clients });
   if (!m.categories) await DB.put('kv', { key: 'categories', value: S.categories });
+  await unifyClients();
   recalc();
 }
-// קטגוריות חדשות שנוספו בגרסה חדשה מצטרפות בלי לדרוס עריכות של המשתמש
+// מאחד לקוחות כפולים ושמות ישנים ללקוח אחד (עוגירו = עוגירו דורון, טריקס = לאונטופ)
+const CLIENT_CANON = [
+  { name: 'עוגירו דורון', match: (n) => /עוגירו/.test(n) || n === 'דורון' },
+  { name: 'לאונטופ הדרך לאנרגיה מתחדשת בע״מ', match: (n) => /טריקס|לאונטופ/.test(n) }
+];
+const normName = (n) => String(n || '').replace(/["'״׳.,\-–]/g, '').replace(/\s+/g, ' ').trim();
+async function unifyClients() {
+  let changedClients = false; const moves = new Map();
+  for (const canon of CLIENT_CANON) {
+    const group = S.clients.filter((c) => canon.match(normName(c.name)));
+    if (!group.length) continue;
+    const primary = group[0];
+    if (primary.name !== canon.name) { primary.name = canon.name; changedClients = true; }
+    for (const dup of group.slice(1)) { moves.set(dup.id, primary.id); if (dup.withholding && !primary.withholding) primary.withholding = dup.withholding; }
+    if (group.length > 1) { S.clients = S.clients.filter((c) => !moves.has(c.id)); changedClients = true; }
+    for (const inc of S.incomes) {
+      if (inc.clientId === 'general' && canon.match(normName(inc.clientName))) moves.set('general:' + inc.id, primary.id);
+    }
+  }
+  // לקוחות קבועים עם שם זהה — מאחדים
+  const seen = new Map();
+  for (const c of S.clients.slice()) { const k = normName(c.name); if (seen.has(k)) { moves.set(c.id, seen.get(k)); S.clients = S.clients.filter((x) => x !== c); changedClients = true; } else seen.set(k, c.id); }
+  for (const inc of S.incomes) {
+    const to = moves.get(inc.clientId) || moves.get('general:' + inc.id) || (inc.clientId === 'general' && seen.get(normName(inc.clientName)));
+    if (to && to !== inc.clientId) { inc.clientId = to; inc.clientName = (S.clients.find((c) => c.id === to) || {}).name || inc.clientName; await DB.put('incomes', inc); }
+  }
+  if (changedClients) await DB.put('kv', { key: 'clients', value: S.clients });
+}
 function mergeCategories(saved) {
   const ids = new Set(saved.map((c) => c.id));
   return saved.concat(defaultCategories().filter((c) => !ids.has(c.id)));
@@ -994,6 +1207,7 @@ async function upsert(store, obj) {
 }
 async function removeRec(store, id) { S[store] = S[store].filter((x) => x.id !== id); await DB.del(store, id); recalc(); }
 function clientById(id) { return S.clients.find((c) => c.id === id); }
+function clientByName(n) { const k = normName(n); return k ? S.clients.find((c) => normName(c.name) === k) : null; }
 function catById(id) { return S.categories.find((c) => c.id === id); }
 function clientName(inc) { if (inc.clientId === 'general') return inc.clientName || 'לקוח כללי'; const c = clientById(inc.clientId); return c ? c.name : (inc.clientName || 'לקוח'); }
 function clientColor(inc) { const c = clientById(inc.clientId); return c ? c.color : '#6A6E76'; }
@@ -1004,6 +1218,8 @@ function allProjects() {
   return Array.from(set.keys()).filter(Boolean).sort((a, b) => a.localeCompare(b, 'he'));
 }
 function sortByDateDesc(a, b) { return a.date === b.date ? (b.createdAt || 0) - (a.createdAt || 0) : (a.date < b.date ? 1 : -1); }
+function expOrigin(e) { return e.origin === 'email' || e.origin === 'sms' ? e.origin : 'scan'; }
+function clientKey(i) { if (i.clientId !== 'general') return i.clientId; const c = clientByName(i.clientName); return c ? c.id : 'general:' + normName(i.clientName); }
 
 // ===================== UI primitives =====================
 let toastTimer = 0;
@@ -1142,25 +1358,28 @@ function render() {
     '<div style="display:flex;gap:10px"><button class="iconbtn ai" data-a="assistant" aria-label="העוזרת — שאלות על הנתונים">' + I.spark + '</button>' +
     (tab === 'settings' ? '<button class="iconbtn" data-a="tab" data-tab="home" aria-label="חזרה למסך הבית">' + I.home + '</button>' : '<button class="iconbtn" data-a="tab" data-tab="settings" aria-label="הגדרות">' + I.gear + '</button>') + '</div>' +
     '</header><main class="view" id="view">' + view + '</main>';
+  const hooks = AFTER.splice(0); hooks.forEach((fn) => { try { fn(); } catch (e) { reportError(e); } });
+  if (tab === 'home' || tab === 'receipts') animateVatBack();
   const bar = $('#tabbar');
   bar.innerHTML = TABS.map((t) => t.id === '+'
     ? '<button class="fab" data-a="newIncome" aria-label="הכנסה חדשה">' + I.plus + '</button>'
     : '<button class="tab" data-a="tab" data-tab="' + t.id + '" ' + (tab === t.id ? 'aria-current="page"' : '') + '>' + I[t.icon] + '<span>' + t.label + '</span></button>').join('');
 }
 
+const AFTER = [];
 function setTab(t) { S.tab = t; render(); window.scrollTo(0, 0); }
 
 // ---------- banners ----------
 function bannersHtml() {
   let h = '';
-  if (inFrame) h += '<div class="banner">' + I.info + '<div class="bt"><b>תצוגה מקדימה</b>לשימוש יומיומי התקן את בצד במסך הבית של האייפון — שם הנתונים נשמרים באופן קבוע.</div><button class="btn sm" data-a="install">איך?</button></div>';
+  if (inFrame && DB.mode !== 'cloud') h += '<div class="banner">' + I.info + '<div class="bt"><b>תצוגה מקדימה</b>לשימוש יומיומי התקן את בצד במסך הבית של האייפון — שם הנתונים נשמרים באופן קבוע.</div><button class="btn sm" data-a="install">איך?</button></div>';
   if (!DB.ok) h += '<div class="banner warn">' + I.info + '<div class="bt"><b>האחסון לא זמין כאן</b>הנתונים לא יישמרו אחרי סגירה. פתח את האפליקציה מהמסך הראשי של האייפון.</div></div>';
   if (!inFrame && !isStandalone() && !S.settings.installDismissed) h += '<div class="banner">' + I.download + '<div class="bt"><b>התקנה באייפון</b>' + (isIOS ? 'שמור את בצד במסך הבית — עובדת כמו אפליקציה, גם בלי אינטרנט.' : 'התקן את בצד כאפליקציה.') + '</div><button class="btn sm" data-a="install">התקנה</button></div>';
   const n = S.incomes.length + S.expenses.length;
   const last = S.settings.lastBackup;
   const oldest = Math.min(Date.now(), ...S.incomes.concat(S.expenses).map((x) => x.createdAt || Date.now()));
   const days = last ? Math.floor((Date.now() - new Date(last + 'T12:00:00').getTime()) / 864e5) : Math.floor((Date.now() - oldest) / 864e5);
-  if (n >= 3 && (last ? days > 14 : days >= 3)) h += '<div class="banner warn">' + I.download + '<div class="bt"><b>' + (last ? 'עברו ' + days + ' ימים מהגיבוי האחרון' : 'עוד לא עשית גיבוי') + '</b>הנתונים שמורים רק באייפון. גיבוי לוקח 10 שניות.</div><button class="btn sm" data-a="settingsBackup">גבה</button></div>';
+  if (DB.mode !== 'cloud' && n >= 3 && (last ? days > 14 : days >= 3)) h += '<div class="banner warn">' + I.download + '<div class="bt"><b>' + (last ? 'עברו ' + days + ' ימים מהגיבוי האחרון' : 'עוד לא עשית גיבוי') + '</b>הנתונים שמורים רק באייפון. גיבוי לוקח 10 שניות.</div><button class="btn sm" data-a="settingsBackup">גבה</button></div>';
   return h;
 }
 
@@ -1177,7 +1396,7 @@ function viewHome() {
   else if (c.gap < 0) status = '<span class="pill info">עודף ' + money(-c.gap, 0) + '</span><button class="btn sm sec" data-a="transfer" data-dir="out">משכתי עודף</button>';
   else status = '<span class="pill ok">' + (hasData ? 'הפיקדון מאוזן' : 'עוד אין נתונים') + '</span>';
   let h = bannersHtml();
-  h += '<button class="askbar" data-a="assistant">' + I.spark + '<span>שאל את העוזרת על הנתונים שלך…</span></button>';
+  h += '<button class="askbar" data-a="assistant">' + I.spark + '<span>שאל אותי כל דבר…</span></button>';
   h += '<section class="card vault" aria-label="הקופה">' +
     '<div class="lbl">צריך להיות בפיקדון עכשיו</div>' +
     '<div class="big num">' + money(c.target, 0) + '</div>' +
@@ -1185,6 +1404,7 @@ function viewHome() {
     '<div class="status">' + status + '</div>' +
     '<div class="jars" style="--n:' + parts.length + '">' + parts.map((p, i) => '<div class="jar" style="color:var(--' + p.k + ')">' + jarSvg('var(--' + p.k + ')', p.v ? 0.18 + 0.72 * p.v / max : 0.04, 'h' + i) + '<div class="jl">' + p.l + '</div><div class="jv num" style="color:var(--ink)">' + money(p.v, 0) + '</div></div>').join('') + '</div>' +
     '</section>';
+  h += vatBackCardHtml();
   if (!hasData) {
     h += '<section class="card"><h2>מתחילים</h2><p class="muted" style="margin:0 0 12px">כל פעם שנכנס כסף — לוחצים על ＋, בוחרים לקוח ומקלידים סכום. האפליקציה מחשבת מיד כמה מע״מ ומס לשים בצד בפיקדון.</p><button class="btn block" data-a="newIncome">' + I.plus + 'הכנסה ראשונה</button></section>';
   }
@@ -1227,19 +1447,12 @@ function nextPaymentCard(p) {
     '<button class="btn block" style="margin-top:14px" data-a="payPeriod" data-k="' + p.key + '">' + I.pay + 'סמן ששולם</button></section>';
 }
 
-// הכנסות החודש ומה נשאר בפועל (אחרי מע״מ, מס הכנסה וביטוח לאומי)
+// הכנסות החודש: כמה נכנס לבנק וכמה נשאר תכלס
 function homeMonthCard() {
   const ym = C.todayStr().slice(0, 7);
   const list = S.incomes.filter((i) => i.date.slice(0, 7) === ym);
   if (!list.length) return '';
-  const y = S.calc.years[+ym.slice(0, 4)];
-  const gross = list.reduce((a, i) => a + i.gross, 0), net = list.reduce((a, i) => a + i.net, 0);
-  const tax = y ? Math.round(net * y.est.effTax) : 0, bl = y ? Math.round(net * y.est.effBl) : 0;
-  const left = Math.max(0, net - tax - bl);
-  return '<section class="card" aria-label="הכנסות החודש"><h3>' + monthLabel(ym) + '</h3><div class="grid2" style="margin-top:8px">' +
-    '<div><div class="small muted">סכום הכנסה</div><div class="num" style="font-size:clamp(26px,8vw,34px);font-weight:800;letter-spacing:-.02em">' + money(gross, 0) + '</div></div>' +
-    '<div><div class="small muted">נשאר לך בפועל</div><div class="num" style="font-size:clamp(26px,8vw,34px);font-weight:800;letter-spacing:-.02em;color:var(--you)">' + money(left, 0) + '</div></div></div>' +
-    '<div class="tiny muted" style="margin-top:6px">אחרי מע״מ, מס הכנסה וביטוח לאומי (הערכה)</div></section>';
+  return '<section class="card" aria-label="הכנסות החודש"><div class="row"><h3 style="margin:0">' + monthLabel(ym) + '</h3><button class="link small" data-a="tab" data-tab="incomes">כל החודשים</button></div>' + netBlockHtml('hm', netOf(list)) + '<div class="tiny muted" style="margin-top:6px">מס הכנסה וביטוח לאומי — הערכה לפי הקצב השנתי שלך</div></section>';
 }
 function yearCard() {
   const c = S.calc; const y = c.years[+c.today.slice(0, 4)];
@@ -1275,9 +1488,9 @@ function viewIncomes() {
   if (!S.incomes.length) return h + '<div class="card empty">' + I.income + '<div>עוד לא נרשמו הכנסות</div><button class="btn" style="margin-top:12px" data-a="newIncome">' + I.plus + 'הכנסה חדשה</button></div>';
   if (v === 'client') {
     const by = new Map();
-    for (const i of S.incomes) { const k = i.clientId === 'general' ? 'general:' + (i.clientName || '') : i.clientId; const r = by.get(k) || { k, name: clientName(i), color: clientColor(i), net: 0, gross: 0, n: 0, last: '' }; r.net += i.net; r.gross += i.gross; r.n++; if (i.date > r.last) r.last = i.date; by.set(k, r); }
-    const arr = Array.from(by.values()).sort((a, b) => b.net - a.net);
-    return h + '<section class="card"><div class="list">' + arr.map((r) => '<button class="item" data-a="clientIncomes" data-k="' + esc(r.k) + '"><span class="ic" style="background:' + r.color + '22;color:' + r.color + '">' + esc(r.name.charAt(0)) + '</span><span class="mid"><span class="t">' + esc(r.name) + '</span><span class="s">' + r.n + ' הכנסות · אחרונה ' + fmtDate(r.last) + '</span></span><span class="end"><span class="a num">' + money(r.net, 0) + '</span><span class="s">לפני מע״מ</span></span></button>').join('') + '</div></section>';
+    for (const i of S.incomes) { const k = clientKey(i); const r = by.get(k) || { k, name: clientName(i), color: clientColor(i), net: 0, gross: 0, n: 0, last: '' }; r.net += i.net; r.gross += i.gross; r.n++; if (i.date > r.last) r.last = i.date; by.set(k, r); }
+    const arr = Array.from(by.values()).sort((a, b) => b.gross - a.gross);
+    return h + '<section class="card"><div class="list">' + arr.map((r) => '<button class="item" data-a="clientIncomes" data-k="' + esc(r.k) + '"><span class="ic" style="background:' + r.color + '22;color:' + r.color + '">' + esc(r.name.charAt(0)) + '</span><span class="mid"><span class="t">' + esc(r.name) + '</span><span class="s">' + r.n + ' הכנסות · אחרונה ' + fmtDate(r.last) + '</span></span><span class="end"><span class="a num">' + money(r.gross, 0) + '</span><span class="s">נכנס לבנק</span></span></button>').join('') + '</div></section>';
   }
   const groups = new Map();
   for (const i of S.incomes.slice().sort(sortByDateDesc)) { const k = C.periodKey(i.date, S.calc.freq); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); }
@@ -1294,12 +1507,20 @@ function monthSums(ym) {
 }
 function prevYm(ym) { let y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1; if (m < 1) { m = 12; y--; } return y + '-' + String(m).padStart(2, '0'); }
 function monthTotalsCard() {
-  const ym = C.todayStr().slice(0, 7), pm = prevYm(ym);
-  const a = monthSums(ym), b = monthSums(pm);
-  return '<section class="card" aria-label="סך הכל הכנסות החודש"><div class="small muted">סך הכל הכנסות · ' + monthLabel(ym) + '</div>' +
-    '<div class="num" style="font-size:clamp(34px,10vw,44px);font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:4px 0">' + money(a.gross, 0) + '</div>' +
-    '<div class="small muted">' + (a.n ? 'לפני מע״מ <b class="num">' + money(a.net, 0) + '</b> · מע״מ <b class="num">' + money(a.vat, 0) + '</b> · ' + a.n + (a.n === 1 ? ' הכנסה' : ' הכנסות') : 'עוד לא נרשמו הכנסות החודש') + '</div>' +
-    '<div class="row" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><span class="small muted">' + monthLabel(pm) + '</span><span class="num" style="font-weight:700">' + money(b.gross, 0) + (b.n ? ' <span class="small muted">(' + b.n + ')</span>' : '') + '</span></div></section>';
+  const months = monthRange(S.incomes, 6);
+  const vals = {}; S.incomes.forEach((i) => { const k = i.date.slice(0, 7); vals[k] = (vals[k] || 0) + i.gross; });
+  if (!S.incMonth || (S.incMonth !== 'all' && months.indexOf(S.incMonth) < 0)) S.incMonth = months[0];
+  const sel = S.incMonth;
+  const list = (m) => (m === 'all' ? S.incomes : S.incomes.filter((i) => i.date.slice(0, 7) === m));
+  const lab = (m) => (m === 'all' ? 'כל החודשים' : monthLabel(m));
+  AFTER.push(() => mountPicker('inc', (m) => {
+    S.incMonth = m; const card = $('#incTot'); if (!card) return;
+    const l = list(m); $('#incTotL', card).textContent = 'סך הכל הכנסות · ' + lab(m) + ' · ' + l.length + (l.length === 1 ? ' הכנסה' : ' הכנסות');
+    updateNetBlock(card, 'it', netOf(l));
+  }));
+  const l = list(sel);
+  return '<section class="card" id="incTot" aria-label="סך הכל הכנסות">' + monthPickerHtml('inc', months, sel, vals, true) +
+    '<div class="small muted" id="incTotL" style="margin-top:10px" aria-live="polite">סך הכל הכנסות · ' + lab(sel) + ' · ' + l.length + (l.length === 1 ? ' הכנסה' : ' הכנסות') + '</div>' + netBlockHtml('it', netOf(l)) + '</section>';
 }
 
 function projectsListHtml() {
@@ -1310,7 +1531,7 @@ function projectsListHtml() {
   for (const n of names) {
     const inc = S.incomes.filter((i) => (i.project || '').trim() === n), exp = S.expenses.filter((e) => (e.project || '').trim() === n);
     const net = inc.reduce((a, i) => a + i.net, 0), cost = exp.reduce((a, e) => a + e.total, 0);
-    h += '<button class="item" data-a="openProject" data-name="' + esc(n) + '"><span class="ic" style="background:var(--vat-s);color:var(--vat)">' + I.folder.replace('<svg', '<svg width="22" height="22"') + '</span><span class="mid"><span class="t">' + esc(n) + '</span><span class="s">' + inc.length + ' הכנסות · ' + exp.length + ' קבלות</span></span><span class="end"><span class="a num">' + money(net, 0) + '</span><span class="s num">הוצאות ' + money(cost, 0) + '</span></span></button>';
+    h += '<button class="item" data-a="openProject" data-name="' + esc(n) + '"><span class="ic" style="background:var(--vat-s);color:var(--vat)">' + I.folder.replace('<svg', '<svg width="22" height="22"') + '</span><span class="mid"><span class="t">' + esc(n) + '</span><span class="s">' + inc.length + ' הכנסות · ' + exp.length + ' קבלות</span></span><span class="end"><span class="a num">' + money(inc.reduce((a, i) => a + i.gross, 0), 0) + '</span><span class="s num">הוצאות ' + money(cost, 0) + '</span></span></button>';
   }
   return h + '</div></section>';
 }
@@ -1329,46 +1550,47 @@ function expenseItem(e) {
   const cat = catById(e.categoryId);
   const f = (e.files || [])[0];
   const ic = f && f.thumb ? '<span class="ic"><img src="' + esc(f.thumb) + '" alt=""></span>' : '<span class="ic" style="background:var(--card2);color:var(--mute)">' + (f && f.type === 'application/pdf' ? I.pdf : I.receipt).replace('<svg', '<svg width="22" height="22"') + '</span>';
-  const pill = e.auto && e.auto.needsReview ? '<span class="pill warn">חסר סכום</span>' : c.inputVat > 0 ? '<span class="pill ok num">מע״מ ' + money(c.inputVat) + '</span>' : (c.reason ? '<span class="pill warn">' + esc(c.reason) + '</span>' : '<span class="s">ללא מע״מ לקיזוז</span>');
-  return '<button class="item" data-a="openExpense" data-id="' + esc(e.id) + '">' + ic + '<span class="mid"><span class="t">' + esc(e.supplier || 'קבלה') + '</span><span class="s">' + esc(cat ? cat.name : 'לא מסווג') + ' · ' + fmtDate(e.date) + (e.sentAt ? ' · נשלח ✓' : '') + '</span></span><span class="end"><span class="a num">' + (e.auto && e.auto.needsReview ? '—' : money(e.total)) + '</span>' + pill + '</span></button>';
+  const pill = e.auto && e.auto.needsReview ? '<span class="pill warn">חסר סכום</span>' : e.auto && e.auto.check ? '<span class="pill warn">לבדיקה</span>' : c.inputVat > 0 ? '<span class="pill ok num">מע״מ ' + money(c.inputVat) + '</span>' : (c.reason ? '<span class="pill warn">' + esc(c.reason) + '</span>' : '<span class="s">ללא מע״מ לקיזוז</span>');
+  const og = expOrigin(e); const ob = og === 'email' ? '<span class="obadge" title="מהמייל">' + I.mail + '</span>' : og === 'sms' ? '<span class="obadge" title="מ־SMS">' + I.sms + '</span>' : '';
+  return '<button class="item" data-a="openExpense" data-id="' + esc(e.id) + '">' + ic.replace(/<\/span>$/, ob + '</span>') + '<span class="mid"><span class="t">' + esc(e.supplier || 'קבלה') + '</span><span class="s">' + esc(cat ? cat.name : 'לא מסווג') + ' · ' + fmtDate(e.date) + (e.sentAt ? ' · נשלח ✓' : '') + '</span></span><span class="end"><span class="a num">' + (e.auto && e.auto.needsReview ? '—' : money(e.total)) + '</span>' + pill + '</span></button>';
 }
 function viewReceipts() {
   const c = S.calc;
-  const keys = Array.from(new Set(S.expenses.map((e) => C.periodKey(e.date, c.freq)).concat([c.curKey]))).sort().reverse().slice(0, 8);
+  const o = S.recOrigin === 'acc' ? 'acc' : 'scan';
+  const mine = (e) => (o === 'acc' ? expOrigin(e) !== 'scan' : expOrigin(e) === 'scan');
+  const nScan = S.expenses.filter((e) => expOrigin(e) === 'scan').length, nAcc = S.expenses.length - nScan;
+  const pool = S.expenses.filter(mine);
+  const keys = Array.from(new Set(pool.map((e) => C.periodKey(e.date, c.freq)).concat([c.curKey]))).sort().reverse().slice(0, 8);
   const f = S.recFilter;
-  const needN = S.expenses.filter((e) => e.auto && e.auto.needsReview).length;
-  let h = '<section class="card"><h2 style="margin:0 0 2px">העלאת קבלה</h2><p class="small muted" style="margin:0 0 12px">מעלים — והזיהוי האוטומטי ממלא לבד ספק, סכום, מע״מ וסוג הוצאה.</p>' + uploadPickHtml() + '</section>' +
-    (needN ? '<div class="banner warn">' + I.info + '<div class="bt"><b>' + needN + ' קבלות בלי סכום</b>הזיהוי לא מצא סכום — הקש על הקבלה והקלד אותו.</div><button class="btn sm" data-a="recFilter" data-v="review">הצג</button></div>' : '') +
-    '<div class="btns"><button class="btn wa" data-a="sendAccountant">' + I.wa + 'שלח לרו״ח</button><button class="btn sec" data-a="exportPdf">' + I.pdf + 'ייצוא PDF</button></div>' +
-    '<button class="btn ghost block sm" data-a="tabProjects">' + I.folder + 'כל הפרויקטים</button>';
-  h += '<div class="hscroll" role="group" aria-label="סינון">' + '<button class="chip" data-a="recFilter" data-v="all" aria-pressed="' + (f === 'all') + '">הכל</button><button class="chip" data-a="recFilter" data-v="unsent" aria-pressed="' + (f === 'unsent') + '">לא נשלחו</button>' + (S.expenses.some((e) => e.auto && e.auto.needsReview) || f === 'review' ? '<button class="chip" data-a="recFilter" data-v="review" aria-pressed="' + (f === 'review') + '">חסר סכום</button>' : '') + '' + keys.map((k) => '<button class="chip" data-a="recFilter" data-v="' + k + '" aria-pressed="' + (f === k) + '">' + esc(C.periodInfo(k, c.freq).label) + '</button>').join('') + '</div>';
-  const arr = expenseFilterList();
+  let h = '<div class="seg origin" role="group" aria-label="סוג הקבלות"><button data-a="recOrigin" data-v="scan" aria-pressed="' + (o === 'scan') + '">' + I.camera.replace('<svg', '<svg width="17" height="17"') + 'קבלות שצילמתי<span class="cnt">' + nScan + '</span></button><button data-a="recOrigin" data-v="acc" aria-pressed="' + (o === 'acc') + '">' + I.mail.replace('<svg', '<svg width="17" height="17"') + 'עבור הרואה חשבון<span class="cnt">' + nAcc + '</span></button></div>';
+  h += vatBackCardHtml();
+  if (o === 'scan') {
+    h += '<section class="card scanhero"><div class="shg" aria-hidden="true">' + I.scan + '</div><h2 style="margin:0 0 2px">סרוק קבלה באמצעות AI</h2><p class="small muted" style="margin:0 0 12px">מצלמים או בוחרים קובץ — Claude קורא את הקבלה וממלא לבד ספק, תאריך, סכום ומע״מ.</p>' + uploadPickHtml() + '</section>';
+  } else {
+    const nx = nextMonthlyScan();
+    h += '<section class="card accinfo"><div class="row" style="align-items:flex-start;gap:12px"><span style="flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--vat-s);color:var(--vat)">' + I.mail.replace('<svg', '<svg width="22" height="22"') + '</span><div style="flex:1"><h2 style="margin:0 0 2px">קבלות עבור הרואה חשבון</h2><p class="small muted" style="margin:0">חשבוניות שנמצאו בסריקה החודשית של המייל <bdi dir="ltr">orbachar78@gmail.com</bdi> ושל הודעות ה־SMS שהועברו למייל. נכנסות לכאן רק חשבוניות שמוכרות לפי הטבלה של הרו״ח.</p><div class="small" style="margin-top:6px">הסריקה הבאה: <b>' + fmtDate(nx) + '</b>' + (S.lastScan && validDate(S.lastScan.date) ? ' · אחרונה: ' + fmtDate(S.lastScan.date) + ' (' + (+S.lastScan.added || 0) + ' נוספו)' : '') + '</div>' + (S.lastScan && Array.isArray(S.lastScan.action) && S.lastScan.action.length ? '<div class="banner warn" style="margin-top:10px">' + I.info + '<div class="bt"><b>דורש פעולה שלך</b>' + S.lastScan.action.slice(0, 6).map((x) => esc(String(x))).join('<br>') + '</div></div>' : '') + '</div></div></section>';
+  }
+  const needN = pool.filter((e) => e.auto && e.auto.needsReview).length;
+  if (needN) h += '<div class="banner warn">' + I.info + '<div class="bt"><b>' + needN + ' קבלות בלי סכום</b>הזיהוי לא מצא סכום — הקש על הקבלה והקלד אותו.</div><button class="btn sm" data-a="recFilter" data-v="review">הצג</button></div>';
+  h += '<div class="btns"><button class="btn wa" data-a="sendAccountant" data-o="' + o + '">' + I.wa + 'שלח לרו״ח' + '</button><button class="btn sec" data-a="exportPdf" data-o="' + o + '">' + I.pdf + 'ייצוא PDF</button></div>' +
+    (o === 'scan' ? '<button class="btn ghost block sm" data-a="tabProjects">' + I.folder + 'כל הפרויקטים</button>' : '');
+  h += '<div class="hscroll" role="group" aria-label="סינון">' + '<button class="chip" data-a="recFilter" data-v="all" aria-pressed="' + (f === 'all') + '">הכל</button><button class="chip" data-a="recFilter" data-v="unsent" aria-pressed="' + (f === 'unsent') + '">לא נשלחו</button>' + (pool.some((e) => e.auto && e.auto.needsReview) || f === 'review' ? '<button class="chip" data-a="recFilter" data-v="review" aria-pressed="' + (f === 'review') + '">חסר סכום</button>' : '') + keys.map((k) => '<button class="chip" data-a="recFilter" data-v="' + k + '" aria-pressed="' + (f === k) + '">' + esc(C.periodInfo(k, c.freq).label) + '</button>').join('') + '</div>';
+  const arr = expenseFilterList().filter(mine);
   const sum = arr.reduce((a, e) => { const x = c.expCalc[e.id]; a.t += e.total; a.v += x ? x.inputVat : 0; a.i += x ? x.itRec : 0; return a; }, { t: 0, v: 0, i: 0 });
-  h += '<section class="card"><div class="grid2"><div><div class="small muted">' + arr.length + ' קבלות · סה״כ</div><div style="font-size:24px;font-weight:800" class="num">' + money(sum.t, 0) + '</div></div><div><div class="small muted">מע״מ שחוזר אליך</div><div style="font-size:24px;font-weight:800;color:var(--vat)" class="num">' + money(sum.v, 0) + '</div></div></div><div class="small muted" style="margin-top:6px">מוכר כהוצאה במס הכנסה: <b class="num">' + money(sum.i, 0) + '</b></div></section>';
-  if (!arr.length) return h + '<div class="card empty">' + I.receipt + '<div>' + (S.expenses.length ? 'אין קבלות בסינון הזה' : 'עוד לא הועלו קבלות. אפשר לצלם, לבחור מהתמונות או לצרף קובץ PDF.') + '</div></div>';
+  h += '<section class="card"><div class="grid2"><div><div class="small muted">' + arr.length + ' קבלות · סה״כ</div><div style="font-size:24px;font-weight:800" class="num">' + money(sum.t, 0) + '</div></div><div><div class="small muted">מע״מ שחוזר אליי</div><div style="font-size:24px;font-weight:800;color:var(--vat)" class="num">' + money(sum.v, 0) + '</div></div></div><div class="small muted" style="margin-top:6px">מוכר כהוצאה במס הכנסה: <b class="num">' + money(sum.i, 0) + '</b></div></section>';
+  if (!arr.length) return h + '<div class="card empty">' + (o === 'acc' ? I.mail : I.receipt) + '<div>' + (pool.length ? 'אין קבלות בסינון הזה' : o === 'acc' ? 'עוד אין כאן קבלות. הסריקה החודשית תכניס לכאן את החשבוניות מהמייל וה־SMS — פעם בחודש, ב־28 לחודש.' : 'עוד לא נסרקו קבלות. לוחצים על "צילום" ו־Claude עושה את השאר.') + '</div></div>';
   const groups = new Map();
   for (const e of arr) { const k = e.date.slice(0, 7); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); }
   for (const [k, list] of groups) h += '<div class="group-h"><span>' + monthLabel(k) + '</span><span class="num">' + money(list.reduce((a, e) => a + e.total, 0), 0) + '</span></div><section class="card" style="padding:4px 14px"><div class="list">' + list.map(expenseItem).join('') + '</div></section>';
   return h;
 }
+function nextMonthlyScan() { const t = C.todayStr(); const d = t.slice(0, 8) + '28'; return t <= d ? d : ymAdd(t.slice(0, 7), 1) + '-28'; }
 
 // ---------- deposit ----------
 function viewDeposit() {
   const c = S.calc;
   let h = '<section class="card vault"><div class="lbl">יש בפיקדון (לפי הרישומים)</div><div class="big num">' + money(c.balance, 0) + '</div><div class="muted small">צריך להיות: <b class="num">' + money(c.target, 0) + '</b> · ' + (c.gap > 0 ? '<b style="color:var(--warn)">חסר ' + money(c.gap, 0) + '</b>' : c.gap < 0 ? '<b style="color:var(--vat)">עודף ' + money(-c.gap, 0) + '</b>' : '<b style="color:var(--ok)">מאוזן</b>') + '</div>' +
     '<div class="btns" style="margin-top:14px"><button class="btn" data-a="transfer" data-dir="in">' + I.inn + 'הפקדה</button><button class="btn sec" data-a="transfer" data-dir="out">' + I.out + 'משיכה</button></div><button class="btn ghost block" style="margin-top:10px" data-a="adjustBalance">' + I.vault + 'עדכון יתרה לפי הבנק</button><button class="btn ghost block" style="margin-top:10px" data-a="payPeriod">' + I.pay + 'רישום תשלום לרשויות</button></section>';
-  // מה מרכיב את היעד
-  let rows = '';
-  for (const p of c.list.slice().reverse()) {
-    if (p.vatRemaining > 0) rows += '<div class="row"><span class="k"><span class="dot d-vat"></span> מע״מ ' + esc(p.label) + '</span><span class="v num">' + money(p.vatRemaining) + '</span></div>';
-    if (p.advRemaining > 0) rows += '<div class="row"><span class="k"><span class="dot d-tax"></span> מקדמות ' + esc(p.label) + '</span><span class="v num">' + money(p.advRemaining) + '</span></div>';
-  }
-  for (const y of Object.values(c.years)) {
-    if (y.annualTop > 0) rows += '<div class="row"><span class="k"><span class="dot d-tax"></span> השלמת מס שנתית ' + y.year + '</span><span class="v num">' + money(y.annualTop) + '</span></div>';
-    if (S.settings.blInDeposit && y.blTop > 0) rows += '<div class="row"><span class="k"><span class="dot d-bl"></span> ביטוח לאומי ' + y.year + '</span><span class="v num">' + money(y.blTop) + '</span></div>';
-  }
-  h += '<section class="card"><h2>ממה מורכב הסכום</h2><div class="rows">' + (rows || '<div class="row"><span class="k">אין כרגע חובות פתוחים</span><span class="v">—</span></div>') + (rows ? '<div class="row total"><span class="k">סה״כ צריך להיות בפיקדון</span><span class="v num">' + money(c.target) + '</span></div>' : '') + '</div>' +
-    '<p class="tiny muted" style="margin:10px 0 0">השלמת מס שנתית = המס המשוער על הרווח עד היום, פחות מקדמות שכבר שולמו או מחכות לתשלום, ופחות ניכוי במקור. כך בסוף השנה אין הפתעה.</p></section>';
   // מעקב מול הרו״ח
   const paid = c.list.filter((p) => p.isPaid).reverse();
   if (paid.length) {
@@ -1391,6 +1613,152 @@ function paymentLabel(p) {
   return p.note || 'תשלום';
 }
 
+// ===================== widgets: count-up, month picker, net card, VAT-back card =====================
+Object.assign(I, {
+  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>',
+  sms: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 17h-9l-5 4v-4H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 5z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg>',
+  scan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16"/><path d="M3 12h18"/></svg>'
+});
+const HEB_MON = ['ינו׳', 'פבר׳', 'מרץ', 'אפר׳', 'מאי', 'יוני', 'יולי', 'אוג׳', 'ספט׳', 'אוק׳', 'נוב׳', 'דצמ׳'];
+
+// מונה מספרים חלק (אגורות → ₪ שלמים)
+function countTo(el, to, opts) {
+  if (!el) return;
+  opts = opts || {};
+  const from = el.dataset.v != null && el.dataset.v !== '' ? +el.dataset.v : (opts.from != null ? opts.from : 0);
+  el.dataset.v = String(to);
+  const fmt = opts.fmt || ((v) => money(v, 0));
+  if (reduceMotion() || from === to) { el.innerHTML = fmt(to); return; }
+  const dur = opts.dur || 900, t0 = performance.now();
+  const ease = (t) => 1 - Math.pow(1 - t, 3);
+  const tick = (now) => {
+    if (!el.isConnected) return;
+    const t = Math.min(1, (now - t0) / dur);
+    el.innerHTML = fmt(Math.round(from + (to - from) * ease(t)));
+    if (t < 1) step(tick);
+  };
+  const step = (fn) => { let done = false; const id = requestAnimationFrame((n) => { done = true; fn(n); }); setTimeout(() => { if (!done) { cancelAnimationFrame(id); fn(performance.now()); } }, 40); };
+  step(tick);
+}
+
+// כמה נשאר תכלס מרשימת הכנסות: מה שנכנס לבנק פחות מע״מ, מס הכנסה וביטוח לאומי (הערכה לפי הקצב השנתי)
+function netOf(list) {
+  const r = { gross: 0, vat: 0, tax: 0, bl: 0, left: 0, n: list.length };
+  for (const i of list) {
+    const y = S.calc.years[+i.date.slice(0, 4)];
+    r.gross += i.gross; r.vat += i.vat;
+    if (y) { r.tax += Math.round(i.net * y.est.effTax); r.bl += Math.round(i.net * y.est.effBl); }
+  }
+  r.left = Math.max(0, r.gross - r.vat - r.tax - r.bl);
+  return r;
+}
+function netBlockHtml(pid, r) {
+  return '<div class="netb">' +
+    '<div class="netrow"><div><div class="small muted">נכנס לבנק</div><div class="num netbig" id="' + pid + 'G" data-v="' + r.gross + '">' + money(r.gross, 0) + '</div></div>' +
+    '<div class="netleft"><div class="small muted">נשאר תכלס</div><div class="num netbig" style="color:var(--you)" id="' + pid + 'L" data-v="' + r.left + '">' + money(r.left, 0) + '</div></div></div>' +
+    '<div class="netcuts"><span><i class="dot d-vat"></i>מע״מ <b class="num" id="' + pid + 'V" data-v="' + r.vat + '">' + money(r.vat, 0) + '</b></span><span><i class="dot d-tax"></i>מס הכנסה <b class="num" id="' + pid + 'T" data-v="' + r.tax + '">' + money(r.tax, 0) + '</b></span><span><i class="dot d-bl"></i>ביטוח לאומי <b class="num" id="' + pid + 'B" data-v="' + r.bl + '">' + money(r.bl, 0) + '</b></span></div>' +
+    '<div class="netbar" aria-hidden="true">' + netBarInner(r) + '</div></div>';
+}
+function netBarInner(r) {
+  const tot = Math.max(1, r.gross);
+  return ['you:' + r.left, 'tax:' + r.tax, 'bl:' + r.bl, 'vat:' + r.vat].map((x) => { const [k, v] = x.split(':'); return '<i class="d-' + k + '" style="width:' + (100 * +v / tot).toFixed(2) + '%"></i>'; }).join('');
+}
+function updateNetBlock(root, pid, r) {
+  countTo($('#' + pid + 'G', root), r.gross); countTo($('#' + pid + 'L', root), r.left);
+  countTo($('#' + pid + 'V', root), r.vat); countTo($('#' + pid + 'T', root), r.tax); countTo($('#' + pid + 'B', root), r.bl);
+  const bar = root.querySelector('.netbar'); if (bar) bar.innerHTML = netBarInner(r);
+}
+
+// ---------- בורר חודשים מונפש ----------
+const MP = {};
+function ymAdd(ym, d) { let y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1 + d; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y + '-' + String(m + 1).padStart(2, '0'); }
+function monthRange(list, minLen) {
+  const cur = C.todayStr().slice(0, 7);
+  let first = list.reduce((a, i) => (i.date.slice(0, 7) < a ? i.date.slice(0, 7) : a), cur);
+  const lo = ymAdd(cur, -((minLen || 6) - 1)); if (lo < first) first = lo;
+  const out = []; for (let ym = cur; ym >= first && out.length < 36; ym = ymAdd(ym, -1)) out.push(ym);
+  return out; // החדש ראשון (בימין)
+}
+function monthPickerHtml(pid, months, sel, vals, withAll) {
+  const max = Math.max(1, ...months.map((m) => vals[m] || 0));
+  const tile = (ym, label, sub, v, isAll) => '<button class="mtile' + (isAll ? ' all' : '') + (v ? '' : ' zero') + '" data-a="pickMonth" data-p="' + pid + '" data-ym="' + ym + '" aria-pressed="' + (sel === ym) + '" aria-label="' + esc(isAll ? 'כל החודשים' : monthLabel(ym)) + '">' +
+    '<span class="mbar"><i style="height:' + (isAll ? 100 : Math.max(v ? 10 : 3, Math.round(100 * v / max))) + '%"></i></span><span class="mn">' + label + '</span><span class="my">' + sub + '</span></button>';
+  return '<div class="mpick" id="mp_' + pid + '" role="group" aria-label="בחירת חודש"><div class="mtrack"><span class="mthumb" aria-hidden="true"></span>' +
+    (withAll ? tile('all', 'הכל', 'סה״כ', 1, true) : '') +
+    months.map((ym) => tile(ym, HEB_MON[+ym.slice(5, 7) - 1], ym.slice(0, 4), vals[ym] || 0)).join('') + '</div></div>';
+}
+function placeThumb(pid, smooth) {
+  const box = $('#mp_' + pid); if (!box) return;
+  const b = box.querySelector('[aria-pressed="true"]'), th = box.querySelector('.mthumb'); if (!b || !th) return;
+  if (!smooth) th.style.transition = 'none';
+  th.style.width = b.offsetWidth + 'px'; th.style.height = b.offsetHeight + 'px';
+  th.style.transform = 'translate(' + b.offsetLeft + 'px,' + b.offsetTop + 'px)';
+  th.classList.add('on');
+  if (!smooth) { void th.offsetWidth; th.style.transition = ''; }
+  try { b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: smooth && !reduceMotion() ? 'smooth' : 'auto' }); } catch (e) { /* */ }
+}
+function mountPicker(pid, onPick) { MP[pid] = onPick; setTimeout(() => placeThumb(pid, false), 0); requestAnimationFrame(() => placeThumb(pid, false)); }
+function pickMonth(b) {
+  const pid = b.dataset.p, ym = b.dataset.ym; const box = $('#mp_' + pid); if (!box) return;
+  $$('[data-a="pickMonth"]', box).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+  placeThumb(pid, true); haptic();
+  if (MP[pid]) MP[pid](ym);
+}
+function staggerIn(root) { if (reduceMotion() || !root) return; Array.from(root.children).forEach((c, i) => { c.style.animationDelay = Math.min(i, 12) * 40 + 'ms'; c.classList.add('stag'); }); }
+
+// ---------- מע״מ שחוזר אליי + הפיקדון בלייב ----------
+function vatBackData() {
+  const c = S.calc;
+  const noExp = C.compute(Object.assign({}, dataForCalc(), { expenses: [] }), C.todayStr());
+  const keys = [c.next && c.next.key, c.curKey].filter((k, i, a) => k && a.indexOf(k) === i);
+  const rows = keys.map((k) => {
+    const p = c.periods[k] || C.periodInfo(k, c.freq); const p0 = noExp.periods[k];
+    const after = Math.max(0, p.vatDue || 0) + (p.advDue || 0);
+    const before = p0 ? Math.max(0, p0.vatDue || 0) + (p0.advDue || 0) : after;
+    return { key: k, label: p.label, inVat: p.inVat || 0, n: p.expenses || 0, before, after, refund: (p.vatDue || 0) < 0 ? -(p.vatDue || 0) : 0, isPaid: !!p.isPaid };
+  }).filter((r) => r.inVat > 0 || r.key === c.curKey);
+  return { rows, target: c.target, target0: noExp.target, saved: Math.max(0, noExp.target - c.target), inVatAll: S.expenses.reduce((a, e) => a + ((c.expCalc[e.id] || {}).inputVat || 0), 0) };
+}
+let vatBackSeen = null;
+function vatBackCardHtml() {
+  if (!S.expenses.length) return '';
+  const d = vatBackData(); const r0 = d.rows[0];
+  const first = vatBackSeen == null;
+  const inV = r0 ? r0.inVat : 0;
+  const start = (v, prev) => (first ? v : prev != null ? prev : v);
+  const prev = vatBackSeen || {};
+  let h = '<section class="card vatback" aria-label="מע״מ שחוזר אליי">' +
+    '<div class="vbhead"><div><h3>מע״מ שחוזר אליי</h3><div class="small muted">' + (r0 ? esc(r0.label) + ' · ' + r0.n + (r0.n === 1 ? ' קבלה' : ' קבלות') : '') + '</div></div><span class="vbbadge">' + I.receipt.replace('<svg', '<svg width="18" height="18"') + '</span></div>' +
+    '<div class="num vbbig" id="vbIn" data-v="' + start(0, prev.inV) + '">' + money(start(0, prev.inV), 0) + '</div>';
+  for (const r of d.rows) {
+    const w = r.before > 0 ? Math.max(0, Math.min(100, 100 * r.after / r.before)) : 0;
+    h += '<div class="vbrow" data-k="' + r.key + '"><div class="row"><span class="small">תשלום דו־חודשי · ' + esc(r.label) + (r.isPaid ? ' (שולם)' : '') + '</span><span class="small muted">בלי הקבלות <s class="num">' + money(r.before, 0) + '</s></span></div>' +
+      '<div class="vbbar"><i class="vbafter" style="width:' + (first ? 100 : w) + '%" data-w="' + w.toFixed(2) + '"></i><i class="vbcut" style="width:' + (first ? 0 : 100 - w) + '%" data-w="' + (100 - w).toFixed(2) + '"></i></div>' +
+      '<div class="row"><span class="small muted">' + (r.refund ? 'החזר מע״מ צפוי ' + money(r.refund, 0) : 'ירד ב־<b class="num" style="color:var(--vat)">' + money(r.before - r.after, 0) + '</b>') + '</span><b class="num vbafterv" data-v="' + (first ? r.before : r.after) + '">' + money(first ? r.before : r.after, 0) + '</b></div></div>';
+  }
+  h += '<div class="vbdep"><span class="small">' + I.vault.replace('<svg', '<svg width="16" height="16"') + ' הפיקדון שצריך עכשיו</span><span class="num"><b id="vbT" data-v="' + start(d.target0, prev.t) + '">' + money(start(d.target0, prev.t), 0) + '</b>' + (d.saved ? ' <span class="small" style="color:var(--vat)">(−' + money(d.saved, 0) + ' בזכות הקבלות)</span>' : '') + '</span></div></section>';
+  return h;
+}
+function animateVatBack() {
+  const card = $('.vatback'); if (!card) return;
+  const d = vatBackData(); const r0 = d.rows[0];
+  const inV = r0 ? r0.inVat : 0;
+  const changed = !vatBackSeen || vatBackSeen.inV !== inV || vatBackSeen.t !== d.target;
+  vatBackSeen = { inV, t: d.target };
+  if (!changed) return;
+  setTimeout(() => {
+    countTo($('#vbIn', card), inV, { dur: 1100 });
+    countTo($('#vbT', card), d.target, { dur: 1300 });
+    $$('.vbrow', card).forEach((row) => {
+      const a = row.querySelector('.vbafter'), c = row.querySelector('.vbcut'), v = row.querySelector('.vbafterv');
+      const r = d.rows.find((x) => x.key === row.dataset.k); if (!r) return;
+      if (a) a.style.width = a.dataset.w + '%'; if (c) c.style.width = c.dataset.w + '%';
+      countTo(v, r.after, { dur: 1300 });
+    });
+  }, 250);
+}
+
 // ===================== income sheet =====================
 function clientChipsHtml(sel) {
   return S.clients.map((c) => '<button class="chip" data-a="pickClient" data-id="' + esc(c.id) + '" aria-pressed="' + (sel === c.id) + '"><span class="dot" style="background:' + c.color + '"></span>' + esc(c.name) + '</button>').join('') +
@@ -1400,30 +1768,27 @@ function clientChipsHtml(sel) {
 
 function incomeSheet(inc) {
   const isNew = !inc;
-  const mode = inc ? (inc.mode || 'net') : (S.settings.lastMode || 'gross');
+  const mode = 'gross';
   const amt = inc ? agToInput(mode === 'gross' ? inc.gross : inc.net) : '';
   const sel = inc ? inc.clientId : '';
-  const wPct = inc ? (inc.withheldPct != null ? inc.withheldPct : '') : '';
   const projects = allProjects();
   const body =
-    '<div class="amount"><label for="amt" class="flabel">כמה נכנס?</label><div class="wrap"><input id="amt" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0" value="' + esc(amt) + '" aria-describedby="amtHint"><span class="cur" aria-hidden="true">₪</span></div><div id="amtErr" class="errt" role="alert"></div></div>' +
-    '<div class="seg" role="group" aria-label="האם הסכום כולל מע״מ"><button data-a="incMode" data-v="gross" aria-pressed="' + (mode === 'gross') + '">כולל מע״מ</button><button data-a="incMode" data-v="net" aria-pressed="' + (mode === 'net') + '">לפני מע״מ</button></div>' +
-    '<div id="amtHint" class="hint" style="text-align:center;margin-top:-6px">' + (mode === 'gross' ? 'הסכום שנכנס לבנק, כולל מע״מ' : 'הסכום בחשבונית לפני מע״מ') + '</div>' +
+    '<div class="amount"><label for="amt" class="flabel">כמה נכנס לבנק?</label><div class="wrap"><input id="amt" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0" value="' + esc(amt) + '" aria-describedby="amtHint"><span class="cur" aria-hidden="true">₪</span></div><div id="amtErr" class="errt" role="alert"></div></div>' +
+    '<div id="amtHint" class="hint" style="text-align:center;margin-top:-6px">בדיוק הסכום שראית בבנק</div>' +
+    '<div class="grid2"><div class="field"><label for="incDate">תאריך שהכסף נכנס לבנק *</label>' + dateInput('incDate', inc ? inc.date : '') + '<div class="errt" id="dateErr" role="alert"></div></div><div class="field"><label for="incInv">מס׳ חשבונית</label><input class="input num" id="incInv" inputmode="numeric" autocomplete="off" value="' + esc(inc ? inc.invoiceNo || '' : '') + '"></div></div>' +
     '<div class="field"><span class="flabel" id="clL">מאיזה לקוח?</span><div class="chips" id="clientChips" role="group" aria-labelledby="clL">' + clientChipsHtml(sel) + '</div><div id="clErr" class="errt" role="alert"></div></div>' +
     '<div class="field ' + (sel === 'general' ? '' : 'hide') + '" id="genWrap"><label for="genName">שם הלקוח</label><input class="input" id="genName" autocomplete="off" placeholder="למשל: משרד אדריכלים כהן" value="' + esc(inc && inc.clientId === 'general' ? inc.clientName || '' : '') + '"></div>' +
     '<div class="breakdown" id="incBreak" aria-live="polite"></div>' +
-    '<div class="grid2"><div class="field"><label for="incDate">תאריך קבלת התשלום</label>' + dateInput('incDate', inc ? inc.date : C.todayStr()) + '</div><div class="field"><label for="incInv">מס׳ חשבונית</label><input class="input num" id="incInv" inputmode="numeric" autocomplete="off" value="' + esc(inc ? inc.invoiceNo || '' : '') + '"></div></div>' +
     '<div class="field"><label for="incProj">פרויקט</label><input class="input" id="incProj" list="projList" autocomplete="off" placeholder="למשל: פינוי־בינוי רמת גן" value="' + esc(inc ? inc.project || '' : '') + '"><datalist id="projList">' + projects.map((p) => '<option value="' + esc(p) + '">').join('') + '</datalist></div>' +
-    '<div class="field"><label for="incW">ניכוי מס במקור (%)</label><input class="input num" id="incW" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(wPct) + '"><div class="hint" id="incWHint">אם הלקוח ניכה מס במקור — האחוז מאישור הניכוי. הסכום מקוזז מהמקדמות.</div></div>' +
     '<div class="field"><label for="incNote">הערה</label><input class="input" id="incNote" autocomplete="off" value="' + esc(inc ? inc.note || '' : '') + '"></div>' +
     '<div id="allocHint"></div>' +
     '<button class="btn block" data-a="saveIncome">' + (isNew ? 'שמור והפרד לפיקדון' : 'שמור שינויים') + '</button>' +
     (isNew ? '' : '<button class="btn danger block" data-a="deleteIncome" data-id="' + esc(inc.id) + '">מחיקת ההכנסה</button>');
   const el = openSheet({ title: isNew ? 'הכנסה חדשה' : 'עריכת הכנסה', body, full: true, left: { label: 'ביטול' }, right: { label: 'שמור', a: 'saveIncome', strong: true }, noFocus: true });
-  el.dataset.mode = mode; el.dataset.client = sel || ''; el.dataset.id = inc ? inc.id : ''; el.dataset.wTouched = inc ? '1' : '';
+  el.dataset.mode = mode; el.dataset.client = sel || ''; el.dataset.id = inc ? inc.id : '';
   const upd = () => updateIncomePreview(el);
-  ['amt', 'genName', 'incDate', 'incW'].forEach((id) => { const x = $('#' + id, el); if (x) { x.addEventListener('input', upd); x.addEventListener('change', upd); } });
-  $('#incW', el).addEventListener('input', () => { el.dataset.wTouched = '1'; });
+  $('#incDate', el).addEventListener('change', () => { $('#dateErr', el).textContent = ''; markErr('incDate', false); });
+  ['amt', 'genName', 'incDate'].forEach((id) => { const x = $('#' + id, el); if (x) { x.addEventListener('input', upd); x.addEventListener('change', upd); } });
   const amtEl = $('#amt', el); const sizeAmt = () => autoSizeAmount(amtEl);
   amtEl.addEventListener('input', () => { $('#amtErr', el).textContent = ''; sizeAmt(); }); sizeAmt();
   $('#amt', el).addEventListener('blur', () => { const v = C.toAgorot($('#amt', el).value); if (Number.isFinite(v) && v > 0) { $('#amt', el).value = fmtNum(v); autoSizeAmount($('#amt', el)); } });
@@ -1436,17 +1801,18 @@ function readIncomeForm(el) {
   const a = C.toAgorot($('#amt', el).value);
   const clientId = el.dataset.client;
   const date = $('#incDate', el).value;
-  const w = $('#incW', el).value.trim() === '' ? 0 : parseFloat($('#incW', el).value.replace(',', '.'));
   const r = { ok: true, errs: {} };
   if (!Number.isFinite(a) || a <= 0) { r.ok = false; r.errs.amt = 'הקלד סכום'; }
   if (!clientId) { r.ok = false; r.errs.client = 'בחר לקוח'; }
   const genName = $('#genName', el).value.trim();
   if (clientId === 'general' && !genName) { r.ok = false; r.errs.gen = 'כתוב את שם הלקוח'; }
-  if (!validDate(date)) { r.ok = false; r.errs.date = 'תאריך לא תקין'; }
-  if (!Number.isFinite(w) || w < 0 || w > 60) { r.ok = false; r.errs.w = 'אחוז לא תקין'; }
-  const sp = Number.isFinite(a) && a > 0 ? C.splitIncome(a, mode, C.ratesFor(+(date || '2026').slice(0, 4)).vat) : { net: 0, vat: 0, gross: 0 };
-  const wp = Number.isFinite(w) ? w : 0;
-  r.inc = { id: el.dataset.id || uid(), date: validDate(date) ? date : C.todayStr(), clientId, clientName: clientId === 'general' ? genName : (clientById(clientId) || {}).name || '', project: $('#incProj', el).value.trim(), invoiceNo: $('#incInv', el).value.trim(), note: $('#incNote', el).value.trim(), mode, net: sp.net, vat: sp.vat, gross: sp.gross, withheldPct: wp, withheld: Math.round(sp.net * wp / 100) };
+  if (!date) { r.ok = false; r.errs.date = 'חובה לבחור את התאריך שהכסף נכנס לבנק'; }
+  else if (!validDate(date)) { r.ok = false; r.errs.date = 'תאריך לא תקין'; }
+  const sp = Number.isFinite(a) && a > 0 ? C.splitIncome(a, mode, C.ratesFor(+(validDate(date) ? date : C.todayStr()).slice(0, 4)).vat) : { net: 0, vat: 0, gross: 0 };
+  // שם כללי שזהה ללקוח קבוע → אותו לקוח (בלי פיצול)
+  const known = clientId === 'general' ? clientByName(genName) : null;
+  const cid = known ? known.id : clientId;
+  r.inc = { id: el.dataset.id || uid(), date: validDate(date) ? date : C.todayStr(), clientId: cid, clientName: cid === 'general' ? genName : (clientById(cid) || {}).name || '', project: $('#incProj', el).value.trim(), invoiceNo: $('#incInv', el).value.trim(), note: $('#incNote', el).value.trim(), mode, net: sp.net, vat: sp.vat, gross: sp.gross };
   return r;
 }
 
@@ -1458,30 +1824,26 @@ function updateIncomePreview(el) {
   const imp = C.incomeImpact(dataForCalc(), Object.assign({}, existing || {}, r.inc), C.todayStr());
   const blIn = S.settings.blInDeposit;
   box.innerHTML =
-    '<div class="bl"><span class="dot" style="background:var(--line2)"></span>לפני מע״מ<b class="num">' + money(r.inc.net) + '</b></div>' +
     '<div class="bl"><span class="dot d-vat"></span>מע״מ ' + C.ratesFor(+r.inc.date.slice(0, 4)).vat + '%<b class="num">' + money(imp.vat) + '</b></div>' +
-    '<div class="bl"><span class="dot d-tax"></span>מס הכנסה' + (r.inc.withheld ? ' (אחרי ניכוי במקור ' + moneyText(r.inc.withheld) + ')' : '') + '<b class="num">' + money(imp.tax) + '</b></div>' +
+    '<div class="bl"><span class="dot d-tax"></span>מס הכנסה<b class="num">' + money(imp.tax) + '</b></div>' +
     '<div class="bl"><span class="dot d-bl"></span>ביטוח לאומי (משוער' + (blIn ? '' : ', יורד בהוראת קבע') + ')<b class="num">' + money(imp.bl) + '</b></div>' +
     '<div class="bl"><span class="dot d-you"></span>נשאר לך באמת<b class="num">' + money(imp.yours) + '</b></div>' +
     '<div class="bl tot">להעביר לפיקדון<b class="num" style="font-size:20px">' + money(imp.deposit) + '</b></div>';
   const thr = C.allocationThreshold(r.inc.date) * 100;
   $('#allocHint', el).innerHTML = r.inc.net > thr ? '<div class="banner warn">' + I.info + '<div class="bt"><b>חשבונית מעל ' + fmtNum(thr, 0) + ' ₪ לפני מע״מ</b>ללקוח עוסק צריך לבקש מספר הקצאה מרשות המסים לחשבונית, אחרת הלקוח לא יוכל לקזז את המע״מ.</div></div>' : '';
-  const w = $('#incWHint', el);
-  if (w) w.textContent = r.inc.withheld ? 'נוכה במקור ' + moneyText(r.inc.withheld) + ' — מקוזז מהמקדמות ומהמס השנתי. בבנק אמור להיכנס ' + moneyText(r.inc.gross - r.inc.withheld) + '.' : 'אם הלקוח ניכה מס במקור — האחוז מאישור הניכוי. הסכום מקוזז מהמקדמות.';
 }
 
 async function saveIncome() {
   const rec = topSheet(); if (!rec) return; const el = rec.el;
   const r = readIncomeForm(el);
   $('#amtErr', el).textContent = r.errs.amt || ''; $('#clErr', el).textContent = r.errs.client || r.errs.gen || '';
-  markErr('genName', !!r.errs.gen); markErr('incDate', !!r.errs.date); markErr('incW', !!r.errs.w);
-  if (!r.ok) { const first = r.errs.amt ? '#amt' : r.errs.client ? '#clientChips' : r.errs.gen ? '#genName' : r.errs.date ? '#incDate' : '#incW'; const f = $(first, el); if (f) { f.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (f.focus) f.focus({ preventScroll: true }); } return; }
+  markErr('genName', !!r.errs.gen); markErr('incDate', !!r.errs.date); $('#dateErr', el).textContent = r.errs.date || '';
+  if (!r.ok) { const first = r.errs.amt ? '#amt' : r.errs.client ? '#clientChips' : r.errs.gen ? '#genName' : '#incDate'; if (r.errs.date && !r.errs.amt && !r.errs.client && !r.errs.gen) toast(r.errs.date); const f = $(first, el); if (f) { f.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (f.focus) f.focus({ preventScroll: true }); } return; }
   const isNew = !el.dataset.id;
   const before = S.incomes.find((i) => i.id === r.inc.id);
-  const inc = Object.assign({}, before || {}, r.inc, { createdAt: before ? before.createdAt : Date.now(), updatedAt: Date.now() });
+  const inc = Object.assign({ withheldPct: 0, withheld: 0 }, before || {}, r.inc, { createdAt: before ? before.createdAt : Date.now(), updatedAt: Date.now() });
   const imp = C.incomeImpact(dataForCalc(), inc, C.todayStr());
   try { await upsert('incomes', inc); } catch (e) { reportError(e); return; }
-  if (S.settings.lastMode !== inc.mode) saveSettings({ lastMode: inc.mode }).catch(() => {});
   haptic();
   closeSheet();
   render();
@@ -1503,7 +1865,6 @@ async function deleteIncome(id) {
 function clientSheet(cl, onSaved) {
   const isNew = !cl;
   const body = '<div class="field"><label for="clName">שם הלקוח</label><input class="input" id="clName" autocomplete="off" value="' + esc(cl ? cl.name : '') + '"></div>' +
-    '<div class="field"><label for="clW">ניכוי מס במקור קבוע (%)</label><input class="input num" id="clW" inputmode="decimal" placeholder="0" value="' + esc(cl && cl.withholding ? cl.withholding : '') + '"><div class="hint">ימולא אוטומטית בכל הכנסה מהלקוח. אם הלקוח לא מנכה — השאר ריק.</div></div>' +
     '<div class="field"><span class="flabel">צבע</span><div class="chips" id="clColors">' + CLIENT_COLORS.map((c) => '<button class="chip" data-a="pickColor" data-c="' + c + '" aria-pressed="' + ((cl ? cl.color : CLIENT_COLORS[S.clients.length % CLIENT_COLORS.length]) === c) + '" aria-label="צבע"><span class="dot" style="background:' + c + ';width:18px;height:18px"></span></button>').join('') + '</div></div>' +
     '<button class="btn block" data-a="saveClient">שמור לקוח</button>' + (isNew ? '' : '<button class="btn danger block" data-a="deleteClient" data-id="' + esc(cl.id) + '">מחיקת הלקוח</button>');
   const el = openSheet({ title: isNew ? 'לקוח חדש' : 'עריכת לקוח', body, left: { label: 'ביטול' }, right: { label: 'שמור', a: 'saveClient', strong: true } });
@@ -1514,12 +1875,13 @@ function clientSheet(cl, onSaved) {
 async function saveClient() {
   const el = topSheet().el;
   const name = $('#clName', el).value.trim();
-  const w = $('#clW', el).value.trim() === '' ? 0 : parseFloat($('#clW', el).value.replace(',', '.'));
-  markErr('clName', !name); markErr('clW', !Number.isFinite(w) || w < 0 || w > 60);
-  if (!name || !Number.isFinite(w) || w < 0 || w > 60) return;
+  markErr('clName', !name);
+  if (!name) return;
   let cl = el.dataset.id ? clientById(el.dataset.id) : null;
-  if (cl) Object.assign(cl, { name, withholding: w, color: el.dataset.color });
-  else { cl = { id: 'c' + uid(), name, withholding: w, color: el.dataset.color }; S.clients.push(cl); }
+  const same = clientByName(name);
+  if (same && (!cl || same.id !== cl.id)) { toast('הלקוח "' + same.name + '" כבר קיים — נבחר הקיים'); const cb0 = el._onSaved; closeSheet(); if (cb0) cb0(same); else render(); return; }
+  if (cl) Object.assign(cl, { name, color: el.dataset.color });
+  else { cl = { id: 'c' + uid(), name, withholding: 0, color: el.dataset.color }; S.clients.push(cl); }
   await saveClients();
   const cb = el._onSaved; closeSheet(); if (cb) cb(cl); else render();
   toast('הלקוח נשמר');
@@ -1546,7 +1908,7 @@ function playMoneyAnimation(inc, imp) {
     ov.className = 'anim'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'חלוקת ההכנסה');
     const summary = 'מתוך ' + moneyText(inc.gross) + ': מע״מ ' + moneyText(imp.vat) + ', מס הכנסה ' + moneyText(imp.tax) + ', ביטוח לאומי ' + moneyText(imp.bl) + ', נשאר לך ' + moneyText(imp.yours) + '. להעביר לפיקדון ' + moneyText(imp.deposit) + '.';
     ov.innerHTML = '<canvas aria-hidden="true"></canvas><button class="skip" data-x="skip">דלג</button>' +
-      '<div class="ah"><div class="who">' + esc(clientName(inc)) + (inc.project ? ' · ' + esc(inc.project) : '') + '</div><div class="amt num" id="animAmt">' + money(inc.gross, 0) + '</div><div class="gross">' + (inc.mode === 'gross' ? 'כולל מע״מ' : 'לפני מע״מ ' + moneyText(inc.net) + ' + מע״מ') + '</div></div>' +
+      '<div class="ah"><div class="who">' + esc(clientName(inc)) + (inc.project ? ' · ' + esc(inc.project) : '') + '</div><div class="amt num" id="animAmt">' + money(inc.gross, 0) + '</div><div class="gross">נכנס לבנק</div></div>' +
       '<div></div>' +
       '<div class="af"><div class="res"><div class="k">להעביר עכשיו ל' + esc(S.settings.depositName || 'פיקדון') + '</div><div class="v num">' + money(imp.deposit) + '</div><div class="k">נשאר לך באמת: <b class="num" style="color:#34D399">' + money(imp.yours) + '</b></div></div>' +
       (imp.deposit > 0 ? '<button class="btn block" data-x="transfer">העברתי ' + moneyText(imp.deposit) + ' לפיקדון</button>' : '') + '<button class="btn sec block" data-x="later">' + (imp.deposit > 0 ? 'אעביר אחר כך' : 'סגור') + '</button></div>' +
@@ -2075,6 +2437,10 @@ async function recognizeFile(f, onStage) {
       if (j && typeof j === 'object') { res = fromAi(j); source = 'ai'; }
     } catch (e) { res = null; }
   }
+  // בדיקה כפולה: סכום שזיהה ה־AI מול הסכום שכתוב בטקסט של ה־PDF
+  if (res && source === 'ai' && text.replace(/\s/g, '').length > 30) {
+    try { const p = Scan.parse(text, { today: C.todayStr() }); if (p.total != null && res.total != null && Math.abs(p.total - res.total) > 0.011) { res.notes = ['כדאי לבדוק: בטקסט של ה־PDF מופיע סכום ' + fmtNum(Math.round(p.total * 100)) + ' ₪'].concat(res.notes || []); res.check = true; } } catch (e) { /* */ }
+  }
   if (!res && S.settings.aiKey) {
     try {
       st('Claude מזהה את הקבלה…', 0.4);
@@ -2107,50 +2473,102 @@ function expenseFromScan(f, scan) {
   let vat = r.taxInvoice ? ag(r.vat) : 0; if (vat >= total) vat = 0;
   const needsReview = !(total > 0);
   return {
-    id: 'e' + uid(), supplier: r.supplier || 'קבלה', total, vat, taxInvoice: !!r.taxInvoice && vat > 0, categoryId: r.categoryId || 'other',
+    id: 'e' + uid(), origin: 'scan', supplier: r.supplier || 'קבלה', total, vat, taxInvoice: !!r.taxInvoice && vat > 0, categoryId: r.categoryId || 'other',
     date: r.date && validDate(r.date) ? r.date : C.todayStr(), project: '', allocation: !!r.allocation, cash: false, note: '', invoiceNo: r.invoiceNo || '',
     files: [{ id: f.id, type: f.type, name: f.name, size: f.size, thumb: f.thumb || '', pages: f.pages || 1 }],
-    auto: { source: scan.source, confidence: r.confidence || 0, needsReview, notes: (r.notes || []).slice(0, 3), currency: r.currency, origTotal: r.total },
+    auto: { source: scan.source, confidence: r.confidence || 0, needsReview, check: !!r.check, notes: (r.notes || []).slice(0, 3), currency: r.currency, origTotal: r.total },
     createdAt: Date.now(), updatedAt: Date.now()
   };
 }
 
 // ---------- מסך הזיהוי ----------
 function uploadPickHtml() {
-  return '<div class="pick">' +
-    '<label>' + I.camera + 'צילום<input type="file" accept="image/*" capture="environment" data-scan="1" aria-label="צילום קבלה"></label>' +
-    '<label>' + I.photos + 'מהתמונות<input type="file" accept="image/*" multiple data-scan="1" aria-label="בחירת תמונות של קבלות"></label>' +
-    '<label>' + I.file + 'PDF / קובץ<input type="file" accept="application/pdf,.pdf,image/*,.heic,.heif" multiple data-scan="1" aria-label="בחירת קבצי קבלות"></label></div>';
+  return '<label class="aiscan">' + I.scan + '<span><b>סרוק קבלה באמצעות AI</b><small>צילום עכשיו</small></span><input type="file" accept="image/*" capture="environment" data-scan="1" aria-label="סרוק קבלה באמצעות AI — צילום"></label>' +
+    '<div class="pick two">' +
+    '<label>' + I.photos + 'מהתמונות<input type="file" accept="image/*" multiple data-scan="1" aria-label="סריקת קבלות מהתמונות"></label>' +
+    '<label>' + I.file + 'PDF / קובץ<input type="file" accept="application/pdf,.pdf,image/*,.heic,.heif" multiple data-scan="1" aria-label="סריקת קבצי קבלות"></label></div>';
 }
-function scanRowHtml(i) { return '<div class="scanrow" id="sr' + i + '"><div class="sthumb"><span class="beam"></span></div><div class="mid"><div class="t">מעבד…</div><div class="s" role="status">מכין את הקובץ</div><div class="prog"><i style="width:5%"></i></div></div></div>'; }
+const SCAN_FIELDS = [['sup', 'ספק'], ['date', 'תאריך'], ['inv', 'מס׳ חשבונית'], ['total', 'סכום'], ['vat', 'מע״מ שחוזר אליי'], ['cat', 'סוג הוצאה']];
+function scanStageHtml(i, n) {
+  return '<div class="sstage" id="sstage">' +
+    '<div class="sscount">' + (n > 1 ? 'קבלה ' + (i + 1) + ' מתוך ' + n : 'סורק את הקבלה') + '</div>' +
+    '<div class="ssframe"><div class="ssimg" id="ssimg"><div class="ssph">' + I.receipt + '</div></div><span class="ssgrid"></span><span class="sslaser"></span><i class="ssc tl"></i><i class="ssc tr"></i><i class="ssc bl"></i><i class="ssc br"></i></div>' +
+    '<div class="ssstatus" role="status"><span class="ssdots"><i></i><i></i><i></i></span><span id="sstext">מכין את הקובץ…</span></div>' +
+    '<div class="ssprog"><i id="ssbar"></i></div>' +
+    '<div class="ssfields">' + SCAN_FIELDS.map(([k, l]) => '<div class="sf" data-f="' + k + '"><span class="sfl">' + l + '</span><span class="sfv"><span class="sk"></span></span><span class="sfc" aria-hidden="true">' + I.check + '</span></div>').join('') + '</div></div>';
+}
+function typeText(el, txt, dur) {
+  return new Promise((res) => {
+    if (!el) return res();
+    if (reduceMotion()) { el.textContent = txt; return res(); }
+    const chars = Array.from(txt); const t0 = performance.now(); dur = dur || Math.min(520, 40 * chars.length + 120);
+    const tick = () => { if (!el.isConnected) return res(); const k = Math.min(chars.length, Math.ceil(chars.length * (performance.now() - t0) / dur)); el.textContent = chars.slice(0, k).join(''); if (k < chars.length) setTimeout(tick, 24); else res(); };
+    tick();
+  });
+}
+async function revealFields(stage, e) {
+  const c = C.expenseCalc(e, catById(e.categoryId)); const cat = catById(e.categoryId);
+  const need = e.auto && e.auto.needsReview;
+  const vals = { sup: e.supplier || '—', date: fmtDate(e.date), inv: e.invoiceNo || '—', total: need ? 'לא זוהה' : null, vat: need ? '—' : null, cat: cat ? cat.name : 'לא מסווג' };
+  for (const [k] of SCAN_FIELDS) {
+    const row = stage.querySelector('[data-f="' + k + '"]'); if (!row) continue;
+    const v = row.querySelector('.sfv'); row.classList.add('in');
+    if (k === 'total' && !need) { v.innerHTML = '<b class="num"></b>'; countTo(v.firstChild, e.total, { from: 0, dur: 650, fmt: (x) => money(x) }); await sleep(300); }
+    else if (k === 'vat' && !need) { v.innerHTML = '<b class="num" style="color:var(--vat)"></b>'; countTo(v.firstChild, c.inputVat, { from: 0, dur: 650, fmt: (x) => money(x) }); await sleep(300); }
+    else { v.textContent = ''; await typeText(v, vals[k]); }
+    if ((k === 'total' && need) || (k === 'inv' && !e.invoiceNo)) row.classList.add('miss'); else row.classList.add('ok');
+    await sleep(reduceMotion() ? 0 : 90);
+  }
+}
 async function scanFiles(files) {
   files = Array.from(files || []); if (!files.length) return;
-  const el = openSheet({ title: 'זיהוי קבלות', body: '<div class="list" id="scanList">' + files.map((f, i) => scanRowHtml(i)).join('') + '</div><div id="scanDone"></div>', full: true, left: { label: 'סגור' } });
+  const n = files.length;
+  const t0 = S.calc.target;
+  const el = openSheet({ title: 'סריקת קבלה באמצעות AI', body: '<div id="ssWrap">' + scanStageHtml(0, n) + '</div><div class="list" id="scanList"></div><div id="scanDone"></div>', full: true, left: { label: 'סגור' } });
   const saved = [];
-  for (let i = 0; i < files.length; i++) {
-    const row = $('#sr' + i, el); if (!row) break;
-    const setS = (t, p) => { const s = row.querySelector('.s'); if (s && t) s.textContent = t; const b = row.querySelector('.prog i'); if (b && p != null) b.style.width = Math.round(p * 100) + '%'; };
+  for (let i = 0; i < n; i++) {
+    const wrap = $('#ssWrap', el); if (!wrap) break;
+    if (i > 0) wrap.innerHTML = scanStageHtml(i, n);
+    const stage = $('#sstage', el);
+    const setS = (t, p) => { const s = $('#sstext', el); if (s && t) s.textContent = t; const b = $('#ssbar', el); if (b && p != null) b.style.width = Math.round(p * 100) + '%'; };
+    let url = '';
     try {
       const f = await processFile(files[i]);
-      row.querySelector('.sthumb').innerHTML = (f.thumb ? '<img src="' + esc(f.thumb) + '" alt="">' : I.pdf) + '<span class="beam"></span>';
-      row.querySelector('.t').textContent = f.name;
+      if (f.type.startsWith('image/')) { url = URL.createObjectURL(new Blob([f.data], { type: f.type })); }
+      const src = url || f.thumb;
+      if (src) $('#ssimg', el).innerHTML = '<img src="' + esc(src) + '" alt="הקבלה שנסרקת">';
+      stage.classList.add('scanning');
+      setS('Claude קורא את הקבלה…', 0.12);
       const scan = await recognizeFile(f, setS);
       const exp = expenseFromScan(f, scan);
       const dup = exp.total > 0 ? findDuplicate(exp) : null;
       if (dup) { exp.auto.notes = ['נראה שהקבלה הזו כבר קיימת (' + fmtDate(dup.date) + ')'].concat(exp.auto.notes); exp.auto.dup = dup.id; }
+      setS('שומר בענן…', 0.95);
       await DB.put('files', { id: f.id, type: f.type, name: f.name, size: f.size, data: f.data });
       await upsert('expenses', exp);
       saved.push(exp.id);
-      row.outerHTML = scanResultHtml(exp, i);
+      stage.classList.remove('scanning'); stage.classList.add('done');
+      setS(exp.auto.needsReview ? 'לא נמצא סכום — אפשר להקליד אותו למטה' : 'הנתונים נקלטו ✓', 1);
+      await revealFields(stage, exp);
+      haptic();
+      await sleep(reduceMotion() ? 0 : 650);
+      const list = $('#scanList', el); if (list) { list.insertAdjacentHTML('afterbegin', scanResultHtml(exp, i)); const r = list.firstElementChild; if (r) r.classList.add('drop'); }
     } catch (e) {
-      row.querySelector('.s').textContent = (e && e.message) || 'לא הצלחתי לקרוא את הקובץ';
-      row.classList.add('bad'); const b = row.querySelector('.prog'); if (b) b.remove(); const bm = row.querySelector('.beam'); if (bm) bm.remove();
-    }
+      stage.classList.remove('scanning'); stage.classList.add('bad');
+      setS((e && e.message) || 'לא הצלחתי לקרוא את הקובץ', 1);
+      await sleep(1200);
+    } finally { if (url) setTimeout(() => URL.revokeObjectURL(url), 3000); }
   }
+  const wrap = $('#ssWrap', el); if (wrap) wrap.innerHTML = '';
   haptic(); render();
   const need = saved.filter((id) => { const e = S.expenses.find((x) => x.id === id); return e && e.auto && e.auto.needsReview; }).length;
+  const down = Math.max(0, t0 - S.calc.target);
   const done = $('#scanDone', el);
-  if (done) done.innerHTML = '<p class="small muted" style="text-align:center;margin:4px 0 10px">' + saved.length + ' קבלות נשמרו' + (need ? ' · ' + need + ' צריכות סכום' : ' ✓') + '</p><button class="btn block" data-a="closeSheet">סיום</button>';
+  if (done) {
+    done.innerHTML = (down > 0 ? '<div class="card ssdown"><div class="small muted">הקבלות הקטינו לך את מה שצריך בפיקדון</div><div class="num" id="ssDown" style="font-size:34px;font-weight:800;color:var(--vat)" data-v="0">' + money(0, 0) + '</div></div>' : '') +
+      '<p class="small muted" style="text-align:center;margin:4px 0 10px">' + saved.length + (saved.length === 1 ? ' קבלה נשמרה' : ' קבלות נשמרו') + (need ? ' · ' + need + ' צריכות סכום' : ' ✓') + '</p><button class="btn block" data-a="closeSheet">סיום</button>';
+    if (down > 0) countTo($('#ssDown', el), down, { dur: 1200 });
+  }
 }
 function scanResultHtml(e, i) {
   const c = C.expenseCalc(e, catById(e.categoryId)); const f = (e.files || [])[0] || {};
@@ -2280,6 +2698,8 @@ function reportData(opts) {
   else if (opts.range === 'all') label = 'כל התקופות';
   else if (/^\d{4}$/.test(opts.range)) { inc = inc.filter((i) => i.date.startsWith(opts.range)); exp = exp.filter((e) => e.date.startsWith(opts.range)); label = 'שנת ' + opts.range; }
   else { inc = inc.filter((i) => C.periodKey(i.date, freq) === opts.range); exp = exp.filter((e) => C.periodKey(e.date, freq) === opts.range); label = C.periodInfo(opts.range, freq).label; }
+  if (opts.origin === 'acc') { exp = exp.filter((e) => expOrigin(e) !== 'scan'); label += ' · קבלות מהמייל וה־SMS'; }
+  else if (opts.origin === 'scan') { exp = exp.filter((e) => expOrigin(e) === 'scan'); label += ' · קבלות שצילמתי'; }
   inc.sort((a, b) => (a.date < b.date ? -1 : 1)); exp.sort((a, b) => (a.date < b.date ? -1 : 1));
   const expAll = exp;
   const expReceipts = opts.unsentOnly ? exp.filter((e) => !e.sentAt) : exp;
@@ -2404,8 +2824,10 @@ function exportSheet(mode, preset) {
   const keys = Array.from(new Set(S.incomes.map((i) => C.periodKey(i.date, freq)).concat(S.expenses.map((e) => C.periodKey(e.date, freq))).concat([c.curKey]))).sort().reverse();
   const years = Array.from(new Set(keys.map((k) => k.slice(0, 4))));
   const def = preset.range || (c.next && (c.next.incomes || c.next.expenses) ? c.next.key : c.curKey);
+  const og = preset.origin === 'acc' || preset.origin === 'scan' ? preset.origin : '';
   const wa = mode === 'wa';
   const body = (wa ? '<div class="banner">' + I.wa + '<div class="bt"><b>שליחה ל' + esc(S.settings.accountantName) + '</b><bdi dir="ltr">' + esc(fmtPhone(S.settings.accountantPhone)) + '</bdi> · רק לאיש הקשר הזה. לפני השליחה תתבקש לאשר.</div></div>' : '') +
+    '<div class="seg" role="group" aria-label="אילו קבלות"><button data-a="exOrigin" data-v="" aria-pressed="' + (og === '') + '">כל הקבלות</button><button data-a="exOrigin" data-v="scan" aria-pressed="' + (og === 'scan') + '">שצילמתי</button><button data-a="exOrigin" data-v="acc" aria-pressed="' + (og === 'acc') + '">מייל / SMS</button></div>' +
     (preset.project ? '<div class="pill info">פרויקט: ' + esc(preset.project) + '</div>' :
       '<div class="field"><label for="exRange">איזו תקופה?</label><select class="input" id="exRange">' + keys.map((k) => '<option value="' + k + '" ' + (k === def ? 'selected' : '') + '>' + esc(C.periodInfo(k, freq).label) + '</option>').join('') + years.map((y) => '<option value="' + y + '">כל שנת ' + y + '</option>').join('') + '<option value="all">הכל</option></select></div>') +
     '<div class="toggle"><label for="exSum" style="flex:1"><b>דף סיכום של הקבלות</b><div class="hint">רשימת הקבלות, מע״מ מוכר וסכומים</div></label>' + switchHtml('exSum', true, 'דף סיכום') + '</div>' +
@@ -2415,12 +2837,12 @@ function exportSheet(mode, preset) {
     '<div id="exInfo" class="small muted"></div>' +
     '<div id="exStage"><button class="btn block ' + (wa ? 'wa' : '') + '" data-a="buildExport">' + (wa ? I.wa + 'הכן לשליחה' : I.pdf + 'הכן PDF') + '</button></div>';
   const el = openSheet({ title: wa ? 'שליחה לרו״ח' : 'ייצוא PDF', body, full: true, left: { label: 'סגור' } });
-  el.dataset.mode = mode; el.dataset.project = preset.project || '';
+  el.dataset.mode = mode; el.dataset.project = preset.project || ''; el.dataset.origin = og; el._info = () => info();
   const info = () => { const R = reportData(readExportOpts(el)); $('#exInfo', el).textContent = (R.withIncomes ? R.incomes.length + ' הכנסות · ' : '') + R.expenses.length + ' קבלות בתקופה' + (readExportOpts(el).unsentOnly ? ' · ' + R.receipts.length + ' שעוד לא נשלחו' : ''); resetExportStage(el); };
   $$('#exRange,#exSum,#exRec,#exUnsent,#exInc', el).forEach((x) => x.addEventListener('change', info));
   info();
 }
-function readExportOpts(el) { const r = $('#exRange', el); return { range: r ? r.value : 'all', project: el.dataset.project || '', summary: $('#exSum', el).checked, receipts: $('#exRec', el).checked, unsentOnly: $('#exUnsent', el).checked, withIncomes: !!($('#exInc', el) && $('#exInc', el).checked) }; }
+function readExportOpts(el) { const r = $('#exRange', el); return { range: r ? r.value : 'all', project: el.dataset.project || '', origin: el.dataset.origin || '', summary: $('#exSum', el).checked, receipts: $('#exRec', el).checked, unsentOnly: $('#exUnsent', el).checked, withIncomes: !!($('#exInc', el) && $('#exInc', el).checked) }; }
 function resetExportStage(el) { if (el._built) { el._built = null; $('#exStage', el).innerHTML = '<button class="btn block ' + (el.dataset.mode === 'wa' ? 'wa' : '') + '" data-a="buildExport">' + (el.dataset.mode === 'wa' ? I.wa + 'הכן לשליחה' : I.pdf + 'הכן PDF') + '</button>'; } }
 async function buildExport() {
   const el = topSheet().el; const opts = readExportOpts(el);
@@ -2529,7 +2951,7 @@ function settingsVat() {
   el.dataset.freq = f;
 }
 function settingsClients() {
-  const body = '<div class="list card" style="padding:4px 14px">' + S.clients.map((c) => '<button class="item" data-a="editClient" data-id="' + esc(c.id) + '"><span class="ic" style="background:' + c.color + '22;color:' + c.color + '">' + esc(c.name.charAt(0)) + '</span><span class="mid"><span class="t">' + esc(c.name) + '</span><span class="s">' + (c.withholding ? 'ניכוי במקור ' + pct(c.withholding) : 'בלי ניכוי במקור') + '</span></span></button>').join('') + '</div>' +
+  const body = '<div class="list card" style="padding:4px 14px">' + S.clients.map((c) => '<button class="item" data-a="editClient" data-id="' + esc(c.id) + '"><span class="ic" style="background:' + c.color + '22;color:' + c.color + '">' + esc(c.name.charAt(0)) + '</span><span class="mid"><span class="t">' + esc(c.name) + '</span><span class="s">' + (function () { const n = S.incomes.filter((i) => i.clientId === c.id).length; return n ? n + (n === 1 ? ' הכנסה' : ' הכנסות') : 'עוד אין הכנסות'; })() + '</span></span></button>').join('') + '</div>' +
     '<p class="small muted" style="margin:0">"לקוח כללי" תמיד זמין בהכנסה חדשה — עם שדה לשם הלקוח.</p><button class="btn block" data-a="addClientSettings">' + I.plus + 'לקוח קבוע חדש</button>';
   openSheet({ title: 'לקוחות', body, left: { label: 'סגור' } });
 }
@@ -2596,7 +3018,7 @@ function installSheet() {
 // ---------- backup ----------
 function settingsBackup() {
   const s = S.settings;
-  const body = '<p class="muted" style="margin:0">כל הנתונים נשמרים רק באייפון. גיבוי שומר קובץ אחד עם כל ההכנסות, הקבלות (כולל הקבצים) והתשלומים — אפשר לשמור אותו ב־iCloud Drive או לשלוח לעצמך.</p>' +
+  const body = '<p class="muted" style="margin:0">' + (DB.mode === 'cloud' ? 'הנתונים שמורים בענן של Claude ומסונכרנים בין המכשירים. אפשר להכין קובץ גיבוי נוסף, או לשחזר כאן גיבוי מהאפליקציה שהייתה מותקנת באייפון — כל ההכנסות והקבלות שלך יעברו לכאן.' : 'כל הנתונים נשמרים רק באייפון. גיבוי שומר קובץ אחד עם כל ההכנסות, הקבלות (כולל הקבצים) והתשלומים — אפשר לשמור אותו ב־iCloud Drive או לשלוח לעצמך.') + '</p>' +
     '<div class="card"><div class="kv"><dt>גיבוי אחרון</dt><dd>' + (s.lastBackup ? fmtDate(s.lastBackup) : 'אף פעם') + '</dd><dt>הכנסות</dt><dd>' + S.incomes.length + '</dd><dt>קבלות</dt><dd>' + S.expenses.length + '</dd></dl></div>' +
     '<div id="bkStage"><button class="btn block" data-a="buildBackup">' + I.download + 'הכן קובץ גיבוי</button></div>' +
     '<div class="pick" style="grid-template-columns:1fr"><label>' + I.file + 'שחזור מקובץ גיבוי<input type="file" id="bkFile" aria-label="בחירת קובץ גיבוי"></label></div>';
@@ -2626,6 +3048,7 @@ async function restoreBackup(inp) {
   if (!data || data.app !== 'batzad') { toast('זה לא קובץ גיבוי של בצד'); return; }
   if (!(await confirmBox('לשחזר מהגיבוי?', 'כל הנתונים הנוכחיים יוחלפו בנתוני הגיבוי (' + (data.incomes || []).length + ' הכנסות, ' + (data.expenses || []).length + ' קבלות).', 'שחזר', true))) return;
   try {
+    toast('משחזר… זה יכול לקחת דקה', 60000);
     for (const s of STORES) await DB.clear(s);
     for (const r of data.kv || []) await DB.put('kv', r);
     for (const s of ['incomes', 'expenses', 'payments', 'transfers']) for (const r of data[s] || []) await DB.put(s, r);
@@ -2647,8 +3070,10 @@ function onboarding() {
     '<div class="field"><label for="obAdv">אחוז מקדמות מס הכנסה (%)</label><input class="input num" id="obAdv" inputmode="decimal" placeholder="לא יודע? השאר ריק"><div class="hint">מופיע בפנקס המקדמות / באזור האישי ברשות המסים / אצל הרו״ח.</div><button class="btn sec block" data-a="advCalc" data-target="obAdv">' + I.info + 'לא יודע — תחשב לי</button></div>' +
     '<div class="field"><label for="obExp">רווח שנתי משוער לפני מס (₪)</label>' + moneyInput('obExp', '', 'לא חובה') + '<div class="hint">הכנסות פחות הוצאות בשנה. קובע את מדרגת המס — חשוב כי מתחילים באמצע השנה. לא חובה.</div></div>' +
     '<div class="field"><label for="obCp">נקודות זיכוי</label><input class="input num" id="obCp" inputmode="decimal" value="2.25"></div>' +
-    '<button class="btn block" data-a="finishOnboarding">מתחילים</button>';
-  openSheet({ title: '', ariaLabel: 'ברוך הבא לבצד', body, full: true, left: null, modal: true, noFocus: true });
+    '<button class="btn block" data-a="finishOnboarding">מתחילים</button>' +
+    (DB.mode === 'cloud' ? '<div class="pick" style="grid-template-columns:1fr"><label>' + I.file + 'יש לי גיבוי מהאפליקציה באייפון — שחזר אותו<input type="file" id="obFile" aria-label="בחירת קובץ גיבוי"></label></div>' : '');
+  const el = openSheet({ title: '', ariaLabel: 'ברוך הבא לבצד', body, full: true, left: null, modal: true, noFocus: true });
+  const ob = $('#obFile', el); if (ob) ob.addEventListener('change', async (e) => { await restoreBackup(e.target); if (S.incomes.length || S.expenses.length) { await saveSettings({ onboarded: true }); closeAllSheets(); render(); } });
 }
 async function finishOnboarding() {
   const el = topSheet().el; const a = $('#obAdv', el).value.trim().replace(',', '.'), cp = parseFloat($('#obCp', el).value.replace(',', '.'));
@@ -2823,18 +3248,37 @@ function projectSheet(name) {
   const inc = S.incomes.filter((i) => (i.project || '').trim() === name).sort(sortByDateDesc);
   const exp = S.expenses.filter((e) => (e.project || '').trim() === name).sort(sortByDateDesc);
   const net = inc.reduce((a, i) => a + i.net, 0), cost = exp.reduce((a, e) => a + (S.calc.expCalc[e.id] ? e.total - S.calc.expCalc[e.id].inputVat : e.total), 0);
-  const body = '<div class="card"><div class="grid2"><div><div class="small muted">הכנסות לפני מע״מ</div><div class="num" style="font-size:22px;font-weight:800">' + money(net, 0) + '</div></div><div><div class="small muted">עלות הוצאות</div><div class="num" style="font-size:22px;font-weight:800">' + money(cost, 0) + '</div></div></div><div class="small muted" style="margin-top:8px">רווח גולמי מהפרויקט: <b class="num">' + money(net - cost, 0) + '</b></div></div>' +
+  const body = '<div class="card"><div class="grid2"><div><div class="small muted">נכנס לבנק</div><div class="num" style="font-size:22px;font-weight:800">' + money(inc.reduce((a, i) => a + i.gross, 0), 0) + '</div></div><div><div class="small muted">עלות הוצאות</div><div class="num" style="font-size:22px;font-weight:800">' + money(cost, 0) + '</div></div></div><div class="small muted" style="margin-top:8px">רווח מהפרויקט (בלי מע״מ): <b class="num">' + money(net - cost, 0) + '</b></div></div>' +
     '<button class="btn sec block" data-a="exportProject" data-name="' + esc(name) + '">' + I.pdf + 'PDF של הפרויקט</button>' +
     '<div class="group-h"><span>הכנסות</span><span>' + inc.length + '</span></div><div class="card" style="padding:4px 14px">' + (inc.length ? '<div class="list">' + inc.map(incomeItem).join('') + '</div>' : '<p class="muted">אין</p>') + '</div>' +
     '<div class="group-h"><span>קבלות</span><span>' + exp.length + '</span></div><div class="card" style="padding:4px 14px">' + (exp.length ? '<div class="list">' + exp.map(expenseItem).join('') + '</div>' : '<p class="muted">אין</p>') + '</div>';
   openSheet({ title: name, body, full: true, left: { label: 'סגור' } });
 }
 function clientIncomesSheet(k) {
-  const list = S.incomes.filter((i) => (i.clientId === 'general' ? 'general:' + (i.clientName || '') : i.clientId) === k).sort(sortByDateDesc);
-  if (!list.length) return;
-  const net = list.reduce((a, i) => a + i.net, 0);
+  const all = S.incomes.filter((i) => clientKey(i) === k).sort(sortByDateDesc);
+  if (!all.length) return;
   const cl = clientById(k);
-  openSheet({ title: clientName(list[0]), body: '<div class="card"><div class="small muted">סה״כ לפני מע״מ · ' + list.length + ' הכנסות</div><div class="num" style="font-size:26px;font-weight:800">' + money(net, 0) + '</div>' + (cl ? '<button class="btn sec sm" style="margin-top:10px" data-a="editClient" data-id="' + esc(cl.id) + '">עריכת הלקוח</button>' : '') + '</div><div class="card" style="padding:4px 14px"><div class="list">' + list.map(incomeItem).join('') + '</div></div>', full: true, left: { label: 'סגור' } });
+  const months = monthRange(all, 6);
+  const vals = {}; all.forEach((i) => { const m = i.date.slice(0, 7); vals[m] = (vals[m] || 0) + i.gross; });
+  const pid = 'cl';
+  const list = (m) => (m === 'all' ? all : all.filter((i) => i.date.slice(0, 7) === m));
+  const lab = (m) => (m === 'all' ? 'כל החודשים' : monthLabel(m));
+  const cnt = (l) => l.length + (l.length === 1 ? ' הכנסה' : ' הכנסות');
+  const listHtml = (l) => (l.length ? '<div class="list" id="clList">' + l.map(incomeItem).join('') + '</div>' : '<div class="list" id="clList"><p class="muted" style="margin:10px 0;text-align:center">אין הכנסות מהלקוח בחודש הזה</p></div>');
+  const sel = 'all';
+  const body = '<div class="card">' + monthPickerHtml(pid, months, sel, vals, true) +
+    '<div class="small muted" id="clLab" style="margin-top:10px" aria-live="polite">' + lab(sel) + ' · ' + cnt(list(sel)) + '</div>' + netBlockHtml('cn', netOf(list(sel))) +
+    (cl ? '<button class="btn sec sm" style="margin-top:12px" data-a="editClient" data-id="' + esc(cl.id) + '">עריכת הלקוח</button>' : '') + '</div>' +
+    '<div class="card" style="padding:4px 14px" id="clCard">' + listHtml(list(sel)) + '</div>';
+  const el = openSheet({ title: clientName(all[0]), body, full: true, left: { label: 'סגור' } });
+  mountPicker(pid, (m) => {
+    const l = list(m);
+    $('#clLab', el).textContent = lab(m) + ' · ' + cnt(l);
+    updateNetBlock(el, 'cn', netOf(l));
+    const card = $('#clCard', el); card.classList.remove('swap'); void card.offsetWidth; card.classList.add('swap');
+    card.innerHTML = listHtml(l); staggerIn($('#clList', el));
+  });
+  setTimeout(() => placeThumb(pid, false), 380);
 }
 
 // כפילות קבלה: אותו ספק, אותו סכום, אותו תאריך
@@ -2871,21 +3315,14 @@ const A = {
   openIncome: (b) => { const inc = S.incomes.find((i) => i.id === b.dataset.id); if (inc) incomeSheet(inc); },
   saveIncome: () => saveIncome(),
   deleteIncome: (b) => deleteIncome(b.dataset.id),
-  incMode: (b) => {
-    const el = sheetEl(); if (!el) return; el.dataset.mode = b.dataset.v;
-    $$('[data-a="incMode"]', el).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    $('#amtHint', el).textContent = b.dataset.v === 'gross' ? 'הסכום שנכנס לבנק, כולל מע״מ' : 'הסכום בחשבונית לפני מע״מ';
-    updateIncomePreview(el);
-  },
   pickClient: (b) => {
     const el = sheetEl(); if (!el) return; const id = b.dataset.id; el.dataset.client = id;
     $$('#clientChips [data-a="pickClient"]', el).forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.id === id)));
     $('#genWrap', el).classList.toggle('hide', id !== 'general'); $('#clErr', el).textContent = '';
-    if (!el.dataset.wTouched) { const c = clientById(id); $('#incW', el).value = c && c.withholding ? c.withholding : ''; }
     if (id === 'general') setTimeout(() => { try { $('#genName', el).focus(); } catch (e) { /* */ } }, 50);
     haptic(); updateIncomePreview(el);
   },
-  addClient: () => { const incEl = sheetEl(); clientSheet(null, (cl) => { if (!incEl || !incEl.isConnected) { render(); return; } $('#clientChips', incEl).innerHTML = clientChipsHtml(cl.id); incEl.dataset.client = cl.id; $('#genWrap', incEl).classList.add('hide'); if (!incEl.dataset.wTouched) $('#incW', incEl).value = cl.withholding || ''; updateIncomePreview(incEl); }); },
+  addClient: () => { const incEl = sheetEl(); clientSheet(null, (cl) => { if (!incEl || !incEl.isConnected) { render(); return; } $('#clientChips', incEl).innerHTML = clientChipsHtml(cl.id); incEl.dataset.client = cl.id; $('#genWrap', incEl).classList.add('hide'); updateIncomePreview(incEl); }); },
   addClientSettings: () => clientSheet(null, () => { closeSheet(); settingsClients(); render(); }),
   editClient: (b) => { const cl = clientById(b.dataset.id); if (cl) clientSheet(cl, () => { closeAllSheets(); settingsClients(); render(); }); },
   pickColor: (b) => { const el = sheetEl(); el.dataset.color = b.dataset.c; $$('#clColors [data-a="pickColor"]', el).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); },
@@ -2916,8 +3353,11 @@ const A = {
   viewPending: (b) => { const el = sheetEl(); const f = el && el._files[+b.dataset.i]; if (f) openViewer(f, f.data || null); },
   removePending: (b) => { const el = sheetEl(); const i = +b.dataset.i; const f = el._files[i]; if (!f) return; if (!f.data) el._removed.push(f.id); el._files.splice(i, 1); renderExpThumbs(el); },
   shareFile: () => shareFileNow(sheetEl()),
-  sendAccountant: (b) => exportSheet('wa', b.dataset.k ? { range: b.dataset.k } : {}),
-  exportPdf: () => exportSheet('pdf'),
+  sendAccountant: (b) => exportSheet('wa', Object.assign(b.dataset.k ? { range: b.dataset.k } : {}, { origin: b.dataset.o || (S.tab === 'receipts' ? S.recOrigin : '') })),
+  exportPdf: (b) => exportSheet('pdf', { origin: (b && b.dataset.o) || '' }),
+  exOrigin: (b) => { const el = sheetEl(); if (!el) return; el.dataset.origin = b.dataset.v; $$('[data-a="exOrigin"]', el).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); if (el._info) el._info(); },
+  recOrigin: (b) => { S.recOrigin = b.dataset.v; S.recFilter = 'all'; haptic(); render(); },
+  pickMonth: (b) => pickMonth(b),
   buildExport: () => buildExport(),
   confirmSend: () => confirmSend(),
   downloadBuilt: () => downloadBuilt(),
@@ -2988,13 +3428,18 @@ window.addEventListener('appinstalled', () => { window.__bip = null; render(); }
 window.addEventListener('unhandledrejection', (e) => { reportError(e.reason || e); });
 
 async function init() {
-  window.__batzad = S; window.__batzadOcr = ocrBlob;
+  window.__batzad = S; window.__batzadOcr = ocrBlob; window.__batzadDB = DB;
   await DB.init();
   try { await loadState(); } catch (e) { reportError(e); S.settings = Object.assign({}, DEFAULT_SETTINGS); S.clients = defaultClients(); S.categories = defaultCategories(); recalc(); }
   render();
   const splash = $('#splash'); if (splash) { setTimeout(() => { splash.classList.add('out'); setTimeout(() => splash.remove(), 500); }, reduceMotion() ? 0 : 900); }
   if (!S.settings.onboarded) onboarding();
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { const before = S.calc && S.calc.today; recalc(); if (!sheets.length && before !== S.calc.today) render(); } });
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden) return;
+    const before = S.calc && S.calc.today;
+    if (DB.mode === 'cloud' && !sheets.length) { try { const n0 = S.expenses.length + S.incomes.length; await loadState(); if (!sheets.length && (n0 !== S.expenses.length + S.incomes.length || before !== S.calc.today)) render(); return; } catch (e) { /* */ } }
+    recalc(); if (!sheets.length && before !== S.calc.today) render();
+  });
   if ('serviceWorker' in navigator && !inFrame && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
@@ -3021,15 +3466,17 @@ function dataContext() {
   L.push('\nהכנסות לפי חודש (חודש | כולל מע״מ | לפני מע״מ | מספר):'); for (const [k, r] of Array.from(byM).sort()) L.push(k + ' | ' + f2(r.g) + ' | ' + f2(r.n) + ' | ' + r.c);
   L.push('\nכל ההכנסות (תאריך | לקוח | פרויקט | לפני מע״מ | מע״מ | כולל מע״מ | ניכוי במקור | חשבונית):');
   for (const i of S.incomes.slice().sort(sortByDateDesc).slice(0, 250)) L.push(i.date + ' | ' + clientName(i) + ' | ' + (i.project || '') + ' | ' + f2(i.net) + ' | ' + f2(i.vat) + ' | ' + f2(i.gross) + ' | ' + f2(i.withheld || 0) + ' | ' + (i.invoiceNo || ''));
-  L.push('\nכל הקבלות/הוצאות (תאריך | ספק | סוג | סכום | מע״מ מוכר לקיזוז | מוכר במס | הערה):');
-  for (const e of S.expenses.slice().sort(sortByDateDesc).slice(0, 250)) { const x = c.expCalc[e.id] || C.expenseCalc(e, catById(e.categoryId)); const cat = catById(e.categoryId); L.push(e.date + ' | ' + (e.supplier || '') + ' | ' + (cat ? cat.name : '') + ' | ' + f2(e.total) + ' | ' + f2(x.inputVat) + ' | ' + f2(x.itRec) + ' | ' + ((e.auto && e.auto.needsReview) ? 'חסר סכום' : (x.reason || '')) + (e.sentAt ? ' נשלח לרו״ח' : '')); }
+  L.push('\nכל הקבלות/הוצאות (תאריך | ספק | סוג | סכום | מע״מ מוכר לקיזוז | מוכר במס | מקור | הערה):');
+  for (const e of S.expenses.slice().sort(sortByDateDesc).slice(0, 250)) { const x = c.expCalc[e.id] || C.expenseCalc(e, catById(e.categoryId)); const cat = catById(e.categoryId); L.push(e.date + ' | ' + (e.supplier || '') + ' | ' + (cat ? cat.name : '') + ' | ' + f2(e.total) + ' | ' + f2(x.inputVat) + ' | ' + f2(x.itRec) + ' | ' + ({ scan: 'צילמתי', email: 'מייל', sms: 'SMS' })[expOrigin(e)] + ' | ' + ((e.auto && e.auto.needsReview) ? 'חסר סכום' : (x.reason || '')) + (e.sentAt ? ' נשלח לרו״ח' : '')); }
   if (S.payments.length) { L.push('\nתשלומים לרשויות:'); for (const p of S.payments) L.push(p.date + ' | ' + paymentLabel(p) + ' | מע״מ ' + f2(p.vat || 0) + ' | מקדמה ' + f2(p.advance || 0) + ' | אחר ' + f2((p.annual || 0) + (p.bl || 0) + (p.other || 0))); }
   if (S.transfers.length) { L.push('\nהעברות לפיקדון/ממנו:'); for (const t of S.transfers) L.push(t.date + ' | ' + f2(t.amount)); }
   return L.join('\n');
 }
 function aiRules() {
   return 'את העוזרת של "בצד" — אפליקציה של ' + S.settings.name + ' לשמירת כסף בצד למע״מ ולמס הכנסה ולסידור קבלות לרואה החשבון. ' +
-    'עני תמיד בעברית, קצר וברור, כמו יועצת חכמה וחמה. התבססי רק על הנתונים שלמטה; אל תמציאי מספרים. אם חסר מידע — אמרי מה חסר. ' +
+    'אור יכול לשאול אותך כל דבר שבא לו — על הנתונים שלו, על מע״מ, מס הכנסה, ביטוח לאומי, ניהול העסק, ניסוח הודעה ללקוח, או כל נושא אחר — ואת עונה בשיחה טבעית, חמה וחכמה. ' +
+    'עני תמיד בעברית, ישר לעניין. כשהשאלה על המספרים של אור — התבססי רק על הנתונים שלמטה ואל תמציאי מספרים; אם חסר מידע — אמרי מה חסר. בשאלות כלליות עני מהידע שלך, ואם משהו עלול להשתנות (שיעורים, חוקים) ציייני שכדאי לוודא מול הרו״ח. ' +
+    'כל הכנסה באפליקציה היא הסכום שנכנס לבנק, כולל מע״מ. "נשאר תכלס" = מה שנכנס לבנק פחות מע״מ, מס הכנסה וביטוח לאומי. קבלות "שצילמתי" נסרקו באפליקציה; קבלות "עבור הרואה חשבון" נכנסו מהסריקה החודשית של המייל וה־SMS. ' +
     'סכומים בפורמט 1,234 ₪. הסבירי חישובים בשורה אחת כשזה עוזר. חישובי מס הם הערכה לפי מדרגות 2026 — הדוח השנתי של הרו״ח קובע. ' +
     'אל תתני ייעוץ השקעות. מותר להשתמש ב-**הדגשה** וברשימות קצרות.\n\nהנתונים באפליקציה:\n' + dataContext();
 }
