@@ -463,6 +463,26 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:4px 0}
 .ssdown{text-align:center}
 @media (prefers-reduced-motion: reduce){.sstage.scanning .sslaser,.sstage.scanning .ssgrid,.aiscan::after,.ssdots i,.sk{animation:none}.mthumb{transition:none}}
 
+/* ===== scan status ===== */
+.scanq{display:grid;gap:8px}
+.sstat{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--card2)}
+.sstat .sst{display:grid;gap:2px}
+.sstat .sst b{font-size:16px}
+.sstat .sst span{font-size:13px;color:var(--mute)}
+.sstat.wait{background:linear-gradient(135deg,rgba(255,180,60,.16),rgba(255,180,60,.04));box-shadow:inset 0 0 0 1.5px rgba(255,180,60,.35)}
+.sstat.wait b{color:#FFC163}
+.pdot{position:relative;flex:none;width:14px;height:14px;border-radius:50%;background:#FFB43C;margin:0 4px}
+.pdot::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #FFB43C;animation:pring 1.8s ease-out infinite}
+@keyframes pring{0%{transform:scale(.5);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+.sstat .ck{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center}
+.sstat .ck svg{width:15px;height:15px}
+.sstat.done .ck{background:var(--you);color:#06281c}
+.sstat.done b{color:var(--you)}
+.sstat.none .ck{background:var(--line);color:var(--mute)}
+.group-h.scanned span:first-child{display:inline-flex;align-items:center;gap:6px;color:var(--you)}
+.waitdot{width:8px;height:8px;border-radius:50%;background:#FFB43C;box-shadow:0 0 0 3px rgba(255,180,60,.25)}
+@media (prefers-reduced-motion: reduce){.pdot::after{animation:none}}
+
 </style>
 </head>
 <body>
@@ -901,7 +921,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:4px 0}
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.03-1701';
+const VERSION = '2026.12.17-0927';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -1562,13 +1582,12 @@ function viewReceipts() {
   const pool = S.expenses.filter(mine);
   const keys = Array.from(new Set(pool.map((e) => C.periodKey(e.date, c.freq)).concat([c.curKey]))).sort().reverse().slice(0, 8);
   const f = S.recFilter;
-  let h = '<div class="seg origin" role="group" aria-label="סוג הקבלות"><button data-a="recOrigin" data-v="scan" aria-pressed="' + (o === 'scan') + '">' + I.camera.replace('<svg', '<svg width="17" height="17"') + 'קבלות שצילמתי<span class="cnt">' + nScan + '</span></button><button data-a="recOrigin" data-v="acc" aria-pressed="' + (o === 'acc') + '">' + I.mail.replace('<svg', '<svg width="17" height="17"') + 'עבור הרואה חשבון<span class="cnt">' + nAcc + '</span></button></div>';
+  let h = '<div class="seg origin" role="group" aria-label="סוג הקבלות"><button data-a="recOrigin" data-v="scan" aria-pressed="' + (o === 'scan') + '">' + I.camera.replace('<svg', '<svg width="17" height="17"') + 'קבלות שצילמתי<span class="cnt">' + nScan + '</span></button><button data-a="recOrigin" data-v="acc" aria-pressed="' + (o === 'acc') + '">' + I.mail.replace('<svg', '<svg width="17" height="17"') + 'נסרקו מהמייל<span class="cnt">' + nAcc + '</span>' + (nAcc ? '' : '<span class="waitdot" aria-label="ממתין לסריקה"></span>') + '</button></div>';
   h += vatBackCardHtml();
   if (o === 'scan') {
     h += '<section class="card scanhero"><div class="shg" aria-hidden="true">' + I.scan + '</div><h2 style="margin:0 0 2px">סרוק קבלה באמצעות AI</h2><p class="small muted" style="margin:0 0 12px">מצלמים או בוחרים קובץ — Claude קורא את הקבלה וממלא לבד ספק, תאריך, סכום ומע״מ.</p>' + uploadPickHtml() + '</section>';
   } else {
-    const nx = nextMonthlyScan();
-    h += '<section class="card accinfo"><div class="row" style="align-items:flex-start;gap:12px"><span style="flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--vat-s);color:var(--vat)">' + I.mail.replace('<svg', '<svg width="22" height="22"') + '</span><div style="flex:1"><h2 style="margin:0 0 2px">קבלות עבור הרואה חשבון</h2><p class="small muted" style="margin:0">חשבוניות שנמצאו בסריקה החודשית של המייל <bdi dir="ltr">orbachar78@gmail.com</bdi> ושל הודעות ה־SMS שהועברו למייל. נכנסות לכאן רק חשבוניות שמוכרות לפי הטבלה של הרו״ח.</p><div class="small" style="margin-top:6px">הסריקה הבאה: <b>' + fmtDate(nx) + '</b>' + (S.lastScan && validDate(S.lastScan.date) ? ' · אחרונה: ' + fmtDate(S.lastScan.date) + ' (' + (+S.lastScan.added || 0) + ' נוספו)' : '') + '</div>' + (S.lastScan && Array.isArray(S.lastScan.action) && S.lastScan.action.length ? '<div class="banner warn" style="margin-top:10px">' + I.info + '<div class="bt"><b>דורש פעולה שלך</b>' + S.lastScan.action.slice(0, 6).map((x) => esc(String(x))).join('<br>') + '</div></div>' : '') + '</div></div></section>';
+    h += scanStatusHtml();
   }
   const needN = pool.filter((e) => e.auto && e.auto.needsReview).length;
   if (needN) h += '<div class="banner warn">' + I.info + '<div class="bt"><b>' + needN + ' קבלות בלי סכום</b>הזיהוי לא מצא סכום — הקש על הקבלה והקלד אותו.</div><button class="btn sm" data-a="recFilter" data-v="review">הצג</button></div>';
@@ -1578,13 +1597,34 @@ function viewReceipts() {
   const arr = expenseFilterList().filter(mine);
   const sum = arr.reduce((a, e) => { const x = c.expCalc[e.id]; a.t += e.total; a.v += x ? x.inputVat : 0; a.i += x ? x.itRec : 0; return a; }, { t: 0, v: 0, i: 0 });
   h += '<section class="card"><div class="grid2"><div><div class="small muted">' + arr.length + ' קבלות · סה״כ</div><div style="font-size:24px;font-weight:800" class="num">' + money(sum.t, 0) + '</div></div><div><div class="small muted">מע״מ שחוזר אליי</div><div style="font-size:24px;font-weight:800;color:var(--vat)" class="num">' + money(sum.v, 0) + '</div></div></div><div class="small muted" style="margin-top:6px">מוכר כהוצאה במס הכנסה: <b class="num">' + money(sum.i, 0) + '</b></div></section>';
-  if (!arr.length) return h + '<div class="card empty">' + (o === 'acc' ? I.mail : I.receipt) + '<div>' + (pool.length ? 'אין קבלות בסינון הזה' : o === 'acc' ? 'עוד אין כאן קבלות. הסריקה החודשית תכניס לכאן את החשבוניות מהמייל וה־SMS — פעם בחודש, ב־28 לחודש.' : 'עוד לא נסרקו קבלות. לוחצים על "צילום" ו־Claude עושה את השאר.') + '</div></div>';
+  if (!arr.length) return h + '<div class="card empty">' + (o === 'acc' ? I.mail : I.receipt) + '<div>' + (pool.length ? 'אין קבלות בסינון הזה' : o === 'acc' ? 'עוד לא נסרקו קבלות. הסריקה הראשונה: ' + fmtDate(nextMonthlyScan()) + '.' : 'עוד לא נסרקו קבלות. לוחצים על "צילום" ו־Claude עושה את השאר.') + '</div></div>';
+  if (o === 'acc') {
+    const byScan = new Map();
+    for (const e of arr) { const k = scanDateOf(e); if (!byScan.has(k)) byScan.set(k, []); byScan.get(k).push(e); }
+    const ks = Array.from(byScan.keys()).sort().reverse();
+    for (const k of ks) { const list = byScan.get(k).sort(sortByDateDesc); h += '<div class="group-h scanned"><span>' + I.check.replace('<svg', '<svg width="16" height="16"') + 'נסרקו ב־' + fmtDate(k) + ' · ' + list.length + (list.length === 1 ? ' קבלה' : ' קבלות') + '</span><span class="num">' + money(list.reduce((a, e) => a + e.total, 0), 0) + '</span></div><section class="card" style="padding:4px 14px"><div class="list">' + list.map(expenseItem).join('') + '</div></section>'; }
+    return h;
+  }
   const groups = new Map();
   for (const e of arr) { const k = e.date.slice(0, 7); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); }
   for (const [k, list] of groups) h += '<div class="group-h"><span>' + monthLabel(k) + '</span><span class="num">' + money(list.reduce((a, e) => a + e.total, 0), 0) + '</span></div><section class="card" style="padding:4px 14px"><div class="list">' + list.map(expenseItem).join('') + '</div></section>';
   return h;
 }
-function nextMonthlyScan() { const t = C.todayStr(); const d = t.slice(0, 8) + '28'; return t <= d ? d : ymAdd(t.slice(0, 7), 1) + '-28'; }
+function scanDateOf(e) { if (e.scanDate && validDate(e.scanDate)) return e.scanDate; if (e.createdAt) { const d = new Date(e.createdAt); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); } return e.date; }
+function daysUntil(d) { const t = C.todayStr(); return Math.round((new Date(d + 'T12:00:00') - new Date(t + 'T12:00:00')) / 864e5); }
+function scanStatusHtml() {
+  const nx = nextMonthlyScan(), dn = daysUntil(nx), ls = S.lastScan && validDate(S.lastScan.date) ? S.lastScan : null;
+  const when = dn === 0 ? 'היום בערב' : dn === 1 ? 'מחר' : 'בעוד ' + dn + ' ימים';
+  let h = '<section class="card scanq" aria-label="מצב הסריקה החודשית"><h2 style="margin:0 0 2px">נסרקו — קבלות עבור הרואה חשבון</h2>' +
+    '<p class="small muted" style="margin:0 0 12px">פעם בשבועיים (ב־1 וב־15 לחודש) Claude עושה סריקה עמוקה של המייל <bdi dir="ltr">orbachar78@gmail.com</bdi> ושל ה־SMS שהועברו אליו: פותח כל מייל וכל PDF, בודק שזו חשבונית אמיתית על שמך, ומכניס לכאן רק מה שהרו״ח מכיר לפי הטבלה שלו.</p>' +
+    '<div class="sstat wait"><span class="pdot" aria-hidden="true"></span><div class="sst"><b>ממתין לסריקה</b><span>' + fmtDate(nx) + ' · ' + when + '</span></div></div>' +
+    (ls ? '<div class="sstat done"><span class="ck" aria-hidden="true">' + I.check + '</span><div class="sst"><b>נסרקו</b><span>' + fmtDate(ls.date) + ' · ' + (+ls.added || 0) + ((+ls.added || 0) === 1 ? ' קבלה נוספה' : ' קבלות נוספו') + '</span>' + (+ls.checked ? '<span>נבדקו ' + (+ls.checked) + ' מיילים' + (+ls.rejected ? ' · ' + (+ls.rejected) + ' נפסלו (לא מוכרים או לא חשבונית)' : '') + '</span>' : '') + (ls.complete === false ? '<span style="color:#FFC163">הסריקה לא הושלמה — תמשיך מאותה נקודה בסריקה הבאה</span>' : '') + '</div></div>' : '<div class="sstat none"><span class="ck" aria-hidden="true">' + I.info + '</span><div class="sst"><b>עוד לא נסרקו</b><span>הסריקה הראשונה תהיה ב־' + fmtDate(nx) + '</span></div></div>') +
+    '</section>';
+  if (ls && Array.isArray(ls.action) && ls.action.length) h += '<div class="banner warn">' + I.info + '<div class="bt"><b>דורש פעולה שלך</b>' + ls.action.slice(0, 6).map((x) => esc(String(x))).join('<br>') + '</div></div>';
+  return h;
+}
+// סריקה עמוקה פעם בשבועיים: ב־1 וב־15 לכל חודש
+function nextMonthlyScan() { const t = C.todayStr(), m = t.slice(0, 8); if (t <= m + '01') return m + '01'; if (t <= m + '15') return m + '15'; return ymAdd(t.slice(0, 7), 1) + '-01'; }
 
 // ---------- deposit ----------
 function viewDeposit() {
@@ -3049,10 +3089,19 @@ async function restoreBackup(inp) {
   if (!(await confirmBox('לשחזר מהגיבוי?', 'כל הנתונים הנוכחיים יוחלפו בנתוני הגיבוי (' + (data.incomes || []).length + ' הכנסות, ' + (data.expenses || []).length + ' קבלות).', 'שחזר', true))) return;
   try {
     toast('משחזר… זה יכול לקחת דקה', 60000);
-    for (const s of STORES) await DB.clear(s);
-    for (const r of data.kv || []) await DB.put('kv', r);
-    for (const s of ['incomes', 'expenses', 'payments', 'transfers']) for (const r of data[s] || []) await DB.put(s, r);
-    for (const r of data.files || []) await DB.put('files', { id: r.id, type: r.type, name: r.name, size: r.size, data: b64ToAb(r.data) });
+    // קבלות שנסרקו מהמייל/SMS נשמרות — השחזור לא מוחק אותן
+    const keepE = S.expenses.filter((e) => expOrigin(e) !== 'scan');
+    const keepF = new Set(); keepE.forEach((e) => (e.files || []).forEach((x) => keepF.add(x.id)));
+    for (const s of STORES) {
+      if (s === 'expenses') { for (const e of S.expenses) if (expOrigin(e) === 'scan') await DB.del('expenses', e.id); continue; }
+      if (s === 'files') { const all = DB.mode === 'cloud' ? await DB.cAll('files') : await DB.all('files'); for (const x of all) if (!keepF.has(x.id)) await DB.del('files', x.id); continue; }
+      if (s === 'kv') { const all = await DB.all('kv'); for (const r of all) if (r.key !== 'lastScan') await DB.del('kv', r.key); continue; }
+      await DB.clear(s);
+    }
+    for (const r of data.kv || []) if (r.key !== 'lastScan') await DB.put('kv', r);
+    const keptIds = new Set(keepE.map((e) => e.id));
+    for (const s of ['incomes', 'expenses', 'payments', 'transfers']) for (const r of data[s] || []) if (!(s === 'expenses' && keptIds.has(r.id))) await DB.put(s, r);
+    for (const r of data.files || []) if (!keepF.has(r.id)) await DB.put('files', { id: r.id, type: r.type, name: r.name, size: r.size, data: b64ToAb(r.data) });
     await loadState(); closeAllSheets(); render(); toast('השחזור הושלם');
   } catch (e) { reportError(e); }
 }
