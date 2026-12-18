@@ -736,6 +736,12 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .ms-ask{padding:8px 12px;margin:6px 0;border-radius:12px;background:rgba(242,184,75,.10);font-size:15px;line-height:1.45}
 .ms-ask small{display:block}
 .mscan .mailbtn{margin-top:4px}
+.balrow{display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);text-align:start;min-height:54px}
+.balrow span:first-child{flex:1;color:var(--ink2);font-size:15px}
+.balrow b{font-size:19px;font-weight:650}
+.balfix{display:inline-flex;align-items:center;gap:4px;color:var(--acc);font-size:14px;font-weight:650}
+.balfix svg{width:16px;height:16px}
+.item .mid{min-width:0;grid-template-columns:minmax(0,1fr);overflow:hidden}
 
 </style>
 </head>
@@ -1205,7 +1211,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.18-1500';
+const VERSION = '2026.12.18-1518';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -1720,7 +1726,7 @@ function viewHome() {
     '<div class="big num">' + money(c.target, 0) + '</div>' +
     '<div class="small muted">זה הכסף של המע״מ ומס הכנסה — לא להוציא אותו.</div>' + say +
     (c.target > 0 ? '<div class="vsplit">' + glRingHtml(parts) + '</div>' : '') +
-    '<div class="small muted" style="margin-top:12px">בפיקדון עכשיו (לפי מה שרשמת): <b class="num" style="color:var(--ink)">' + money(c.balance, 0) + '</b> · <button class="link small" style="min-height:36px" data-a="adjustBalance">עדכן לפי הבנק</button></div>' +
+    '<button class="balrow" data-a="adjustBalance"><span>יש בפיקדון עכשיו</span><b class="num">' + money(c.balance, 0) + '</b><span class="balfix">' + I.edit + 'לשנות</span></button>' +
     '</section>';
   h += todoCardHtml();
   h += glChartCard();
@@ -1906,9 +1912,10 @@ function expenseItem(e) {
 }
 function viewReceipts() {
   const c = S.calc;
-  const o = S.recOrigin === 'acc' ? 'acc' : 'scan';
-  const mine = (e) => (o === 'acc' ? expOrigin(e) !== 'scan' : expOrigin(e) === 'scan');
   const nScan = S.expenses.filter((e) => expOrigin(e) === 'scan').length, nAcc = S.expenses.length - nScan;
+  // כשאין קבלות מצולמות — פותחים ישר על הקבלות מהמייל, כדי שלא ייראה ש"הכול נמחק"
+  const o = S.recOrigin === 'acc' || (S.recOrigin === 'all' && !nScan && nAcc) ? 'acc' : 'scan';
+  const mine = (e) => (o === 'acc' ? expOrigin(e) !== 'scan' : expOrigin(e) === 'scan');
   const pool = S.expenses.filter(mine);
   const keys = Array.from(new Set(pool.map((e) => C.periodKey(e.date, c.freq)).concat([c.curKey]))).sort().reverse().slice(0, 8);
   const f = S.recFilter;
@@ -1947,8 +1954,8 @@ function scanStatusHtml() {
   const when = dn === 0 ? 'היום בערב' : dn === 1 ? 'מחר' : 'בעוד ' + dn + ' ימים';
   let h = '<section class="card scanq" aria-label="מצב הסריקה החודשית"><h2 style="margin:0 0 2px">נסרקו — קבלות עבור הרואה חשבון</h2>' +
     '<p class="small muted" style="margin:0 0 12px">פעם בשבועיים (ב־1 וב־15 לחודש) Claude עושה סריקה עמוקה של המייל <bdi dir="ltr">orbachar78@gmail.com</bdi> ושל ה־SMS שהועברו אליו: פותח כל מייל וכל PDF, בודק שזו חשבונית אמיתית על שמך, ומכניס ' + (mailAvailable() ? 'לכאן' : 'לגרסה של בצד שבתוך Claude') + ' רק מה שהרו״ח מכיר לפי הטבלה שלו.</p>' +
-    '<button class="aiscan mailbtn" data-a="mailScan">' + I.mail + '<span><b>סרוק את המייל עכשיו</b><small>' + (mailAvailable() ? 'סריקה עמוקה — רק מה שהרו״ח מכיר' : 'נפתח בגרסה של בצד שבתוך Claude') + '</small></span></button>' +
-    (mailAvailable() ? '' : '<div class="sstat none"><span class="ck" aria-hidden="true">' + I.info + '</span><div class="sst"><b>הקבלות מהמייל נשמרות בגרסה שבתוך Claude</b><span>בטלפון הזה הנתונים נשמרים רק במכשיר. הסריקה האוטומטית הבאה: ' + fmtDate(nx) + '</span></div></div>') +
+    '<button class="aiscan mailbtn" data-a="mailScan">' + I.mail + '<span><b>סרוק את המייל עכשיו</b><small>' + (mailAvailable() ? 'סריקה עמוקה — רק מה שהרו״ח מכיר' : 'מה נמצא בסריקה האחרונה') + '</small></span></button>' +
+    (mailAvailable() ? '' : '<div class="sstat none"><span class="ck" aria-hidden="true">' + I.info + '</span><div class="sst"><b>הקבלות מהמייל נכנסות לכאן לבד</b><span>אחרי כל סריקה אוטומטית. הסריקה הבאה: ' + fmtDate(nx) + '</span></div></div>') +
     (!mailAvailable() ? '' : '<div class="sstat wait"><span class="pdot" aria-hidden="true"></span><div class="sst"><b>ממתין לסריקה</b><span>' + fmtDate(nx) + ' · ' + when + '</span></div></div>' +
     (ls ? '<div class="sstat done"><span class="ck" aria-hidden="true">' + I.check + '</span><div class="sst"><b>נסרקו</b><span>' + fmtDate(ls.date) + ' · ' + (+ls.added || 0) + ((+ls.added || 0) === 1 ? ' קבלה נוספה' : ' קבלות נוספו') + '</span>' + (+ls.checked ? '<span>נבדקו ' + (+ls.checked) + ' מיילים' + (+ls.rejected ? ' · ' + (+ls.rejected) + ' נפסלו (לא מוכרים או לא חשבונית)' : '') + '</span>' : '') + (ls.complete === false ? '<span style="color:#FFC163">הסריקה לא הושלמה — תמשיך מאותה נקודה בסריקה הבאה</span>' : '') + '</div></div>' : '<div class="sstat none"><span class="ck" aria-hidden="true">' + I.info + '</span><div class="sst"><b>עוד לא נסרקו</b><span>הסריקה הראשונה תהיה ב־' + fmtDate(nx) + '</span></div></div>')) +
     '</section>';
@@ -2135,6 +2142,7 @@ function animateVatBack() {
 
 // ===================== עיצוב "זכוכית" — כותרת גדולה, שורת נתונים, גרף הכנסות וטבעת פיצול =====================
 Object.assign(I, {
+  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>',
   bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>',
   trend: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
   cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
@@ -3208,8 +3216,8 @@ function mailMoveSheet() {
   } else last = '<p class="small muted" style="text-align:center;margin:4px 0 0">אחרי הסריקה הבאה יופיע כאן כל מה שנמצא.</p>';
   const body = '<div class="mscan">' +
     '<div class="mhero" aria-hidden="true"><div class="mgate"><span class="mlaser"></span></div><div class="menv big">' + I.mail + '</div></div>' +
-    '<a class="aiscan mailbtn" href="' + CLAUDE_APP_URL + '" target="_blank" rel="noopener">' + I.mail + '<span><b>סרוק את המייל עכשיו</b><small>נפתח ב־Claude, שם יש גישה ל־Gmail</small></span></a>' +
-    '<p class="small muted" style="text-align:center;margin:10px 4px 16px">Claude בודק כל חשבונית במייל ומכניס רק מה שהרו״ח מכיר לפי הטבלה שלו. במייל — קריאה בלבד, שום דבר לא נשלח.</p>' +
+    '<p style="text-align:center;margin:0 4px 6px;font-weight:650">המייל נסרק לבד ב־1 וב־15 לכל חודש, והקבלות נכנסות לכאן.</p>' +
+    '<p class="small muted" style="text-align:center;margin:0 4px 16px">נכנס רק מה שהרו״ח מכיר לפי הטבלה שלו. במייל — קריאה בלבד, שום דבר לא נשלח. הסריקה הבאה: ' + fmtDate(nextMonthlyScan()) + '.</p>' +
     last +
     '<details class="tc-more card" style="margin-top:14px"><summary>העברת הנתונים מהטלפון ל־Claude</summary>' +
     '<div class="mstep" style="display:block"><div class="small muted" style="margin:2px 0 10px">' + nI + (nI === 1 ? ' הכנסה' : ' הכנסות') + ' ו־' + nE + (nE === 1 ? ' קבלה' : ' קבלות') + '. מעתיקים כאן, וב־Claude לוחצים "הדבק נתונים מהאפליקציה שבטלפון".</div><div id="mvStage"><button class="btn sec block" data-a="moveCopy">' + I.download + 'העתק את הנתונים שלי</button></div></div></details>' +
@@ -4717,6 +4725,23 @@ async function tcAutoRefresh() {
     await tcImport(code, true);
   } catch (e) { /* בשקט */ } finally { tcRefreshing = false; }
 }
+// קבלות מהמייל → קבלות אמיתיות באפליקציה בטלפון (בלי הקובץ עצמו). כל קבלה נכנסת פעם אחת בלבד.
+async function tcImportMail(T) {
+  if (DB.mode === 'cloud' || !T.mail || !Array.isArray(T.mail.items)) return 0;
+  const seenDoc = await DB.get('kv', 'mailImported'); const seen = new Set((seenDoc && seenDoc.value) || []);
+  let n = 0; const now = Date.now();
+  for (const it of T.mail.items) {
+    if (!it || !it.id || seen.has(it.id)) continue;
+    seen.add(it.id);
+    if (S.expenses.some((x) => x.id === it.id || (x.date === it.date && x.total && x.total === it.total && normName(x.supplier) === normName(it.supplier)))) continue;
+    const exp = { id: it.id, origin: it.origin === 'sms' ? 'sms' : 'email', scanDate: T.mail.date || C.todayStr(), supplier: it.supplier || '', total: it.total || 0, vat: it.vat || 0, taxInvoice: !!it.taxInvoice,
+      categoryId: it.categoryId || '', date: it.date, project: '', allocation: false, cash: false, note: '', invoiceNo: it.invoiceNo || '', files: [],
+      auto: { source: 'email', confidence: 1, needsReview: !!(it.auto && it.auto.needsReview), notes: (it.auto && it.auto.notes) || [], currency: 'ILS' }, fromMail: true, createdAt: now, updatedAt: now };
+    await DB.put('expenses', exp); S.expenses.push(exp); n++;
+  }
+  await DB.put('kv', { key: 'mailImported', value: Array.from(seen) });
+  return n;
+}
 async function tcApply(T, quiet) {
   if (!T || T.type !== 'batzad-taxcheck' || !T.income) throw new Error('נתונים לא תקינים');
   const prev = tcData();
@@ -4730,10 +4755,11 @@ async function tcApply(T, quiet) {
   if (T.settings && Number(T.settings.blMonthly) > 0) patch.blMonthly = Number(T.settings.blMonthly);
   if (Object.keys(patch).length) await saveSettings(patch);
   const n = await applyVatFrom();
+  const nm = await tcImportMail(T);
   recalc();
-  if (quiet) { if (!sheets.length) render(); toast('בדיקת המס עודכנה מ־morning · נכון ל־' + fmtDate(T.asOf), 3600); return; }
+  if (quiet) { if (!sheets.length) render(); toast(nm ? nm + ' קבלות חדשות מהמייל נכנסו לאפליקציה' : 'הנתונים עודכנו · נכון ל־' + fmtDate(T.asOf), 3600); return; }
   closeAllSheets(); render();
-  haptic(); toast('נטענה בדיקת המס של ' + T.year + (n ? ' · ' + n + ' הכנסות עודכנו לפטור ממע״מ' : ''), 3600);
+  haptic(); toast('נטענה בדיקת המס של ' + T.year + (nm ? ' · ' + nm + ' קבלות מהמייל נכנסו' : ''), 3600);
   setTimeout(taxCheckSheet, 420);
 }
 
