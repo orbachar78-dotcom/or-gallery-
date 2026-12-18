@@ -754,6 +754,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .fd-f img,.fd-f canvas{display:block;width:100%;height:auto}
 .fd-load{color:#556;padding:40px 16px;font-size:14px;text-align:center}
 .fd-b{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px}
+.sheet.feed .sb{display:block}.sheet.feed .fd-c{min-height:min-content}
 
 </style>
 </head>
@@ -1223,7 +1224,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.18-1821';
+const VERSION = '2026.12.18-1833';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -1749,11 +1750,19 @@ function viewHome() {
 // "מה לעשות" — לכל היותר 5 שורות, כל אחת פעולה אחת במילים פשוטות
 function shortTitle(t) { return String(t || '').split(/ — |: /)[0]; }
 function firstSentence(t) { const m = String(t || '').match(/^[^.]*\./); return m ? m[0] : String(t || ''); }
+// התשלום הבא באמת: תקופה שלא שולמה, אחרי שנהיית עוסק מורשה, ושיש בה מה לשלם (או שהיא עוד פתוחה)
+function nextPeriod() {
+  const c = S.calc, vf = S.settings.vatFrom || '';
+  return (c.list || []).slice().sort((a, b) => (a.key < b.key ? -1 : 1))
+    .filter((p) => !(p.isPaid && p.vatRemaining === 0 && p.advRemaining === 0))
+    .filter((p) => !vf || !p.end || p.end >= vf)
+    .filter((p) => !p.closed || Math.max(0, p.vatDue) + p.advDue > 0)[0] || null;
+}
 function todoCardHtml() {
   const c = S.calc; const items = [];
   const it = (lv, ic, t, sub, attrs) => items.push('<button class="todo-i lv-' + lv + '" ' + attrs + '><span class="ti" aria-hidden="true">' + ic + '</span><span class="tt"><b>' + t + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</span><span class="tch" aria-hidden="true">‹</span></button>');
-  const p = c.next;
-  if (p && !(p.isPaid && p.vatRemaining === 0 && p.advRemaining === 0)) {
+  const p = nextPeriod();
+  if (p && Math.max(0, p.vatDue) + p.advDue > 0) {
     const due = Math.max(0, p.vatDue) + p.advDue;
     if (p.closed) it(p.overdue ? 'bad' : 'warn', I.pay, 'לשלם ' + moneyText(due, 0) + ' על ' + esc(p.label), (p.overdue ? 'עבר המועד! ' : '') + 'מהפיקדון, עד ' + fmtDate(p.due) + '. אחרי התשלום — ללחוץ כאן ולסמן ששילמת', 'data-a="payPeriod" data-k="' + p.key + '"');
     else it('info', I.cal, 'התשלום הבא: ' + moneyText(due, 0) + ' עד ' + fmtDate(p.due), esc(p.label) + ' — הסכום עוד יכול להשתנות', 'data-a="payPeriod" data-k="' + p.key + '"');
@@ -1989,7 +1998,7 @@ function viewDeposit() {
   const c = Object.assign({}, S.calc, depTarget());
   let h = '<section class="card vault"><div class="lbl">יש בפיקדון (לפי הרישומים)</div><div class="big num">' + money(c.balance, 0) + '</div><div class="muted small">צריך להיות: <b class="num">' + money(c.target, 0) + '</b> · ' + (c.gap > 0 ? '<b style="color:var(--warn)">חסר ' + money(c.gap, 0) + '</b>' : c.gap < 0 ? '<b style="color:var(--vat)">עודף ' + money(-c.gap, 0) + '</b>' : '<b style="color:var(--ok)">מאוזן</b>') + '</div>' +
     '<div class="btns" style="margin-top:14px"><button class="btn" data-a="transfer" data-dir="in">' + I.inn + 'הפקדה</button><button class="btn sec" data-a="transfer" data-dir="out">' + I.out + 'משיכה</button></div><button class="btn ghost block" style="margin-top:10px" data-a="adjustBalance">' + I.vault + 'עדכון יתרה לפי הבנק</button><button class="btn ghost block" style="margin-top:10px" data-a="payPeriod">' + I.pay + 'רישום תשלום לרשויות</button></section>';
-  h += nextPaymentCard(c.next);
+  h += nextPaymentCard(nextPeriod());
   h += vatBackCardHtml();
   // מעקב מול הרו״ח
   const paid = c.list.filter((p) => p.isPaid).reverse();
@@ -2047,7 +2056,8 @@ function netOf(list) {
   for (const i of list) {
     const y = S.calc.years[+i.date.slice(0, 4)];
     r.gross += i.gross; r.vat += i.vat;
-    if (y) { r.tax += Math.round(i.net * y.est.effTax); r.bl += Math.round(i.net * y.est.effBl); }
+    // ביטוח לאומי לא נכנס לסכומים (אור משלם אותו בהוראת קבע קבועה)
+    if (y) { r.tax += Math.round(i.net * y.est.effTax); }
   }
   r.left = Math.max(0, r.gross - r.vat - r.tax - r.bl);
   return r;
@@ -2056,7 +2066,7 @@ function netBlockHtml(pid, r) {
   return '<div class="netb">' +
     '<div class="netrow"><div><div class="small muted">נכנס לבנק</div><div class="num netbig" id="' + pid + 'G" data-v="' + r.gross + '">' + money(r.gross, 0) + '</div></div>' +
     '<div class="netleft"><div class="small muted">נשאר תכלס</div><div class="num netbig" style="color:var(--you)" id="' + pid + 'L" data-v="' + r.left + '">' + money(r.left, 0) + '</div></div></div>' +
-    '<div class="netcuts"><span><i class="dot d-vat"></i>מע״מ <b class="num" id="' + pid + 'V" data-v="' + r.vat + '">' + money(r.vat, 0) + '</b></span><span><i class="dot d-tax"></i>מס הכנסה <b class="num" id="' + pid + 'T" data-v="' + r.tax + '">' + money(r.tax, 0) + '</b></span><span><i class="dot d-bl"></i>ביטוח לאומי <b class="num" id="' + pid + 'B" data-v="' + r.bl + '">' + money(r.bl, 0) + '</b></span></div>' +
+    '<div class="netcuts"><span><i class="dot d-vat"></i>מע״מ <b class="num" id="' + pid + 'V" data-v="' + r.vat + '">' + money(r.vat, 0) + '</b></span><span><i class="dot d-tax"></i>מס הכנסה <b class="num" id="' + pid + 'T" data-v="' + r.tax + '">' + money(r.tax, 0) + '</b></span><span' + (r.bl ? '' : ' hidden') + '><i class="dot d-bl"></i>ביטוח לאומי <b class="num" id="' + pid + 'B" data-v="' + r.bl + '">' + money(r.bl, 0) + '</b></span></div>' +
     '<div class="netbar" aria-hidden="true">' + netBarInner(r) + '</div></div>';
 }
 function netBarInner(r) {
@@ -4674,8 +4684,8 @@ function taxCheckSheet() {
   const body =
     '<p class="small muted" style="margin:0 4px 2px">נכון ל־' + fmtDate(T.asOf) + '. אלה הערכות — מיכאל קובע את הסכומים הסופיים.</p>' +
     '<section class="card" id="tcCalcCard"><div class="rows" id="tcNums" aria-live="polite"></div></section>' +
-    '<section class="card"><h3>כמה כבר שילמת השנה?</h3><p class="small muted" style="margin:2px 0 6px">מה שתכתוב כאן יורד מהסכום שצריך לשמור. לא בטוח? תשאל את מיכאל.</p>' +
-    '<div class="grid2"><div class="field"><label for="tcBlPaid">לביטוח לאומי (₪)</label>' + moneyInput('tcBlPaid', Number.isFinite(st.blPaid) ? agToInput(st.blPaid) : '', 'למשל 11,040') + '</div><div class="field"><label for="tcAdv">מקדמות מס הכנסה (₪)</label>' + moneyInput('tcAdv', Number.isFinite(st.advPaid) ? agToInput(st.advPaid) : '', 'סך הכל השנה') + '</div></div></section>' +
+    '<section class="card"><h3>כמה מקדמות מס הכנסה שילמת השנה?</h3><p class="small muted" style="margin:2px 0 6px">מה שתכתוב כאן יורד מהסכום שצריך לשמור. לא בטוח? תשאל את מיכאל.</p>' +
+    '<div class="field"><label for="tcAdv">מקדמות מס הכנסה ששילמת השנה (₪)</label>' + moneyInput('tcAdv', Number.isFinite(st.advPaid) ? agToInput(st.advPaid) : '', 'סך הכל השנה') + '</div></section>' +
     '<section class="card"><h3>מה לעשות</h3><div id="tcFind"></div></section>' +
     '<section class="card"><h3>אפשר לחסוך</h3><div class="toggle"><label for="tcKeren" style="flex:1"><b>אפקיד לקרן השתלמות עד 31.12</b><div class="hint" id="tcKerenHint"></div></label>' + switchHtml('tcKeren', !!st.keren, 'קרן השתלמות') + '</div></section>' +
     '<details class="card tc-more"><summary>כל הנתונים: הכנסות, לקוחות והוצאות</summary>' + incomeCard +
@@ -4687,11 +4697,10 @@ function taxCheckSheet() {
   const upd = () => {
     const e = readMoney('tcExp'); st.expenses = Number.isFinite(e) ? e : st.expenses;
     st.keren = $('#tcKeren', el).checked;
-    const bp = $('#tcBlPaid', el).value.trim(); st.blPaid = bp === '' ? null : readMoney('tcBlPaid');
     const ap = $('#tcAdv', el).value.trim(); st.advPaid = ap === '' ? null : readMoney('tcAdv');
     tcRenderNums(el, T); tcSave(T);
   };
-  ['tcExp', 'tcBlPaid', 'tcAdv'].forEach((id) => $('#' + id, el).addEventListener('input', upd));
+  ['tcExp', 'tcAdv'].forEach((id) => $('#' + id, el).addEventListener('input', upd));
   $('#tcKeren', el).addEventListener('change', () => { haptic(); upd(); });
   tcRenderNums(el, T); tcRenderFind(el, T);
 }
@@ -4705,12 +4714,9 @@ function tcRenderNums(el, T) {
   h += row('<span class="dot d-tax"></span> מס הכנסה ' + qm('tax'), money(r.taxLeft, 0), '', r.advPaid ? 'על כל השנה, אחרי ' + moneyText(r.advPaid, 0) + ' ששילמת במקדמות' : 'על כל השנה. שילמת מקדמות? כתוב למטה כמה');
   const dep = S.calc ? S.calc.balance : 0;
   h += '<p class="say ' + (dep >= r.total && dep > 0 ? 'ok' : 'warn') + '" style="margin:12px 0 0">' + (dep > 0 ? 'בפיקדון יש <b class="num">' + money(dep, 0) + '</b> — ' + (dep >= r.total ? 'זה מכסה.' : 'חסרים <b class="num">' + money(r.total - dep, 0) + '</b>.') : 'עוד לא רשמת כמה יש בפיקדון. <button class="link small" data-a="adjustBalance">לרשום</button>') + '</p>';
-  h += '<div class="tc-bl"><div class="row"><span class="k"><span class="dot d-bl"></span> ביטוח לאומי ' + qm('bl') + '<span class="tiny muted" style="display:block">בהוראת קבע מהעו״ש — לא מהפיקדון</span></span><span class="v num">' + money(r.blLeft, 0) + '</span></div>' +
-    '<p class="small" style="margin:6px 0 0;color:var(--ink2)">' + (r.blCatch != null ? (r.blCatch > 0 ? 'עוד ירדו מהעו״ש: השלמת מקדמות של כ־<b class="num">' + money(r.blCatch, 0) + '</b> בקרוב, ועוד כ־<b class="num">' + money(r.blFinal, 0) + '</b> בסוף השנה. כדאי שיהיה כיסוי בעו״ש.' : 'מה שעוד יירד מהעו״ש בסוף השנה, אחרי מה ששילמת.') : 'מה שעוד יירד מהעו״ש בסוף השנה. כתוב למטה כמה שילמת השנה.') + '</p></div>';
   $('#tcNums', el).innerHTML = h;
   const how = row('רווח משוער (הכנסות פחות הוצאות' + (r.keren ? ' וקרן השתלמות' : '') + ')', money(r.profit, 0)) +
-    row('מס הכנסה על כל השנה', money(r.taxAg, 0), '', 'מס ממוצע ' + pct(r.est.effTax * 100) + ' · מדרגה עליונה ' + r.est.marginal + '%') +
-    row('ביטוח לאומי על כל השנה', money(r.blAg, 0), '', r.blMonthly ? 'המקדמה היום: ' + moneyText(r.blMonthly, 0) + ' לחודש' + (r.impliedBl ? ', שמתאימה להכנסה של כ־' + moneyText(r.impliedBl * 100, 0) + ' בשנה' : '') : '');
+    row('מס הכנסה על כל השנה', money(r.taxAg, 0), '', 'מס ממוצע ' + pct(r.est.effTax * 100) + ' · מדרגה עליונה ' + r.est.marginal + '%');
   if ($('#tcHow', el)) $('#tcHow', el).innerHTML = '<h3 style="margin:16px 0 4px">איך חישבתי</h3>' + how;
   $('#tcKerenHint', el).innerHTML = 'הפקדה של <b class="num">' + money(r.kerenMax, 0) + '</b> חוסכת כ־<b class="num">' + money(r.saving, 0) + '</b> במס ובביטוח לאומי. הכסף נשאר שלך.';
 }
