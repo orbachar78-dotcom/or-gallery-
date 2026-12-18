@@ -605,7 +605,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .kpi{display:flex;align-items:center;gap:11px;flex:none;scroll-snap-align:start}
 .kic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink2);background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.08)}
 .kic svg{width:19px;height:19px}
-.kv{font-size:21px;font-weight:600;letter-spacing:-.02em;line-height:1.15;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.kpv{font-size:21px;font-weight:600;letter-spacing:-.02em;line-height:1.15;display:flex;align-items:center;gap:7px;white-space:nowrap}
 .kc{font-size:12.5px;color:var(--mute);white-space:nowrap;margin-top:1px}
 .dl{font-size:11px;font-weight:650;padding:2px 7px;border-radius:7px;background:rgba(255,255,255,.07);color:var(--ink2);letter-spacing:0}
 .dl.up{background:rgba(74,222,128,.14);color:#6EE7A0}.dl.down{background:rgba(255,107,107,.15);color:#FF8A8A}
@@ -726,6 +726,16 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .tc-f .tc-act{font-size:15.5px;line-height:1.5;color:var(--ink);background:none;padding:0;margin:4px 0 2px}
 .tc-bl{margin-top:14px;padding:12px 14px;border-radius:16px;background:rgba(181,156,255,.08);box-shadow:inset 0 0 0 1px rgba(181,156,255,.18)}
 .tc-bl .row{border:0;padding:0}
+#payCalc>.card{margin-top:12px;box-shadow:none}
+.ms-sum{margin-top:12px}
+.ms-big{display:flex;align-items:baseline;gap:10px}
+.ms-big b{font-size:40px;font-weight:650;letter-spacing:-.03em;line-height:1}
+.ms-big span{font-size:16px;color:var(--ink2)}
+.ms-cat{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:40px;border-bottom:1px solid var(--line);font-size:15.5px}
+.ms-cat:last-of-type{border-bottom:0}
+.ms-ask{padding:8px 12px;margin:6px 0;border-radius:12px;background:rgba(242,184,75,.10);font-size:15px;line-height:1.45}
+.ms-ask small{display:block}
+.mscan .mailbtn{margin-top:4px}
 
 </style>
 </head>
@@ -1195,7 +1205,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.18-1440';
+const VERSION = '2026.12.18-1500';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -2149,7 +2159,7 @@ function glHeaderHtml(tab) {
 }
 
 function glKpi(icon, value, caption, delta, cls) {
-  return '<div class="kpi"><span class="kic" aria-hidden="true">' + icon + '</span><div><div class="kv num">' + value + (delta ? '<span class="dl ' + (cls || '') + '">' + delta + '</span>' : '') + '</div><div class="kc">' + caption + '</div></div></div>';
+  return '<div class="kpi"><span class="kic" aria-hidden="true">' + icon + '</span><div><div class="kpv num">' + value + (delta ? '<span class="dl ' + (cls || '') + '">' + delta + '</span>' : '') + '</div><div class="kc">' + caption + '</div></div></div>';
 }
 
 function ymOf(d) { return d.slice(0, 7); }
@@ -3189,31 +3199,48 @@ async function mailToJpeg(meta, body) {
 // ---------- בטלפון (האפליקציה מהאתר): העברה לגרסה שבתוך Claude, שם הסריקה רצה ----------
 const CLAUDE_APP_URL = 'https://claude.ai/artifact/DnTwoXhPJiZ78C1Avj2aVC';
 function mailMoveSheet() {
-  const nI = S.incomes.length, nE = S.expenses.length, has = nI + nE + S.payments.length + S.transfers.length;
+  const nI = S.incomes.length, nE = S.expenses.length;
+  const T = tcData(); const M = T && T.mail;
+  let last = '';
+  if (M && M.items) {
+    last = '<div class="ms-last"><div class="small muted">הסריקה האחרונה · ' + fmtDate(M.date) + '</div></div>' +
+      mailSummaryHtml(M.items, M.action || [], M.rejected || 0);
+  } else last = '<p class="small muted" style="text-align:center;margin:4px 0 0">אחרי הסריקה הבאה יופיע כאן כל מה שנמצא.</p>';
   const body = '<div class="mscan">' +
     '<div class="mhero" aria-hidden="true"><div class="mgate"><span class="mlaser"></span></div><div class="menv big">' + I.mail + '</div></div>' +
-    '<p style="margin:0 0 6px;font-weight:700;text-align:center">הסריקה מהמייל רצה בגרסה של בצד שבתוך Claude</p>' +
-    '<p class="small muted" style="margin:0 0 14px;text-align:center">רק שם האפליקציה יכולה לקרוא את Gmail ולתת ל־Claude לבדוק כל חשבונית מול הטבלה של הרו״ח. שם גם נשמרות הקבלות מהסריקה האוטומטית פעם בשבועיים.</p>' +
-    (has ? '<div class="card mstep"><div class="mnum">1</div><div style="flex:1"><b>העתק את הנתונים שלך</b><div class="small muted" style="margin:2px 0 10px">' + nI + (nI === 1 ? ' הכנסה' : ' הכנסות') + ' ו־' + nE + (nE === 1 ? ' קבלה' : ' קבלות') + ' — כדי שבגרסה שבתוך Claude לא יהיה 0 ₪.</div><div id="mvStage"><button class="btn block" data-a="moveCopy">' + I.download + 'העתק את הנתונים שלי</button></div></div></div>' : '') +
-    '<div class="card mstep"><div class="mnum">' + (has ? 2 : 1) + '</div><div style="flex:1"><b>פתח את בצד ב־Claude וסרוק</b><div class="small muted" style="margin:2px 0 10px">' + (has ? 'שם לוחצים "הדבק נתונים מהאפליקציה שבטלפון" ← "העבר". ואז: קבלות ← "נסרקו מהמייל" ← "סרוק את המייל עכשיו".' : 'שם: קבלות ← "נסרקו מהמייל" ← "סרוק את המייל עכשיו".') + '</div>' +
-    '<a class="aiscan mailbtn" href="' + CLAUDE_APP_URL + '" target="_blank" rel="noopener">' + I.mail + '<span><b>פתח את בצד ב־Claude</b><small>הסריקה מהמייל, AI והנתונים בענן</small></span></a></div></div>' +
-    '<p class="tiny muted" style="text-align:center;margin:8px 0 0">מומלץ מעכשיו לעבוד רק בגרסה שבתוך Claude — שם הכול במקום אחד.</p></div>';
-  openSheet({ title: 'סריקה מהמייל', body, full: true, left: { label: 'סגור' } });
+    '<a class="aiscan mailbtn" href="' + CLAUDE_APP_URL + '" target="_blank" rel="noopener">' + I.mail + '<span><b>סרוק את המייל עכשיו</b><small>נפתח ב־Claude, שם יש גישה ל־Gmail</small></span></a>' +
+    '<p class="small muted" style="text-align:center;margin:10px 4px 16px">Claude בודק כל חשבונית במייל ומכניס רק מה שהרו״ח מכיר לפי הטבלה שלו. במייל — קריאה בלבד, שום דבר לא נשלח.</p>' +
+    last +
+    '<details class="tc-more card" style="margin-top:14px"><summary>העברת הנתונים מהטלפון ל־Claude</summary>' +
+    '<div class="mstep" style="display:block"><div class="small muted" style="margin:2px 0 10px">' + nI + (nI === 1 ? ' הכנסה' : ' הכנסות') + ' ו־' + nE + (nE === 1 ? ' קבלה' : ' קבלות') + '. מעתיקים כאן, וב־Claude לוחצים "הדבק נתונים מהאפליקציה שבטלפון".</div><div id="mvStage"><button class="btn sec block" data-a="moveCopy">' + I.download + 'העתק את הנתונים שלי</button></div></div></details>' +
+    '</div>';
+  openSheet({ title: 'סריקת המייל', body, full: true, left: { label: 'סגור' } });
 }
 
 // ---------- המסך ----------
 function mailScanSheet() {
   if (!mailAvailable()) { mailMoveSheet(); return; }
   if (mailRun && mailRun.running) { toast('הסריקה כבר רצה'); return; }
-  const def = mailDefaultFrom();
-  const opts = [['auto', S.lastScan ? 'מאז הסריקה האחרונה' : 'מתחילת 2026', def], ['m1', 'חודש אחרון', ymdAdd(C.todayStr(), -31)], ['y', 'מתחילת 2026', '2026-01-01']];
-  const body = '<div class="mscan" id="mscan">' +
-    '<div class="mhero" aria-hidden="true"><div class="mgate"><span class="mlaser"></span></div><div class="mflow" id="mflow"></div><div class="menv big">' + I.mail + '</div></div>' +
-    '<p class="small muted" style="text-align:center;margin:0 0 12px">Claude עובר על המיילים ב־<bdi dir="ltr">' + MAIL.me + '</bdi>, פותח כל חשבונית, ומכניס רק מה שהרו״ח מכיר לפי הטבלה שלו. במייל — קריאה בלבד. שום דבר לא נשלח לאף אחד.</p>' +
-    '<div class="seg" role="group" aria-label="מאיזה תאריך לסרוק" id="msRange">' + opts.map(([k, l, d], i) => '<button data-a="msRange" data-v="' + d + '" aria-pressed="' + (i === 0) + '">' + l + '<small>מ־' + fmtDate(d) + '</small></button>').join('') + '</div>' +
-    '<button class="btn block mstart" data-a="msStart" style="margin-top:12px">' + I.mail + 'התחל סריקה עמוקה</button></div>';
-  const el = openSheet({ title: 'סריקה מהמייל', body, full: true, left: { label: 'סגור' }, onClose: () => { if (mailRun && mailRun.running) mailRun.stop = true; } });
-  el.dataset.from = def;
+  const from = mailDefaultFrom();
+  const body = '<div class="mscan" id="mscan"></div>';
+  const el = openSheet({ title: 'סריקת המייל', body, full: true, left: { label: 'סגור' }, onClose: () => { if (mailRun && mailRun.running) mailRun.stop = true; } });
+  el.dataset.from = from;
+  haptic(); mailScanRun(el, from);
+}
+// סיכום מסודר של מה שנמצא: לפי סוג הוצאה, מה צריך החלטה, מה נפסל
+function mailSummaryHtml(list, action, rejected) {
+  const by = {}; let vat = 0, sum = 0;
+  list.forEach((e) => { const k = e.categoryId || 'other'; (by[k] = by[k] || { n: 0, t: 0 }); by[k].n++; by[k].t += e.total || 0; sum += e.total || 0; if (e.taxInvoice) vat += e.vat || 0; });
+  const rows = Object.keys(by).sort((a, b) => by[b].t - by[a].t).map((k) => { const c = catById(k); return '<div class="ms-cat"><span>' + esc(c ? c.name : 'אחר') + ' <small class="muted">· ' + by[k].n + '</small></span><b class="num">' + money(by[k].t, 0) + '</b></div>'; }).join('');
+  const rev = list.filter((e) => e.auto && e.auto.needsReview);
+  return '<section class="card ms-sum">' +
+    '<div class="ms-big"><b class="num">' + list.length + '</b><span>' + (list.length === 1 ? 'קבלה נכנסה' : 'קבלות נכנסו') + ' לאפליקציה</span></div>' +
+    (vat ? '<p class="say ok" style="margin:6px 0 10px">מע״מ בחשבוניות המס: <b class="num">' + money(vat, 0) + '</b>. הרו״ח מקזז אותו מהמע״מ שמשלמים.</p>' : '') +
+    (rows ? '<h3 style="margin:6px 0 4px">לפי סוג הוצאה</h3>' + rows : '') +
+    (rev.length ? '<h3 style="margin:14px 0 4px">חסר בהן סכום (' + rev.length + ')</h3>' + rev.slice(0, 8).map((e) => '<div class="ms-ask">' + esc(e.supplier || '') + ' <small class="muted">' + esc(((e.auto.notes || [])[0] || '').slice(0, 70)) + '</small></div>').join('') : '') +
+    (action && action.length ? '<h3 style="margin:14px 0 4px">צריך החלטה שלך (' + action.length + ')</h3>' + action.map((t) => '<div class="ms-ask">' + esc(t) + '</div>').join('') : '') +
+    (rejected ? '<p class="small muted" style="margin:12px 0 0">' + rejected + ' מסמכים לא נכנסו — לא מוכרים לפי הטבלה של הרו״ח, או לא חשבוניות.</p>' : '') +
+    '</section>';
 }
 function msStat(k, l) { return '<div class="mstat"><b class="num" id="ms_' + k + '" data-v="0">0</b><span>' + l + '</span></div>'; }
 function mailRunHtml(from) {
@@ -3234,7 +3261,7 @@ function flowMail(kind) {
 }
 
 async function mailScanRun(el, from) {
-  const run = mailRun = { running: true, stop: false, from, st: { checked: 0, found: 0, added: 0, rejected: 0 }, action: [], t0: S.calc.target };
+  const run = mailRun = { running: true, stop: false, t1: Date.now() - 1000, from, st: { checked: 0, found: 0, added: 0, rejected: 0 }, action: [], t0: S.calc.target };
   const wrap = $('#mscan', el); wrap.innerHTML = mailRunHtml(from);
   const phase = (t, p) => { const a = $('#msPhase', el); if (a) a.textContent = t; const b = $('#msBar', el); if (b && p != null) b.style.width = Math.round(Math.max(0.03, Math.min(1, p)) * 100) + '%'; };
   const now = (t) => { const a = $('#msNow', el); if (a) a.textContent = t || ''; };
@@ -3326,6 +3353,7 @@ async function mailScanRun(el, from) {
     done.innerHTML = (fatal ? '<div class="banner warn">' + I.info + '<div class="bt"><b>לא הצלחתי לסרוק</b>' + esc(mailErrText(fatal)) + '</div></div>' : '') +
       (down > 0 ? '<div class="card ssdown"><div class="small muted">החשבוניות מהמייל הקטינו לך את מה שצריך בפיקדון</div><div class="num" id="msDown" style="font-size:34px;font-weight:800;color:var(--vat)" data-v="0">' + money(0, 0) + '</div></div>' : '') +
       (!fatal && !run.st.added ? '<p class="small muted" style="text-align:center">לא נמצאו חשבוניות חדשות שהרו״ח מכיר.</p>' : '') +
+      (!fatal && (run.st.added || run.action.length) ? mailSummaryHtml(S.expenses.filter((e) => (e.origin === 'email' || e.origin === 'sms') && (e.createdAt || 0) >= run.t1), run.action, run.st.rejected) : '') +
       '<button class="btn block" data-a="closeSheet">סיום</button>';
     if (down > 0) countTo($('#msDown', el), down, { dur: 1200 });
   }
@@ -4670,7 +4698,7 @@ async function tcImport(raw, quiet) {
     const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, k, buf.slice(12));
     const T = JSON.parse(new TextDecoder().decode(pt));
     await DB.put('kv', { key: 'tccode', value: 'BZ-' + code });
-    if (quiet) { const P = tcData(); if (P && P.year === T.year && String(T.asOf || '') <= String(P.asOf || '')) return false; }
+    if (quiet) { const P = tcData(); const key = (x) => [String(x.rev || ''), String(x.asOf || '')].sort().pop(); if (P && P.year === T.year && key(T) <= key(P)) return false; }
     await tcApply(T, quiet);
     return true;
   } catch (e) { if (quiet) return false; console.error(e); toast('הקוד לא נפתח — ודא שהעתקת את כולו'); return false; }
