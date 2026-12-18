@@ -756,6 +756,26 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .fd-b{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px}
 .sheet.feed .sb{display:block}.sheet.feed .fd-c{min-height:min-content}
 
+/* ---- איך זה מחושב ---- */
+.calc-link{display:inline-block;margin:6px 0 2px;padding:6px 0;min-height:32px}
+.cx-r{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-top:1px solid var(--line,rgba(255,255,255,.08))}
+.cx-r:first-of-type{border-top:0}
+.cx-k{min-width:0;flex:1}
+.cx-k small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.cx-r b{white-space:nowrap}
+.cx-r.tot b{font-size:17px}
+.cx-r.tot .cx-k{font-weight:700}
+.cx-p{padding:10px 0 4px;border-top:1px solid var(--line,rgba(255,255,255,.1))}
+.cx-p:first-of-type{border-top:0}
+.cx-ph{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px}
+/* ---- תאריכים לסריקה ---- */
+.msdates{margin-top:10px}
+.ms-dates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ms-dates .field{min-width:0}
+.ms-dates .input{width:100%;min-width:0}
+.cx-big{display:block;margin:2px 0 8px}
+.sheet .card > .lbl{display:block;font-size:14px;color:var(--mute);font-weight:600}
+
 </style>
 </head>
 <body>
@@ -961,7 +981,9 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
     const list = Object.values(periods).sort((a, b) => a.key < b.key ? -1 : 1);
     for (const p of list) {
       p.vatDue = p.outVat - p.inVat;
-      p.advGross = Math.round(p.turnover * advRate / 100);
+      // מקדמות מתחילות מהתקופה שבה נרשם כעוסק מורשה (כך קבע הרו״ח: בינואר–אפריל 2026 לא היו מקדמות).
+      // המס על ההכנסות שלפני כן לא נעלם — הוא נכנס להשלמה השנתית.
+      p.advGross = vatFrom && p.end < vatFrom ? 0 : Math.round(p.turnover * advRate / 100);
       p.advDue = Math.max(0, p.advGross - p.withheld);
       p.isPaid = p.payments.length > 0;
       p.vatRemaining = p.isPaid ? Math.max(0, p.vatDue - p.paidVat) : Math.max(0, p.vatDue);
@@ -1027,7 +1049,8 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
     const blIn = !!(data.settings && data.settings.blInDeposit);
     const deposit = vat + tax + (blIn ? bl : 0);
     const received = income.gross - (income.withheld || 0);
-    const yours = received - vat - tax - bl;
+    // ביטוח לאומי יורד בהוראת קבע מהעו״ש — לא נכלל בסכומים אלא אם ביקשו לשמור אותו בפיקדון
+    const yours = received - vat - tax - (blIn ? bl : 0);
     return { vat, tax, bl, blIn, deposit, received, yours, withheld: income.withheld || 0 };
   }
 
@@ -1224,7 +1247,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.18-1833';
+const VERSION = '2026.12.18-2247';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -1341,7 +1364,7 @@ const DEFAULT_SETTINGS = {
   name: 'אור בכר', freq: 'bimonthly', advanceRate: '', creditPoints: 2.25, blInDeposit: false, blMonthly: '',
   priorProfit: {}, expectedProfit: {}, depositName: 'פיקדון בדיסקונט',
   accountantName: 'סריקת מסמכים - אור בכר רואה חשבון', accountantPhone: '0524155257',
-  lastMode: 'gross', onboarded: false, sentLog: []
+  lastMode: 'gross', onboarded: false, sentLog: [], calcFrom: 'incomes'
 };
 
 // ---------- haptics (iOS 18+) ----------
@@ -1721,13 +1744,13 @@ function bannersHtml() {
 // הבית: מספר אחד גדול, משפט אחד שאומר מה המצב, ורשימה קצרה של מה לעשות.
 function viewHome() {
   const s = S.settings; const c = Object.assign({}, S.calc, depTarget());
-  const hasData = S.incomes.length || S.expenses.length || S.transfers.length || tcData();
+  const hasData = S.incomes.length || S.expenses.length || S.transfers.length || c.fromTc;
   const parts = [{ k: 'vat', l: 'מע״מ ' + qm('vat'), v: c.vatPart }, { k: 'tax', l: 'מס הכנסה ' + qm('tax'), v: c.taxPart }];
   if (s.blInDeposit && !c.fromTc) parts.push({ k: 'bl', l: 'ביטוח לאומי ' + qm('bl'), v: S.calc.blHold });
   let h = bannersHtml();
   if (!tcData()) h += taxCheckCardHtml();
-  if (!hasData) {
-    h += '<section class="card"><h2>מתחילים</h2><p style="margin:0 0 14px">כל פעם שנכנס כסף מלקוח — לוחצים על ＋ למטה ומקלידים את הסכום. האפליקציה אומרת מיד כמה מזה צריך לשים בצד בשביל המע״מ והמסים.</p><button class="btn block" data-a="newIncome">' + I.plus + 'הכנסה ראשונה</button></section>';
+  if (!S.incomes.length && !c.fromTc) {
+    h += '<section class="card"><h2>עוד אין הכנסות</h2><p style="margin:0 0 14px">הסכום בפיקדון מחושב מההכנסות שרושמים כאן. כל פעם שנכנס כסף מלקוח — לוחצים על ＋ ומקלידים את הסכום שנכנס לבנק. האפליקציה מחשבת מיד כמה מזה מע״מ וכמה מס הכנסה.</p><button class="btn block" data-a="newIncome">' + I.plus + 'הכנסה ראשונה</button></section>';
   }
   let say;
   if (c.gap > 0) say = '<p class="say warn">חסרים בפיקדון <b class="num">' + money(c.gap, 0) + '</b>. כדאי להעביר אותם מהעו״ש.</p><button class="btn block" data-a="transfer" data-dir="in">' + I.inn + 'העברתי לפיקדון</button>';
@@ -1736,7 +1759,8 @@ function viewHome() {
   h += '<section class="card vault" aria-label="הפיקדון">' +
     '<div class="lbl">צריך להיות בפיקדון עכשיו ' + qm('deposit') + '</div>' +
     '<div class="big num">' + money(c.target, 0) + '</div>' +
-    '<div class="small muted">' + (c.fromTc ? 'לפי morning: מע״מ ' + esc(c.vatLabel) + ' + מס הכנסה על ' + c.year + ', פחות מה ששילמת.' : 'זה הכסף של המע״מ ומס הכנסה — לא להוציא אותו.') + '</div>' + say +
+    '<div class="small muted">' + (c.fromTc ? 'לפי morning: מע״מ ' + esc(c.vatLabel) + ' + מס הכנסה על ' + c.year + ', פחות מה ששילמת.' : 'לפי ההכנסות שרשמת: מע״מ שעוד לא שולם + מס הכנסה, פחות מה ששילמת.') + '</div>' +
+    '<button class="link small calc-link" data-a="calcInfo">איך זה מחושב ‹</button>' + say +
     (c.target > 0 ? '<div class="vsplit">' + glRingHtml(parts) + '</div>' : '') +
     '<button class="balrow" data-a="adjustBalance"><span>יש בפיקדון עכשיו</span><b class="num">' + money(c.balance, 0) + '</b><span class="balfix">' + I.edit + 'לשנות</span></button>' +
     '</section>';
@@ -1852,8 +1876,16 @@ function yearCard() {
 
 function incomeItem(inc) {
   const col = clientColor(inc); const nm = clientName(inc);
-  return '<button class="item" data-a="openIncome" data-id="' + esc(inc.id) + '"><span class="ic" style="background:' + col + '22;color:' + col + '">' + esc(nm.trim().charAt(0) || '₪') + '</span><span class="mid"><span class="t">' + esc(nm) + '</span><span class="s">' + fmtDate(inc.date) + (inc.project ? ' · ' + esc(inc.project) : '') + (inc.invoiceNo ? ' · חשבונית ' + esc(inc.invoiceNo) : '') + '</span></span><span class="end"><span class="a num">' + money(inc.gross) + '</span><span class="s num">' + (inc.vatExempt ? 'פטור ממע״מ' : 'מע״מ ' + money(inc.vat)) + '</span></span></button>';
+  return '<button class="item" data-a="openIncome" data-id="' + esc(inc.id) + '"><span class="ic" style="background:' + col + '22;color:' + col + '">' + esc(nm.trim().charAt(0) || '₪') + '</span><span class="mid"><span class="t">' + esc(nm) + '</span><span class="s">' + fmtDate(inc.date) + (inc.project ? ' · ' + esc(inc.project) : '') + (inc.invoiceNo ? ' · חשבונית ' + esc(inc.invoiceNo) : '') + '</span></span><span class="end"><span class="a num">' + money(inc.gross) + '</span><span class="s num">' + incAsideText(inc) + '</span></span></button>';
 }
+
+// כמה לשים בצד מהכנסה אחת: המע״מ שבה + מס הכנסה לפי השיעור הממוצע של השנה
+function incAside(inc) {
+  const v = C.incomeVatView(inc, S.calc.vatFrom); const y = S.calc.years[+inc.date.slice(0, 4)];
+  const tax = y && y.est ? Math.round(v.net * y.est.effTax) : 0;
+  return { vat: v.vat || 0, tax, exempt: !!v.exempt };
+}
+function incAsideText(inc) { const a = incAside(inc); return 'בצד ' + money(a.vat + a.tax, 0) + (a.exempt ? ' · פטור' : ''); }
 
 // ---------- incomes ----------
 function viewIncomes() {
@@ -1976,6 +2008,7 @@ function scanStatusHtml() {
   let h = '<section class="card scanq" aria-label="מצב הסריקה החודשית"><h2 style="margin:0 0 2px">נסרקו — קבלות עבור הרואה חשבון</h2>' +
     '<p class="small muted" style="margin:0 0 12px">פעם בשבועיים (ב־1 וב־15 לחודש) Claude עושה סריקה עמוקה של המייל <bdi dir="ltr">orbachar78@gmail.com</bdi> ושל ה־SMS שהועברו אליו: פותח כל מייל וכל PDF, בודק שזו חשבונית אמיתית על שמך, ומכניס ' + (mailAvailable() ? 'לכאן' : 'לגרסה של בצד שבתוך Claude') + ' רק מה שהרו״ח מכיר לפי הטבלה שלו.</p>' +
     '<button class="aiscan mailbtn" data-a="mailScan">' + I.mail + '<span><b>סרוק את המייל עכשיו</b><small>' + (mailAvailable() ? 'סריקה עמוקה — רק מה שהרו״ח מכיר' : 'מה נמצא בסריקה האחרונה') + '</small></span></button>' +
+    '<button class="btn sec block msdates" data-a="mailDates">' + I.cal + 'בחירת תאריכים לסריקה</button>' +
     (mailAvailable() ? '' : '<div class="sstat none"><span class="ck" aria-hidden="true">' + I.info + '</span><div class="sst"><b>הקבלות מהמייל נכנסות לכאן לבד</b><span>אחרי כל סריקה אוטומטית. הסריקה הבאה: ' + fmtDate(nx) + '</span></div></div>') +
     (!mailAvailable() ? '' : '<div class="sstat wait"><span class="pdot" aria-hidden="true"></span><div class="sst"><b>ממתין לסריקה</b><span>' + fmtDate(nx) + ' · ' + when + '</span></div></div>' +
     (ls ? '<div class="sstat done"><span class="ck" aria-hidden="true">' + I.check + '</span><div class="sst"><b>נסרקו</b><span>' + fmtDate(ls.date) + ' · ' + (+ls.added || 0) + ((+ls.added || 0) === 1 ? ' קבלה נוספה' : ' קבלות נוספו') + '</span>' + (+ls.checked ? '<span>נבדקו ' + (+ls.checked) + ' מיילים' + (+ls.rejected ? ' · ' + (+ls.rejected) + ' נפסלו (לא מוכרים או לא חשבונית)' : '') + '</span>' : '') + (ls.complete === false ? '<span style="color:#FFC163">הסריקה לא הושלמה — תמשיך מאותה נקודה בסריקה הבאה</span>' : '') + '</div></div>' : '<div class="sstat none"><span class="ck" aria-hidden="true">' + I.info + '</span><div class="sst"><b>עוד לא נסרקו</b><span>הסריקה הראשונה תהיה ב־' + fmtDate(nx) + '</span></div></div>')) +
@@ -1988,8 +2021,10 @@ function nextMonthlyScan() { const t = C.todayStr(), m = t.slice(0, 8); if (t <=
 
 // כמה צריך להיות בפיקדון: אם יש נתונים מ־morning (בדיקת המס) — לפיהם, כי שם כל ההכנסות של השנה.
 // אחרת — לפי ההכנסות שנרשמו באפליקציה. ביטוח לאומי לא בפיקדון (הוראת קבע).
+// מאיפה מחושב הסכום בפיקדון: מההכנסות שרשומות באפליקציה (ברירת מחדל), או מהדוח של morning אם בוחרים בהגדרות
+function calcFromMorning() { return S.settings.calcFrom === 'morning' && !!tcData(); }
 function depTarget() {
-  const c = S.calc; const T = tcData();
+  const c = S.calc; const T = calcFromMorning() ? tcData() : null;
   if (T) { const r = tcCalc(T); return { target: r.total, gap: r.total - c.balance, vatPart: r.vatLeft, taxPart: r.taxLeft, fromTc: true, year: r.year, vatLabel: (T.vatOpen && T.vatOpen.label) || '' }; }
   return { target: c.target, gap: c.gap, vatPart: c.vatHold, taxPart: c.advHold + c.annualHold, fromTc: false };
 }
@@ -2054,10 +2089,9 @@ function countTo(el, to, opts) {
 function netOf(list) {
   const r = { gross: 0, vat: 0, tax: 0, bl: 0, left: 0, n: list.length };
   for (const i of list) {
-    const y = S.calc.years[+i.date.slice(0, 4)];
-    r.gross += i.gross; r.vat += i.vat;
     // ביטוח לאומי לא נכנס לסכומים (אור משלם אותו בהוראת קבע קבועה)
-    if (y) { r.tax += Math.round(i.net * y.est.effTax); }
+    const a = incAside(i);
+    r.gross += i.gross; r.vat += a.vat; r.tax += a.tax;
   }
   r.left = Math.max(0, r.gross - r.vat - r.tax - r.bl);
   return r;
@@ -2224,7 +2258,7 @@ function glHeroHtml(tab) {
 
 // ---------- גרף הכנסות (כמו "Proceeds") ----------
 function glSeries() {
-  const T = tcData(); const yr = +C.todayStr().slice(0, 4);
+  const T = calcFromMorning() ? tcData() : null; const yr = +C.todayStr().slice(0, 4);
   if (T && T.year === yr && Array.isArray(T.months) && T.months.length === 12) {
     return { vals: T.months.slice(0, +C.todayStr().slice(5, 7) || 12), labels: HEB_MON, src: 'לפני מע״מ · לפי morning', clients: (T.clients || []).map((x) => ({ n: x.name, v: x.amount })) };
   }
@@ -2290,6 +2324,72 @@ function glRingHtml(parts) {
   const mx = Math.max(1, ...parts.map((p) => p.v));
   return '<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle r="' + R + '" cx="60" cy="60" class="rt"/><g transform="rotate(-90 60 60)">' + segs + '</g></svg><div class="rc"><b class="num">' + (tot >= 100000 ? fmtNum(tot / 1000, tot >= 10000000 ? 0 : 1) + 'K' : fmtNum(tot, 0)) + '</b><span>בצד</span></div></div>' +
     '<div class="rleg">' + parts.map((p) => '<div class="rl"><span><i class="dot d-' + p.k + '"></i>' + p.l + '</span><b class="num">' + money(p.v, 0) + '</b><span class="rb"><i style="width:' + Math.round(Math.max(0, p.v) / mx * 100) + '%;background:var(--' + p.k + ')"></i></span></div>').join('') + '</div>';
+}
+
+// ===================== "איך זה מחושב" — החישוב לפי ההכנסות שרשומות באפליקציה =====================
+// מע״מ: לכל תקופה דו־חודשית — מע״מ מההכנסות פחות מע״מ מהקבלות, פחות מה ששולם.
+// מס הכנסה: מקדמות לפי האחוז שקבע הרו״ח + השלמה לפי השיעור השנתי המשוער על הרווח עד היום.
+// ביטוח לאומי לא נכלל — יורד בהוראת קבע מהעו״ש.
+function cxRow(k, v, opt) {
+  opt = opt || {};
+  return '<div class="cx-r' + (opt.cls ? ' ' + opt.cls : '') + '"><span class="cx-k">' + k + (opt.hint ? '<small>' + opt.hint + '</small>' : '') + '</span><b class="num">' + v + '</b></div>';
+}
+function calcInfoSheet() {
+  const c = S.calc, s = S.settings;
+  const yr = +C.todayStr().slice(0, 4);
+  const Y = c.years[yr];
+  const T = tcData();
+  let h = '';
+  if (calcFromMorning()) h += '<div class="banner">' + I.info + '<div class="bt"><b>כרגע הבית מחושב לפי morning</b>למטה — החישוב לפי ההכנסות שרשמת, להשוואה. אפשר להחליף בהגדרות ← מס הכנסה ומקדמות.</div></div>';
+
+  // ---- הסיכום ----
+  h += '<section class="card"><div class="lbl">לפי ההכנסות שרשמת — צריך בפיקדון</div><div class="big num tc-big cx-big">' + money(c.target, 0) + '</div>' +
+    cxRow('<span class="dot d-vat"></span> מע״מ שעוד לא שולם', money(c.vatHold, 0)) +
+    cxRow('<span class="dot d-tax"></span> מקדמות מס הכנסה שעוד לא שולמו', money(c.advHold, 0), { hint: c.advRate ? c.advRate + '% מההכנסות לפני מע״מ' : 'לא הוזן אחוז מקדמות' }) +
+    cxRow('<span class="dot d-tax"></span> השלמת מס הכנסה לשנה', money(c.annualHold, 0), { hint: 'מה שהמקדמות לא מכסות' }) +
+    (T ? '<p class="small muted" style="margin:10px 0 0">להשוואה: לפי morning ' + money(tcCalc(T).total, 0) + '.</p>' : '') +
+    '</section>';
+
+  // ---- מע״מ לפי תקופות ----
+  const vf = c.vatFrom || '';
+  const per = (c.list || []).filter((p) => p.year === yr && (p.incomes || p.expenses || p.isPaid)).slice().reverse();
+  h += '<section class="card"><h2 style="margin:0 0 4px">מע״מ — כל חודשיים</h2><p class="small muted" style="margin:0 0 8px">מע״מ מההכנסות פחות מע״מ מחשבוניות מס על הוצאות. משלמים עד ה־15 בחודש שאחרי.</p>';
+  if (!per.length) h += '<p class="muted" style="margin:0">עוד אין הכנסות ב־' + yr + '.</p>';
+  per.forEach((p) => {
+    const exemptAll = vf && p.end < vf;
+    const due = Math.max(0, p.vatDue);
+    let st;
+    if (exemptAll) st = '<span class="pill">עוסק פטור</span>';
+    else if (p.isPaid) st = p.vatRemaining > 0 ? '<span class="pill warn">שולם ' + moneyText(p.paidVat, 0) + ' · חסר ' + moneyText(p.vatRemaining, 0) + '</span>' : '<span class="pill ok">שולם ' + moneyText(p.paidVat, 0) + '</span>';
+    else if (!p.closed) st = '<span class="pill info">פתוחה עד ' + fmtDate(p.end) + '</span>';
+    else st = '<span class="pill ' + (p.overdue ? 'bad' : 'warn') + '">לשלם עד ' + fmtDate(p.due) + '</span>';
+    h += '<div class="cx-p"><div class="cx-ph"><b>' + esc(p.label) + '</b>' + st + '</div>' +
+      cxRow('הכנסות לפני מע״מ', money(p.turnover, 0), { hint: p.incomes + (p.incomes === 1 ? ' הכנסה' : ' הכנסות') + (p.exemptTurnover ? ' · ' + moneyText(p.exemptTurnover, 0) + ' פטור ממע״מ' : '') }) +
+      (exemptAll ? '' : cxRow('מע״מ על ההכנסות', money(p.outVat, 0)) + cxRow('פחות מע״מ בקבלות', p.inVat ? '−' + money(p.inVat, 0) : money(0, 0), { hint: p.expenses ? p.expenses + ' קבלות' : '' }) +
+        cxRow('מע״מ לתשלום', money(due, 0), { cls: 'tot' })) +
+      (p.advDue ? cxRow('מקדמת מס הכנסה ' + c.advRate + '%', money(p.advDue, 0), { hint: p.isPaid ? 'שולם ' + moneyText(p.paidAdv, 0) : '' }) : '') +
+      '</div>';
+  });
+  h += '</section>';
+
+  // ---- מס הכנסה ----
+  if (Y) {
+    const est = Y.est || {};
+    h += '<section class="card"><h2 style="margin:0 0 4px">מס הכנסה ' + yr + '</h2><p class="small muted" style="margin:0 0 8px">המס מחושב לפי מדרגות 2026 על הרווח: הכנסות לפני מע״מ פחות הוצאות מוכרות.</p>' +
+      cxRow('הכנסות לפני מע״מ', money(Y.turnover, 0)) +
+      cxRow('פחות הוצאות מוכרות', '−' + money(Y.itExp, 0), { hint: 'רק הקבלות שבאפליקציה' }) +
+      cxRow('רווח עד היום', money(Y.profit, 0), { cls: 'tot' }) +
+      cxRow('רווח שנתי משוער', money(Y.projected, 0), { hint: Y.projSource === 'expected' ? 'לפי ההערכה שהזנת' : 'לפי הקצב עד עכשיו' }) +
+      cxRow('מס שנתי משוער', money(Math.round((est.tax || 0) * 100), 0), { hint: 'שיעור ממוצע ' + pct((est.effTax || 0) * 100) + ' · אחרי ' + c.creditPoints + ' נקודות זיכוי' }) +
+      cxRow('מס על הרווח עד היום', money(Y.taxAccrued, 0), { cls: 'tot' }) +
+      (Y.withheld ? cxRow('פחות ניכוי במקור', '−' + money(Y.withheld, 0)) : '') +
+      cxRow('פחות מקדמות ששולמו', '−' + money(Y.advPaid, 0)) +
+      (Y.advOpen ? cxRow('פחות מקדמות שעוד צריך לשלם', '−' + money(Y.advOpen, 0), { hint: 'הן כבר בחלק של המקדמות למעלה' }) : '') +
+      cxRow('נשאר להשלמה בדוח השנתי', money(Y.annualTop, 0), { cls: 'tot' }) +
+      '</section>';
+  }
+  h += '<p class="tiny muted" style="margin:4px 8px 12px">ביטוח לאומי לא נכלל — יורד בהוראת קבע מהעו״ש. אם אצל הרו״ח יש יותר הוצאות ממה שבאפליקציה, המס בפועל יהיה נמוך יותר. הדוח השנתי של הרו״ח הוא הקובע.</p>';
+  openSheet({ title: 'איך זה מחושב', body: h, full: true, left: { label: 'סגור' } });
 }
 
 // ===================== income sheet =====================
@@ -2361,7 +2461,7 @@ function updateIncomePreview(el) {
   box.innerHTML =
     (r.inc.vatExempt ? '<div class="bl"><span class="dot d-vat"></span>פטור ממע״מ (עוסק פטור עד ' + fmtDate(S.settings.vatFrom) + ')<b class="num">' + money(0) + '</b></div>' : '<div class="bl"><span class="dot d-vat"></span>מע״מ ' + C.ratesFor(+r.inc.date.slice(0, 4)).vat + '%<b class="num">' + money(imp.vat) + '</b></div>') +
     '<div class="bl"><span class="dot d-tax"></span>מס הכנסה<b class="num">' + money(imp.tax) + '</b></div>' +
-    '<div class="bl"><span class="dot d-bl"></span>ביטוח לאומי (משוער' + (blIn ? '' : ', יורד בהוראת קבע') + ')<b class="num">' + money(imp.bl) + '</b></div>' +
+    (blIn ? '<div class="bl"><span class="dot d-bl"></span>ביטוח לאומי (משוער)<b class="num">' + money(imp.bl) + '</b></div>' : '') +
     '<div class="bl"><span class="dot d-you"></span>נשאר לך באמת<b class="num">' + money(imp.yours) + '</b></div>' +
     '<div class="bl tot">להעביר לפיקדון<b class="num" style="font-size:20px">' + money(imp.deposit) + '</b></div>';
   const thr = C.allocationThreshold(r.inc.date) * 100;
@@ -2438,10 +2538,10 @@ function playMoneyAnimation(inc, imp) {
       { key: 'tax', label: 'מס הכנסה', color: '#FF7A4D', dark: '#B8401A', amount: imp.tax },
       { key: 'bl', label: 'ביטוח לאומי', color: '#AE95FF', dark: '#5B3FC4', amount: imp.bl },
       { key: 'you', label: 'נשאר לך', color: '#34D399', dark: '#0F7A50', amount: Math.max(0, imp.yours) }
-    ];
+    ].filter((p) => p.key !== 'bl' || imp.blIn); // ביטוח לאומי בהוראת קבע — לא חלק מהחלוקה
     const ov = document.createElement('div');
     ov.className = 'anim'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'חלוקת ההכנסה');
-    const summary = 'מתוך ' + moneyText(inc.gross) + ': מע״מ ' + moneyText(imp.vat) + ', מס הכנסה ' + moneyText(imp.tax) + ', ביטוח לאומי ' + moneyText(imp.bl) + ', נשאר לך ' + moneyText(imp.yours) + '. להעביר לפיקדון ' + moneyText(imp.deposit) + '.';
+    const summary = 'מתוך ' + moneyText(inc.gross) + ': מע״מ ' + moneyText(imp.vat) + ', מס הכנסה ' + moneyText(imp.tax) + (imp.blIn ? ', ביטוח לאומי ' + moneyText(imp.bl) : '') + ', נשאר לך ' + moneyText(imp.yours) + '. להעביר לפיקדון ' + moneyText(imp.deposit) + '.';
     ov.innerHTML = '<canvas aria-hidden="true"></canvas><button class="skip" data-x="skip">דלג</button>' +
       '<div class="ah"><div class="who">' + esc(clientName(inc)) + (inc.project ? ' · ' + esc(inc.project) : '') + '</div><div class="amt num" id="animAmt">' + money(inc.gross, 0) + '</div><div class="gross">נכנס לבנק</div></div>' +
       '<div></div>' +
@@ -3256,14 +3356,63 @@ function mailMoveSheet() {
 }
 
 // ---------- המסך ----------
-function mailScanSheet() {
+function mailScanSheet(from, to) {
   if (!mailAvailable()) { mailMoveSheet(); return; }
   if (mailRun && mailRun.running) { toast('הסריקה כבר רצה'); return; }
-  const from = mailDefaultFrom();
+  from = from || mailDefaultFrom(); to = to || C.todayStr();
   const body = '<div class="mscan" id="mscan"></div>';
   const el = openSheet({ title: 'סריקת המייל', body, full: true, left: { label: 'סגור' }, onClose: () => { if (mailRun && mailRun.running) mailRun.stop = true; } });
-  el.dataset.from = from;
-  haptic(); mailScanRun(el, from);
+  el.dataset.from = from; el.dataset.to = to;
+  haptic(); mailScanRun(el, from, to);
+}
+
+// ---------- בחירת תאריכים לסריקה ----------
+function msPresets() {
+  const t = C.todayStr(), y = +t.slice(0, 4), m = +t.slice(5, 7);
+  const p2 = (n) => String(n).padStart(2, '0');
+  const pm = m === 1 ? 12 : m - 1, py = m === 1 ? y - 1 : y;
+  return [
+    { k: '2m', l: 'חודשיים אחורה', from: mailDefaultFrom(), to: t },
+    { k: 'cur', l: 'החודש', from: y + '-' + p2(m) + '-01', to: t },
+    { k: 'prev', l: 'החודש שעבר', from: py + '-' + p2(pm) + '-01', to: py + '-' + p2(pm) + '-' + p2(new Date(py, pm, 0).getDate()) },
+    { k: 'year', l: 'מתחילת השנה', from: y + '-01-01', to: t }
+  ];
+}
+function mailDatesSheet() {
+  if (mailRun && mailRun.running) { toast('הסריקה כבר רצה'); return; }
+  const ps = msPresets(), d = ps[0], t = C.todayStr();
+  const body = '<div class="field"><span class="flabel">באיזה תאריכים לסרוק?</span><div class="chips" id="msPre">' +
+    ps.map((p, i) => '<button class="chip" data-a="msPreset" data-from="' + p.from + '" data-to="' + p.to + '" aria-pressed="' + (i === 0) + '">' + p.l + '</button>').join('') + '</div></div>' +
+    '<div class="ms-dates"><div class="field"><label for="msFrom">מתאריך</label><input class="input" type="date" id="msFrom" value="' + d.from + '" max="' + t + '"></div>' +
+    '<div class="field"><label for="msTo">עד תאריך</label><input class="input" type="date" id="msTo" value="' + d.to + '" max="' + t + '"></div></div>' +
+    '<div class="err" id="msDateErr" role="alert"></div>' +
+    (mailAvailable() ? '<p class="small muted" style="margin:0 0 12px">קבלות שכבר נכנסו לא ייכנסו פעמיים. במייל — קריאה בלבד.</p>'
+      : '<p class="small muted" style="margin:0 0 12px">הסריקה עצמה רצה אצל Claude (ב־1 וב־15 לחודש, חודשיים אחורה). כאן תראה מה כבר נמצא בתאריכים שבחרת.</p>') +
+    '<button class="btn block" data-a="msGo">' + I.mail + (mailAvailable() ? 'סרוק את התאריכים האלה' : 'הצג מה נמצא בתאריכים האלה') + '</button>';
+  const el = openSheet({ title: 'בחירת תאריכים', body, left: { label: 'ביטול' } });
+  ['msFrom', 'msTo'].forEach((id) => $('#' + id, el).addEventListener('change', () => { msDateInput(el); $('#msDateErr', el).textContent = ''; }));
+}
+function msPreset(b) {
+  const el = topSheet().el; $('#msFrom', el).value = b.dataset.from; $('#msTo', el).value = b.dataset.to;
+  $$('[data-a="msPreset"]', el).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); $('#msDateErr', el).textContent = ''; haptic();
+}
+function msDateInput(el) { $$('[data-a="msPreset"]', el).forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.from === $('#msFrom', el).value && x.dataset.to === $('#msTo', el).value))); }
+function msGo() {
+  const el = topSheet().el; const from = $('#msFrom', el).value, to = $('#msTo', el).value, t = C.todayStr();
+  const err = !validDate(from) || !validDate(to) ? 'צריך לבחור שני תאריכים' : from > to ? 'תאריך ההתחלה אחרי תאריך הסוף' : to > t ? 'אי אפשר לסרוק תאריך עתידי' : from < (+t.slice(0, 4) - 3) + '-01-01' ? 'אפשר לסרוק עד 3 שנים אחורה' : '';
+  $('#msDateErr', el).textContent = err; if (err) return;
+  closeSheet();
+  if (mailAvailable()) { setTimeout(() => mailScanSheet(from, to), 380); return; }
+  setTimeout(() => mailRangeSheet(from, to), 380);
+}
+// בטלפון: מה כבר נמצא במייל בטווח שנבחר
+function mailRangeSheet(from, to) {
+  const list = S.expenses.filter((e) => (e.origin === 'email' || e.origin === 'sms' || e.fromMail) && e.date >= from && e.date <= to).sort(sortByDateDesc);
+  const body = '<div class="mscan"><p style="text-align:center;margin:0 4px 10px;font-weight:650">' + fmtDate(from) + ' – ' + fmtDate(to) + '</p>' +
+    (list.length ? mailSummaryHtml(list, [], 0) + '<button class="btn sec block" style="margin-top:12px" data-a="feed">' + I.receipt + 'לראות את הקבלות בגלילה</button>'
+      : '<p class="muted" style="text-align:center">לא נמצאו קבלות מהמייל בתאריכים האלה.</p>') +
+    '</div>';
+  openSheet({ title: 'קבלות מהמייל', body, full: true, left: { label: 'סגור' } });
 }
 // סיכום מסודר של מה שנמצא: לפי סוג הוצאה, מה צריך החלטה, מה נפסל
 function mailSummaryHtml(list, action, rejected) {
@@ -3281,13 +3430,13 @@ function mailSummaryHtml(list, action, rejected) {
     '</section>';
 }
 function msStat(k, l) { return '<div class="mstat"><b class="num" id="ms_' + k + '" data-v="0">0</b><span>' + l + '</span></div>'; }
-function mailRunHtml(from) {
+function mailRunHtml(from, to) {
   return '<div class="mhero run" aria-hidden="true"><div class="mgate"><span class="mlaser"></span></div><div class="mflow" id="mflow"></div></div>' +
     '<div class="mphase" role="status" aria-live="polite"><span class="ssdots"><i></i><i></i><i></i></span><span id="msPhase">מתחבר ל־Gmail…</span></div>' +
     '<div class="small muted" id="msNow" style="text-align:center;min-height:18px;margin:2px 0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>' +
     '<div class="ssprog"><i id="msBar"></i></div>' +
     '<div class="mstats">' + msStat('checked', 'מיילים נבדקו') + msStat('found', 'חשבוניות נמצאו') + msStat('added', 'נוספו') + msStat('rejected', 'נפסלו') + '</div>' +
-    '<div class="small muted" style="text-align:center;margin:6px 0 10px">סורק מ־' + fmtDate(from) + ' עד היום</div>' +
+    '<div class="small muted" style="text-align:center;margin:6px 0 10px">סורק מ־' + fmtDate(from) + (to && to < C.todayStr() ? ' עד ' + fmtDate(to) : ' עד היום') + '</div>' +
     '<div class="list" id="msList"></div><div id="msAsk"></div><div id="msDone"></div>' +
     '<button class="btn sec block" data-a="msStop" id="msStopBtn" style="margin-top:10px">עצור את הסריקה</button>';
 }
@@ -3298,9 +3447,10 @@ function flowMail(kind) {
   setTimeout(() => e.remove(), 1800);
 }
 
-async function mailScanRun(el, from) {
-  const run = mailRun = { running: true, stop: false, t1: Date.now() - 1000, from, st: { checked: 0, found: 0, added: 0, rejected: 0 }, action: [], t0: S.calc.target };
-  const wrap = $('#mscan', el); wrap.innerHTML = mailRunHtml(from);
+async function mailScanRun(el, from, to) {
+  to = to || C.todayStr();
+  const run = mailRun = { running: true, stop: false, t1: Date.now() - 1000, from, to, st: { checked: 0, found: 0, added: 0, rejected: 0 }, action: [], t0: S.calc.target };
+  const wrap = $('#mscan', el); wrap.innerHTML = mailRunHtml(from, to);
   const phase = (t, p) => { const a = $('#msPhase', el); if (a) a.textContent = t; const b = $('#msBar', el); if (b && p != null) b.style.width = Math.round(Math.max(0.03, Math.min(1, p)) * 100) + '%'; };
   const now = (t) => { const a = $('#msNow', el); if (a) a.textContent = t || ''; };
   const bump = (k, n) => { run.st[k] += n == null ? 1 : n; countTo($('#ms_' + k, el), run.st[k], { dur: 400, fmt: (v) => String(v) }); };
@@ -3308,7 +3458,8 @@ async function mailScanRun(el, from) {
   try {
     const mcp = await getMcp(); if (!mcp) throw { code: 'not_granted' };
     const ai = await getSampler(); if (!ai) throw new Error('Claude לא זמין כרגע לזיהוי החשבוניות. נסה שוב בעוד רגע.');
-    const after = from.replace(/-/g, '/');
+    // Gmail: before: לא כולל את היום עצמו — לכן יום אחרי תאריך הסוף
+    const after = from.replace(/-/g, '/') + (to < C.todayStr() ? ' before:' + ymdAdd(to, 1).replace(/-/g, '/') : '');
     // 1) חיפוש עמוק — כמה מעברים
     const queries = [
       { q: 'has:attachment -in:sent after:' + after, sms: false },
@@ -3379,7 +3530,7 @@ async function mailScanRun(el, from) {
   } catch (e) { fatal = e; complete = false; }
   run.running = false;
   // 4) סיכום + שמירת מצב הסריקה
-  const ls = { date: C.todayStr(), from, complete: !fatal && complete, checked: run.st.checked, found: run.st.found, added: run.st.added, rejected: run.st.rejected, action: run.action.slice(0, 6), by: 'app' };
+  const ls = { date: C.todayStr(), from, to, complete: !fatal && complete, checked: run.st.checked, found: run.st.found, added: run.st.added, rejected: run.st.rejected, action: run.action.slice(0, 6), by: 'app' };
   if (!fatal || run.st.checked) { try { await DB.put('kv', { key: 'lastScan', value: ls }); S.lastScan = ls; } catch (e) { /* */ } }
   const stopB = $('#msStopBtn', el); if (stopB) stopB.remove();
   phase(fatal ? 'הסריקה נעצרה' : complete ? 'הסריקה הסתיימה ✓' : 'הסריקה נעצרה באמצע — הסריקה הבאה תמשיך מאותה נקודה', 1); now('');
@@ -3788,7 +3939,7 @@ function viewSettings() {
   return bannersHtml() +
     '<section class="card"><div class="row"><div>' + LOGO_SVG(56) + '</div><div style="flex:1"><b style="font-size:20px">בצד - עסק אור בכר</b><div class="small muted">גרסה ' + esc(VERSION) + (isStandalone() ? ' · מותקנת ✓' : '') + '</div></div><button class="btn sm" data-a="install">' + I.download + (isStandalone() ? 'מותקנת' : 'הורדה לאייפון') + '</button></div></section>' +
     '<section class="card" style="padding:6px 16px"><div class="list">' +
-    item('settingsTax', 'מס הכנסה ומקדמות', c.advRate ? 'מקדמות ' + pct(c.advRate) + (s.advanceRateSource === 'calc' ? ' (מחושב)' : '') + ' · ' + c.creditPoints + ' נקודות זיכוי' : 'לא הוגדר אחוז מקדמות', I.pay) +
+    item('settingsTax', 'מס הכנסה ומקדמות', (s.calcFrom === 'morning' ? 'החישוב לפי morning' : 'החישוב לפי ההכנסות') + ' · ' + (c.advRate ? 'מקדמות ' + pct(c.advRate) : 'לא הוגדר אחוז מקדמות'), I.pay) +
     item('settingsBl', 'ביטוח לאומי', s.blInDeposit ? 'נשמר גם בפיקדון' : 'בהוראת קבע מהעו״ש — לא מהפיקדון', I.vault) +
     item('taxCheck', 'בדיקת מס שנתית', S.tax ? 'נכון ל־' + fmtDate(S.tax.asOf) + ' · ' + ((S.tax.findings || []).length) + ' ממצאים' : 'טעינת קוד מ־Claude', I.spark) +
     item('settingsVat', 'מע״מ ודיווח', 'עוסק מורשה' + (s.vatFrom ? ' מ־' + fmtDate(s.vatFrom) : '') + ' · 18% · דיווח ' + (c.freq === 'monthly' ? 'חודשי' : 'דו־חודשי'), I.receipt) +
@@ -3801,6 +3952,7 @@ function viewSettings() {
     item('settingsAi', 'עוזרת AI', s.aiKey ? 'מחוברת ל־Claude' : 'מצב מובנה — אפשר לחבר Claude', I.spark) +
     item('settingsBackup', 'גיבוי ושחזור', 'גיבוי אחרון: ' + lastB, I.download) +
     item('settingsRates', 'השיעורים והמקורות 2026', 'מע״מ, מדרגות מס, ביטוח לאומי — ומאיפה כל מספר', I.info) +
+    item('resetSettings', 'איפוס כל ההגדרות', 'חוזר להגדרות ההתחלה. ההכנסות, הקבלות והפיקדון נשארים', I.edit || I.info) +
     item('resetAll', 'מחיקת כל הנתונים', 'לא ניתן לשחזר בלי גיבוי', I.x) +
     '</div></section>' +
     '<p class="tiny muted" style="text-align:center;margin:4px 16px 10px">הנתונים נשמרים רק במכשיר הזה. האפליקציה לא שולחת מידע לשום מקום. החישובים הם הערכה זהירה — הדוח השנתי של הרו״ח קובע.</p>';
@@ -3808,7 +3960,12 @@ function viewSettings() {
 
 function settingsTax() {
   const s = S.settings, y = new Date().getFullYear(), Y = S.calc.years[y];
-  const body = '<div class="field"><label for="stAdv">אחוז מקדמות מס הכנסה (%)</label><input class="input num" id="stAdv" inputmode="decimal" placeholder="לא חובה" value="' + esc(s.advanceRate) + '"><div class="hint">האחוז שקבע לך פקיד השומה — בפנקס המקדמות, באזור האישי באתר רשות המסים, או אצל הרו״ח.' + (Y && Y.recommendedAdvRate ? ' לפי הנתונים שלך, אחוז שמתאים לרווח: <b>' + pct(Y.recommendedAdvRate) + '</b>.' : '') + '</div><button class="btn sec block" data-a="advCalc" data-target="stAdv">' + I.info + 'לא יודע — תחשב לי</button></div>' +
+  const cf = s.calcFrom === 'morning' ? 'morning' : 'incomes';
+  const body = '<div class="field"><span class="flabel">הסכום בפיקדון מחושב לפי</span><div class="seg" role="group" aria-label="מקור החישוב" id="stCalcFrom" data-v="' + cf + '">' +
+    '<button data-a="pickCalcFrom" data-v="incomes" aria-pressed="' + (cf === 'incomes') + '">ההכנסות שרשמתי</button>' +
+    '<button data-a="pickCalcFrom" data-v="morning" aria-pressed="' + (cf === 'morning') + '">הדוח מ־morning</button></div>' +
+    '<div class="hint">ההכנסות: האפליקציה מחשבת מע״מ ומס הכנסה מכל הכנסה שרשמת כאן. morning: לפי הדוח השנתי שנטען בבדיקת המס' + (tcData() ? '' : ' (עוד לא נטען)') + '.</div></div>' +
+    '<div class="field"><label for="stAdv">אחוז מקדמות מס הכנסה (%)</label><input class="input num" id="stAdv" inputmode="decimal" placeholder="לא חובה" value="' + esc(s.advanceRate) + '"><div class="hint">האחוז שקבע לך פקיד השומה — בפנקס המקדמות, באזור האישי באתר רשות המסים, או אצל הרו״ח.' + (Y && Y.recommendedAdvRate ? ' לפי הנתונים שלך, אחוז שמתאים לרווח: <b>' + pct(Y.recommendedAdvRate) + '</b>.' : '') + '</div><button class="btn sec block" data-a="advCalc" data-target="stAdv">' + I.info + 'לא יודע — תחשב לי</button></div>' +
     '<div class="field"><label for="stCp">נקודות זיכוי</label><input class="input num" id="stCp" inputmode="decimal" value="' + esc(s.creditPoints) + '"><div class="hint">גבר תושב: 2.25. ילדים, תואר אקדמי, שירות צבאי ועוד מוסיפים נקודות — כדאי לוודא מול הרו״ח. כל נקודה = 2,904 ₪ בשנה.</div></div>' +
     '<div class="field"><label for="stPrior">רווח ' + y + ' שלא הוזן באפליקציה (₪)</label>' + moneyInput('stPrior', (s.priorProfit || {})[y] || '', '0') + '<div class="hint">אם התחלת להשתמש באמצע השנה: הרווח מתחילת השנה עד אז. משפר את חישוב המדרגה.</div></div>' +
     '<div class="field"><label for="stExp">רווח שנתי משוער לפני מס (₪)</label>' + moneyInput('stExp', s.expectedProfitAll || '', 'לא חובה') + '<div class="hint">הכנסות פחות הוצאות בשנה. קובע את מדרגת המס. החישוב לוקח תמיד את הגבוה מבין ההערכה לבין הקצב בפועל — כדי שלא יחסר.</div></div>' +
@@ -3824,7 +3981,8 @@ async function saveTax() {
   markErr('stAdv', bad.adv); markErr('stCp', bad.cp); markErr('stPrior', bad.prior); markErr('stExp', bad.exp);
   if (bad.adv || bad.cp || bad.prior || bad.exp) { toast('יש ערך לא תקין'); return; }
   const pp = Object.assign({}, S.settings.priorProfit); pp[y] = prior / 100;
-  await saveSettings({ advanceRate: advN === '' ? '' : advN, advanceRateSource: advN !== '' && el._advCalc === advN ? 'calc' : (advN === '' ? '' : (advN === S.settings.advanceRate ? S.settings.advanceRateSource || 'manual' : 'manual')), creditPoints: cpN, priorProfit: pp, expectedProfitAll: exp ? exp / 100 : '' });
+  const cfEl = $('#stCalcFrom', el); const calcFrom = cfEl && cfEl.dataset.v === 'morning' ? 'morning' : 'incomes';
+  await saveSettings({ calcFrom, advanceRate: advN === '' ? '' : advN, advanceRateSource: advN !== '' && el._advCalc === advN ? 'calc' : (advN === '' ? '' : (advN === S.settings.advanceRate ? S.settings.advanceRateSource || 'manual' : 'manual')), creditPoints: cpN, priorProfit: pp, expectedProfitAll: exp ? exp / 100 : '' });
   closeSheet(); render(); toast('נשמר');
 }
 function settingsBl() {
@@ -4003,6 +4161,15 @@ async function restoreData(data) {
     for (const r of data.files || []) if (!keepF.has(r.id)) await DB.put('files', { id: r.id, type: r.type, name: r.name, size: r.size, data: b64ToAb(r.data) });
     await loadState(); closeAllSheets(); render(); toast('השחזור הושלם');
   } catch (e) { reportError(e); }
+}
+// איפוס ההגדרות בלבד: חוזרים לברירת המחדל. נשארים: הנתונים, יומן מה שנשלח לרו״ח, תאריך הגיבוי וחיבור ה־AI
+const KEEP_ON_RESET = ['sentLog', 'lastBackup', 'onboarded', 'aiKey', 'tcSettingsSig'];
+async function resetSettings() {
+  if (!(await confirmBox('לאפס את כל ההגדרות?', 'אחוז המקדמות, תאריך עוסק מורשה, נקודות זיכוי, ביטוח לאומי, הרווח המשוער, הרו״ח ושם הפיקדון יחזרו להתחלה, ותצטרך להזין אותם שוב. ההכנסות, הקבלות, התשלומים והפיקדון לא נמחקים.', 'אפס הגדרות', true))) return;
+  const keep = {}; KEEP_ON_RESET.forEach((k) => { if (S.settings[k] !== undefined) keep[k] = S.settings[k]; });
+  S.settings = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), keep, { onboarded: true });
+  await DB.put('kv', { key: 'settings', value: S.settings }); recalc();
+  closeAllSheets(); render(); toast('ההגדרות אופסו');
 }
 async function resetAll() {
   if (!(await confirmBox('למחוק את כל הנתונים?', 'כל ההכנסות, הקבלות, הקבצים והתשלומים יימחקו מהמכשיר. אי אפשר לבטל.', 'מחק הכל', true))) return;
@@ -4307,7 +4474,10 @@ const A = {
   mailScan: () => mailScanSheet(),
   moveCopy: (b) => moveCopy(b), movePaste: () => movePasteSheet(), moveImport: () => moveImport(),
   msRange: (b) => { const el = sheetEl(); if (!el) return; el.dataset.from = b.dataset.v; $$('[data-a="msRange"]', el).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); haptic(); },
-  msStart: () => { const el = sheetEl(); if (!el) return; haptic(); mailScanRun(el, el.dataset.from || mailDefaultFrom()); },
+  msStart: () => { const el = sheetEl(); if (!el) return; haptic(); mailScanRun(el, el.dataset.from || mailDefaultFrom(), el.dataset.to); },
+  mailDates: () => mailDatesSheet(),
+  msPreset: (b) => msPreset(b),
+  msGo: () => msGo(),
   msStop: (b) => { if (mailRun && mailRun.running) { mailRun.stop = true; b.disabled = true; b.textContent = 'עוצר אחרי המסמך הנוכחי…'; } },
   recOrigin: (b) => { S.recOrigin = b.dataset.v; S.recFilter = 'all'; haptic(); render(); },
   pickMonth: (b) => pickMonth(b),
@@ -4338,6 +4508,9 @@ const A = {
   settingsBackup: () => settingsBackup(), buildBackup: () => buildBackup(), shareBackup: () => shareBackup(),
   settingsRates: () => settingsRates(),
   resetAll: () => resetAll(),
+  resetSettings: () => resetSettings(),
+  pickCalcFrom: (b) => { const el = sheetEl(); if (!el) return; const g = $('#stCalcFrom', el); g.dataset.v = b.dataset.v; $$('[data-a="pickCalcFrom"]', el).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); haptic(); },
+  calcInfo: () => calcInfoSheet(),
   install: () => installSheet(),
   dismissInstall: async () => { await saveSettings({ installDismissed: true }); render(); },
   nativeInstall: async () => { const e = window.__bip; if (!e) return; e.prompt(); try { const r = await e.userChoice; if (r && r.outcome === 'accepted') { closeSheet(); toast('בצד מותקנת'); } } catch (x) { /* */ } window.__bip = null; },
@@ -4709,11 +4882,13 @@ function tcRenderNums(el, T) {
   const r = tcCalc(T);
   const row = (k, v, cls, hint) => '<div class="row' + (cls ? ' ' + cls : '') + '"><span class="k">' + k + (hint ? '<span class="tiny muted" style="display:block">' + hint + '</span>' : '') + '</span><span class="v num">' + v + '</span></div>';
   const vo = T.vatOpen;
-  let h = '<div class="lbl">צריך בפיקדון בשביל ' + r.year + ' (מע״מ ומס הכנסה)</div><div class="big num tc-big">' + money(r.total, 0) + '</div>';
+  const cmp = !calcFromMorning();
+  let h = (cmp ? '<p class="say" style="margin:0 0 10px">בבית הסכום מחושב לפי ההכנסות שרשמת: <b class="num">' + money(S.calc.target, 0) + '</b>. כאן — לפי morning, להשוואה בלבד.</p>' : '') +
+    '<div class="lbl">' + (cmp ? 'לפי morning' : 'צריך בפיקדון') + ' בשביל ' + r.year + ' (מע״מ ומס הכנסה)</div><div class="big num tc-big">' + money(r.total, 0) + '</div>';
   if (vo) h += row('<span class="dot d-vat"></span> מע״מ ' + qm('vat'), money(r.vatLeft, 0), '', esc(vo.label) + ' · לשלם עד ' + fmtDate(vo.due) + ', ואז לסמן "שילמתי"');
   h += row('<span class="dot d-tax"></span> מס הכנסה ' + qm('tax'), money(r.taxLeft, 0), '', r.advPaid ? 'על כל השנה, אחרי ' + moneyText(r.advPaid, 0) + ' ששילמת במקדמות' : 'על כל השנה. שילמת מקדמות? כתוב למטה כמה');
   const dep = S.calc ? S.calc.balance : 0;
-  h += '<p class="say ' + (dep >= r.total && dep > 0 ? 'ok' : 'warn') + '" style="margin:12px 0 0">' + (dep > 0 ? 'בפיקדון יש <b class="num">' + money(dep, 0) + '</b> — ' + (dep >= r.total ? 'זה מכסה.' : 'חסרים <b class="num">' + money(r.total - dep, 0) + '</b>.') : 'עוד לא רשמת כמה יש בפיקדון. <button class="link small" data-a="adjustBalance">לרשום</button>') + '</p>';
+  if (!cmp) h += '<p class="say ' + (dep >= r.total && dep > 0 ? 'ok' : 'warn') + '" style="margin:12px 0 0">' + (dep > 0 ? 'בפיקדון יש <b class="num">' + money(dep, 0) + '</b> — ' + (dep >= r.total ? 'זה מכסה.' : 'חסרים <b class="num">' + money(r.total - dep, 0) + '</b>.') : 'עוד לא רשמת כמה יש בפיקדון. <button class="link small" data-a="adjustBalance">לרשום</button>') + '</p>';
   $('#tcNums', el).innerHTML = h;
   const how = row('רווח משוער (הכנסות פחות הוצאות' + (r.keren ? ' וקרן השתלמות' : '') + ')', money(r.profit, 0)) +
     row('מס הכנסה על כל השנה', money(r.taxAg, 0), '', 'מס ממוצע ' + pct(r.est.effTax * 100) + ' · מדרגה עליונה ' + r.est.marginal + '%');
@@ -4869,9 +5044,14 @@ async function tcApply(T, quiet) {
   if (old && old.done) T.state.done = Object.assign({}, (T.state && T.state.done) || {}, old.done);
   S.tax = T; await DB.put('kv', { key: 'taxcheck', value: T });
   const patch = {};
-  if (T.settings && /^\d{4}-\d{2}-\d{2}$/.test(T.settings.vatFrom || '')) patch.vatFrom = T.settings.vatFrom;
-  if (T.settings && Number(T.settings.blMonthly) > 0) patch.blMonthly = Number(T.settings.blMonthly);
-  if (T.settings && Number(T.settings.advanceRate) > 0) { patch.advanceRate = Number(T.settings.advanceRate); patch.advanceRateSource = 'report'; }
+  // ההגדרות מהדוח נכנסות פעם אחת לכל גרסה שלהן — כך איפוס הגדרות לא נדרס בעדכון הבא
+  const sig = JSON.stringify(T.settings || {});
+  if (T.settings && S.settings.tcSettingsSig !== sig) {
+    patch.tcSettingsSig = sig;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(T.settings.vatFrom || '')) patch.vatFrom = T.settings.vatFrom;
+    if (Number(T.settings.blMonthly) > 0) patch.blMonthly = Number(T.settings.blMonthly);
+    if (Number(T.settings.advanceRate) > 0) { patch.advanceRate = Number(T.settings.advanceRate); patch.advanceRateSource = 'report'; }
+  }
   // עדכון חד־פעמי של מה ששולם (מהדוחות של הרו״ח) — גובר על מה שהיה, פעם אחת לכל עדכון
   if (T.statePatch && T.statePatch.id && !(T.state.patches || []).includes(T.statePatch.id)) {
     Object.keys(T.statePatch).forEach((k) => { if (k !== 'id') T.state[k] = T.statePatch[k]; });
