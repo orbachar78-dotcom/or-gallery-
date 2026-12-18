@@ -1223,7 +1223,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.18-1655';
+const VERSION = '2026.12.18-1821';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -4865,6 +4865,18 @@ async function tcApply(T, quiet) {
   const patch = {};
   if (T.settings && /^\d{4}-\d{2}-\d{2}$/.test(T.settings.vatFrom || '')) patch.vatFrom = T.settings.vatFrom;
   if (T.settings && Number(T.settings.blMonthly) > 0) patch.blMonthly = Number(T.settings.blMonthly);
+  if (T.settings && Number(T.settings.advanceRate) > 0) { patch.advanceRate = Number(T.settings.advanceRate); patch.advanceRateSource = 'report'; }
+  // עדכון חד־פעמי של מה ששולם (מהדוחות של הרו״ח) — גובר על מה שהיה, פעם אחת לכל עדכון
+  if (T.statePatch && T.statePatch.id && !(T.state.patches || []).includes(T.statePatch.id)) {
+    Object.keys(T.statePatch).forEach((k) => { if (k !== 'id') T.state[k] = T.statePatch[k]; });
+    T.state.patches = (T.state.patches || []).concat(T.statePatch.id);
+    await DB.put('kv', { key: 'taxcheck', value: T });
+  }
+  // תשלומים לרשויות מהדוחות של הרו״ח → נרשמים פעם אחת (בלי להוריד מהפיקדון)
+  if (Array.isArray(T.payments)) for (const pm of T.payments) {
+    if (!pm || !pm.id || S.payments.some((x) => x.id === pm.id || (pm.periodKey && x.periodKey === pm.periodKey))) continue;
+    const rec = Object.assign({ fromDeposit: false, createdAt: Date.now() }, pm); await DB.put('payments', rec); S.payments.push(rec);
+  }
   if (Object.keys(patch).length) await saveSettings(patch);
   const n = await applyVatFrom();
   const nm = await tcImportMail(T);
