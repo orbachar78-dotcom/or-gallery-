@@ -515,6 +515,10 @@ button.aiscan{width:100%;border:0;text-align:start;font:inherit;margin:0 0 4px}
 #msRange button[aria-pressed="true"] small{color:inherit;opacity:.85}
 @media (prefers-reduced-motion: reduce){.mhero .menv,.mhero.run .mlaser{animation:none}}
 
+a.aiscan{text-decoration:none;color:#fff}
+.mstep{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
+.mnum{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--vat-s);color:var(--vat)}
+
 </style>
 </head>
 <body>
@@ -953,7 +957,7 @@ button.aiscan{width:100%;border:0;text-align:start;font:inherit;margin:0 0 4px}
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.17-2340';
+const VERSION = '2026.12.18-0909';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -1617,7 +1621,7 @@ function viewReceipts() {
   let h = '<div class="seg origin" role="group" aria-label="סוג הקבלות"><button data-a="recOrigin" data-v="scan" aria-pressed="' + (o === 'scan') + '">' + I.camera.replace('<svg', '<svg width="17" height="17"') + 'קבלות שצילמתי<span class="cnt">' + nScan + '</span></button><button data-a="recOrigin" data-v="acc" aria-pressed="' + (o === 'acc') + '">' + I.mail.replace('<svg', '<svg width="17" height="17"') + 'נסרקו מהמייל<span class="cnt">' + nAcc + '</span>' + (nAcc ? '' : '<span class="waitdot" aria-label="ממתין לסריקה"></span>') + '</button></div>';
   h += vatBackCardHtml();
   if (o === 'scan') {
-    h += '<section class="card scanhero"><div class="shg" aria-hidden="true">' + I.scan + '</div><h2 style="margin:0 0 2px">סרוק קבלה באמצעות AI</h2><p class="small muted" style="margin:0 0 12px">מצלמים או בוחרים קובץ — Claude קורא את הקבלה וממלא לבד ספק, תאריך, סכום ומע״מ.</p>' + uploadPickHtml() + (mailAvailable() ? '<button class="btn sec block" data-a="mailScan" style="margin-top:10px">' + I.mail + 'סרוק קבלות מהמייל</button>' : '') + '</section>';
+    h += '<section class="card scanhero"><div class="shg" aria-hidden="true">' + I.scan + '</div><h2 style="margin:0 0 2px">סרוק קבלה באמצעות AI</h2><p class="small muted" style="margin:0 0 12px">מצלמים או בוחרים קובץ — Claude קורא את הקבלה וממלא לבד ספק, תאריך, סכום ומע״מ.</p>' + uploadPickHtml() + '<button class="btn sec block" data-a="mailScan" style="margin-top:10px">' + I.mail + 'סרוק קבלות מהמייל</button>' + '</section>';
   } else {
     h += scanStatusHtml();
   }
@@ -1648,10 +1652,11 @@ function scanStatusHtml() {
   const nx = nextMonthlyScan(), dn = daysUntil(nx), ls = S.lastScan && validDate(S.lastScan.date) ? S.lastScan : null;
   const when = dn === 0 ? 'היום בערב' : dn === 1 ? 'מחר' : 'בעוד ' + dn + ' ימים';
   let h = '<section class="card scanq" aria-label="מצב הסריקה החודשית"><h2 style="margin:0 0 2px">נסרקו — קבלות עבור הרואה חשבון</h2>' +
-    '<p class="small muted" style="margin:0 0 12px">פעם בשבועיים (ב־1 וב־15 לחודש) Claude עושה סריקה עמוקה של המייל <bdi dir="ltr">orbachar78@gmail.com</bdi> ושל ה־SMS שהועברו אליו: פותח כל מייל וכל PDF, בודק שזו חשבונית אמיתית על שמך, ומכניס לכאן רק מה שהרו״ח מכיר לפי הטבלה שלו.</p>' +
-    (mailAvailable() ? '<button class="aiscan mailbtn" data-a="mailScan">' + I.mail + '<span><b>סרוק את המייל עכשיו</b><small>סריקה עמוקה — רק מה שהרו״ח מכיר</small></span></button>' : '') +
-    '<div class="sstat wait"><span class="pdot" aria-hidden="true"></span><div class="sst"><b>ממתין לסריקה</b><span>' + fmtDate(nx) + ' · ' + when + '</span></div></div>' +
-    (ls ? '<div class="sstat done"><span class="ck" aria-hidden="true">' + I.check + '</span><div class="sst"><b>נסרקו</b><span>' + fmtDate(ls.date) + ' · ' + (+ls.added || 0) + ((+ls.added || 0) === 1 ? ' קבלה נוספה' : ' קבלות נוספו') + '</span>' + (+ls.checked ? '<span>נבדקו ' + (+ls.checked) + ' מיילים' + (+ls.rejected ? ' · ' + (+ls.rejected) + ' נפסלו (לא מוכרים או לא חשבונית)' : '') + '</span>' : '') + (ls.complete === false ? '<span style="color:#FFC163">הסריקה לא הושלמה — תמשיך מאותה נקודה בסריקה הבאה</span>' : '') + '</div></div>' : '<div class="sstat none"><span class="ck" aria-hidden="true">' + I.info + '</span><div class="sst"><b>עוד לא נסרקו</b><span>הסריקה הראשונה תהיה ב־' + fmtDate(nx) + '</span></div></div>') +
+    '<p class="small muted" style="margin:0 0 12px">פעם בשבועיים (ב־1 וב־15 לחודש) Claude עושה סריקה עמוקה של המייל <bdi dir="ltr">orbachar78@gmail.com</bdi> ושל ה־SMS שהועברו אליו: פותח כל מייל וכל PDF, בודק שזו חשבונית אמיתית על שמך, ומכניס ' + (mailAvailable() ? 'לכאן' : 'לגרסה של בצד שבתוך Claude') + ' רק מה שהרו״ח מכיר לפי הטבלה שלו.</p>' +
+    '<button class="aiscan mailbtn" data-a="mailScan">' + I.mail + '<span><b>סרוק את המייל עכשיו</b><small>' + (mailAvailable() ? 'סריקה עמוקה — רק מה שהרו״ח מכיר' : 'נפתח בגרסה של בצד שבתוך Claude') + '</small></span></button>' +
+    (mailAvailable() ? '' : '<div class="sstat none"><span class="ck" aria-hidden="true">' + I.info + '</span><div class="sst"><b>הקבלות מהמייל נשמרות בגרסה שבתוך Claude</b><span>בטלפון הזה הנתונים נשמרים רק במכשיר. הסריקה האוטומטית הבאה: ' + fmtDate(nx) + '</span></div></div>') +
+    (!mailAvailable() ? '' : '<div class="sstat wait"><span class="pdot" aria-hidden="true"></span><div class="sst"><b>ממתין לסריקה</b><span>' + fmtDate(nx) + ' · ' + when + '</span></div></div>' +
+    (ls ? '<div class="sstat done"><span class="ck" aria-hidden="true">' + I.check + '</span><div class="sst"><b>נסרקו</b><span>' + fmtDate(ls.date) + ' · ' + (+ls.added || 0) + ((+ls.added || 0) === 1 ? ' קבלה נוספה' : ' קבלות נוספו') + '</span>' + (+ls.checked ? '<span>נבדקו ' + (+ls.checked) + ' מיילים' + (+ls.rejected ? ' · ' + (+ls.rejected) + ' נפסלו (לא מוכרים או לא חשבונית)' : '') + '</span>' : '') + (ls.complete === false ? '<span style="color:#FFC163">הסריקה לא הושלמה — תמשיך מאותה נקודה בסריקה הבאה</span>' : '') + '</div></div>' : '<div class="sstat none"><span class="ck" aria-hidden="true">' + I.info + '</span><div class="sst"><b>עוד לא נסרקו</b><span>הסריקה הראשונה תהיה ב־' + fmtDate(nx) + '</span></div></div>')) +
     '</section>';
   if (ls && Array.isArray(ls.action) && ls.action.length) h += '<div class="banner warn">' + I.info + '<div class="bt"><b>דורש פעולה שלך</b>' + ls.action.slice(0, 6).map((x) => esc(String(x))).join('<br>') + '</div></div>';
   return h;
@@ -2766,9 +2771,24 @@ async function mailToJpeg(meta, body) {
   return canvasToBlob(cv, 'image/jpeg', 0.85);
 }
 
+// ---------- בטלפון (האפליקציה מהאתר): העברה לגרסה שבתוך Claude, שם הסריקה רצה ----------
+const CLAUDE_APP_URL = 'https://claude.ai/artifact/DnTwoXhPJiZ78C1Avj2aVC';
+function mailMoveSheet() {
+  const nI = S.incomes.length, nE = S.expenses.length, has = nI + nE + S.payments.length + S.transfers.length;
+  const body = '<div class="mscan">' +
+    '<div class="mhero" aria-hidden="true"><div class="mgate"><span class="mlaser"></span></div><div class="menv big">' + I.mail + '</div></div>' +
+    '<p style="margin:0 0 6px;font-weight:700;text-align:center">הסריקה מהמייל רצה בגרסה של בצד שבתוך Claude</p>' +
+    '<p class="small muted" style="margin:0 0 14px;text-align:center">רק שם האפליקציה יכולה לקרוא את Gmail ולתת ל־Claude לבדוק כל חשבונית מול הטבלה של הרו״ח. שם גם נשמרות הקבלות מהסריקה האוטומטית פעם בשבועיים.</p>' +
+    (has ? '<div class="card mstep"><div class="mnum">1</div><div style="flex:1"><b>העבר את הנתונים מהטלפון</b><div class="small muted" style="margin:2px 0 10px">יש כאן ' + nI + (nI === 1 ? ' הכנסה' : ' הכנסות') + ' ו־' + nE + (nE === 1 ? ' קבלה' : ' קבלות') + '. מכינים קובץ אחד ושומרים אותו ב"קבצים".</div><div id="bkStage"><button class="btn block" data-a="buildBackup">' + I.download + 'הכן קובץ העברה</button></div></div></div>' : '') +
+    '<div class="card mstep"><div class="mnum">' + (has ? 2 : 1) + '</div><div style="flex:1"><b>פתח את בצד ב־Claude וסרוק</b><div class="small muted" style="margin:2px 0 10px">' + (has ? 'שם, בפתיחה הראשונה: "יש לי גיבוי" ← בוחרים את הקובץ. ואז: קבלות ← "נסרקו מהמייל" ← "סרוק את המייל עכשיו".' : 'שם: קבלות ← "נסרקו מהמייל" ← "סרוק את המייל עכשיו".') + '</div>' +
+    '<a class="aiscan mailbtn" href="' + CLAUDE_APP_URL + '" target="_blank" rel="noopener">' + I.mail + '<span><b>פתח את בצד ב־Claude</b><small>הסריקה מהמייל, AI והנתונים בענן</small></span></a></div></div>' +
+    '<p class="tiny muted" style="text-align:center;margin:8px 0 0">מומלץ מעכשיו לעבוד רק בגרסה שבתוך Claude — שם הכול במקום אחד.</p></div>';
+  openSheet({ title: 'סריקה מהמייל', body, full: true, left: { label: 'סגור' } });
+}
+
 // ---------- המסך ----------
 function mailScanSheet() {
-  if (!mailAvailable()) { confirmBox('סריקה מהמייל', 'הסריקה מהמייל עובדת כשהאפליקציה פתוחה בתוך Claude. פתח את "בצד" ב־Claude ולחץ שם על הכפתור.', 'הבנתי'); return; }
+  if (!mailAvailable()) { mailMoveSheet(); return; }
   if (mailRun && mailRun.running) { toast('הסריקה כבר רצה'); return; }
   const def = mailDefaultFrom();
   const opts = [['auto', 'מאז הסריקה האחרונה', def], ['m1', 'חודש אחרון', ymdAdd(C.todayStr(), -31)], ['m3', '3 חודשים', ymdAdd(C.todayStr(), -92)]];
