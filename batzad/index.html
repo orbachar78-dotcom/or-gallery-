@@ -957,7 +957,7 @@ a.aiscan{text-decoration:none;color:#fff}
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.18-0921';
+const VERSION = '2026.12.18-1002';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -2693,7 +2693,7 @@ async function rescan(id) {
 
 // ===================== סריקה עמוקה של המייל — מתוך האפליקציה, בלחיצה =====================
 // Gmail של המשתמש (קריאה בלבד) → מיון מהיר עם Claude → פתיחת כל מסמך → בדיקה מול טבלת הרו״ח → שמירה בקטגוריה "נסרקו מהמייל".
-const MAIL = { server: 'Gmail', me: 'orbachar78@gmail.com', firstFrom: '2026-11-01' };
+const MAIL = { server: 'Gmail', me: 'orbachar78@gmail.com', firstFrom: '2026-01-01' };
 let mailRun = null;
 
 function mailAvailable() { return DB.mode === 'cloud' && !!(window.claude && window.claude.use); }
@@ -2743,6 +2743,11 @@ function docPrompt(meta, text) {
     '1. האם זה מסמך חשבונאי אמיתי: חשבונית מס, חשבונית מס קבלה, קבלה, או חשבונית של ספק מחו״ל? (לא: הצעת מחיר, חשבון עסקה, הזמנה, תזכורת תשלום, דף חשבון, אישור הזמנה בלי חשבונית, פרסומת)\n' +
     '2. האם אור הוא הלקוח (המסמך על שמו / שם העסק, או בלי שם לקוח בכלל)? מסמך על שם אדם או חברה אחרים — לא.\n' +
     '3. האם אור הוא מי שהפיק את המסמך (מסמך של "אור פתרונות דיגיטליים וצילום" ללקוח שלו)? אם כן — זו הכנסה, לא הוצאה.\n' +
+    'הכללים של אור (הוא קבע אותם):\n' +
+    '- רכב: כל הוצאות הרכב נכנסות — דלק, טעינת רכב חשמלי (למשל אי.וי.אדג׳), כביש 6, חניות (Pango, סנטרל פארק וכו׳), השכרת רכב (הרץ / קשר) → car; טיפולים, מוסך, צמיגים → carfix; חניה → parking.\n' +
+    '- חשמל (חברת החשמל) וארנונה (עיריית בני ברק) של הבית — יש לו פינת עבודה בבית: נכנסים (electric / arnona), והרו״ח קובע איזה חלק מוכר.\n' +
+    '- חנות השופיפיי (מצלמות) היא עסק נפרד: חיובים של Shopify, ספקי סחורה לחנות ופרסום של החנות → "reject" עם הסיבה "חנות השופיפיי — עסק נפרד".\n' +
+    '- קופת חולים, משחקים (למשל G2A) ושאר הוצאות פרטיות → "reject".\n' +
     '4. סוג ההוצאה לפי הטבלה. ארוחות עסקיות וביטוח בריאות לא מוכרים (למעט אירוח ספק/לקוח מחו״ל → foreignguest). ביגוד, נסיעה לחו״ל לא ברורה, או סוג שלא בטבלה → decision "ask". ציוד צילום/רחפנים/מחשב לעסק → equip. הוצאה פרטית מובהקת (חופשה, כרטיסים לאירועים, ריהוט לבית, מנוי סטרימינג, קניות אישיות) → "reject".\n' +
     '5. הסכומים: סה״כ ששולם כולל מע״מ, והמע״מ שמודפס. לא להמציא — אם לא רואים, null.\n' +
     'decision: "add" רק אם 1 כן, 2 כן, 3 לא, והסוג מוכר. "ask" כשצריך החלטה של אור. "reject" בכל מקרה אחר.\n' +
@@ -2791,7 +2796,7 @@ function mailScanSheet() {
   if (!mailAvailable()) { mailMoveSheet(); return; }
   if (mailRun && mailRun.running) { toast('הסריקה כבר רצה'); return; }
   const def = mailDefaultFrom();
-  const opts = [['auto', 'מאז הסריקה האחרונה', def], ['m1', 'חודש אחרון', ymdAdd(C.todayStr(), -31)], ['m3', '3 חודשים', ymdAdd(C.todayStr(), -92)]];
+  const opts = [['auto', S.lastScan ? 'מאז הסריקה האחרונה' : 'מתחילת 2026', def], ['m1', 'חודש אחרון', ymdAdd(C.todayStr(), -31)], ['y', 'מתחילת 2026', '2026-01-01']];
   const body = '<div class="mscan" id="mscan">' +
     '<div class="mhero" aria-hidden="true"><div class="mgate"><span class="mlaser"></span></div><div class="mflow" id="mflow"></div><div class="menv big">' + I.mail + '</div></div>' +
     '<p class="small muted" style="text-align:center;margin:0 0 12px">Claude עובר על המיילים ב־<bdi dir="ltr">' + MAIL.me + '</bdi>, פותח כל חשבונית, ומכניס רק מה שהרו״ח מכיר לפי הטבלה שלו. במייל — קריאה בלבד. שום דבר לא נשלח לאף אחד.</p>' +
