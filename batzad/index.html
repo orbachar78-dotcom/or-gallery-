@@ -724,6 +724,8 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .why>summary{min-height:36px;font-size:14px;color:var(--acc);font-weight:600}
 .why p{margin:0 0 8px;font-size:14.5px;color:var(--ink2);line-height:1.55}
 .tc-f .tc-act{font-size:15.5px;line-height:1.5;color:var(--ink);background:none;padding:0;margin:4px 0 2px}
+.tc-bl{margin-top:14px;padding:12px 14px;border-radius:16px;background:rgba(181,156,255,.08);box-shadow:inset 0 0 0 1px rgba(181,156,255,.18)}
+.tc-bl .row{border:0;padding:0}
 
 </style>
 </head>
@@ -1193,7 +1195,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.18-1434';
+const VERSION = '2026.12.18-1440';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -1706,7 +1708,7 @@ function viewHome() {
   h += '<section class="card vault" aria-label="הפיקדון">' +
     '<div class="lbl">צריך להיות בפיקדון עכשיו ' + qm('deposit') + '</div>' +
     '<div class="big num">' + money(c.target, 0) + '</div>' +
-    '<div class="small muted">זה הכסף של המע״מ והמסים — לא להוציא אותו.</div>' + say +
+    '<div class="small muted">זה הכסף של המע״מ ומס הכנסה — לא להוציא אותו.</div>' + say +
     (c.target > 0 ? '<div class="vsplit">' + glRingHtml(parts) + '</div>' : '') +
     '<div class="small muted" style="margin-top:12px">בפיקדון עכשיו (לפי מה שרשמת): <b class="num" style="color:var(--ink)">' + money(c.balance, 0) + '</b> · <button class="link small" style="min-height:36px" data-a="adjustBalance">עדכן לפי הבנק</button></div>' +
     '</section>';
@@ -1726,7 +1728,7 @@ function todoCardHtml() {
   const p = c.next;
   if (p && !(p.isPaid && p.vatRemaining === 0 && p.advRemaining === 0)) {
     const due = Math.max(0, p.vatDue) + p.advDue;
-    if (p.closed) it(p.overdue ? 'bad' : 'warn', I.pay, 'לשלם ' + moneyText(due, 0) + ' על ' + esc(p.label), (p.overdue ? 'עבר המועד! ' : '') + 'מע״מ' + (p.advDue ? ' ומקדמת מס הכנסה' : '') + ' · עד ' + fmtDate(p.due), 'data-a="payPeriod" data-k="' + p.key + '"');
+    if (p.closed) it(p.overdue ? 'bad' : 'warn', I.pay, 'לשלם ' + moneyText(due, 0) + ' על ' + esc(p.label), (p.overdue ? 'עבר המועד! ' : '') + 'מהפיקדון, עד ' + fmtDate(p.due) + '. אחרי התשלום — ללחוץ כאן ולסמן ששילמת', 'data-a="payPeriod" data-k="' + p.key + '"');
     else it('info', I.cal, 'התשלום הבא: ' + moneyText(due, 0) + ' עד ' + fmtDate(p.due), esc(p.label) + ' — הסכום עוד יכול להשתנות', 'data-a="payPeriod" data-k="' + p.key + '"');
   }
   const needN = S.expenses.filter((e) => e.auto && e.auto.needsReview).length;
@@ -1748,8 +1750,8 @@ function todoCardHtml() {
 const EXPLAIN = {
   vat: ['מה זה מע״מ?', 'כשלקוח משלם לך, 18% מהסכום הם מע״מ. הכסף הזה לא שלך — אתה רק אוסף אותו בשביל המדינה. כל חודשיים מעבירים אותו לרשות המסים, פחות המע״מ ששילמת בקבלות על דברים לעסק.'],
   tax: ['מה זה מס הכנסה?', 'מס על הרווח שלך: ההכנסות פחות ההוצאות של העסק. כל חודשיים משלמים חלק מראש ("מקדמה") לפי אחוז שמיכאל קבע, והחשבון הסופי נסגר בדוח השנתי.'],
-  bl: ['מה זה ביטוח לאומי?', 'תשלום חודשי קבוע לביטוח לאומי ולביטוח בריאות. הסכום נקבע לפי ההכנסה שהערכת מראש. אם הרווח בפועל גבוה יותר — בסוף השנה מגיע חיוב השלמה, ולכן כדאי לשמור את ההפרש בצד.'],
-  deposit: ['מה זה הפיקדון?', 'חשבון נפרד בבנק (דיסקונט) ששם שומרים את הכסף של המע״מ והמסים, כדי שלא יתערבב עם הכסף שלך. כשמגיע תשלום לרשויות — משלמים משם. המספר הגדול אומר כמה צריך שיהיה שם עכשיו.'],
+  bl: ['מה זה ביטוח לאומי?', 'תשלום חודשי קבוע לביטוח לאומי ולביטוח בריאות. אצלך הוא יורד בהוראת קבע מהעו״ש כל חודש — לא מהפיקדון. הסכום נקבע לפי ההכנסה שהערכת מראש. אם הרווח בפועל גבוה יותר, ביטוח לאומי שולח חיוב השלמה.'],
+  deposit: ['מה זה הפיקדון?', 'חשבון נפרד בבנק (דיסקונט) ששם שומרים את הכסף של המע״מ ומס הכנסה, כדי שלא יתערבב עם הכסף שלך. כל חודשיים משלמים משם את המע״מ ואת מקדמת מס הכנסה, ואז מסמנים באפליקציה ששילמת. ביטוח לאומי לא נכנס לפיקדון — הוא יורד בהוראת קבע מהעו״ש.'],
   adv: ['מה זו מקדמה?', 'תשלום על חשבון מס ההכנסה של השנה. משלמים אותו כל חודשיים יחד עם המע״מ, לפי אחוז קבוע מההכנסות שמיכאל קבע. כך בסוף השנה לא נשאר חוב גדול.']
 };
 function qm(k) { return '<button class="qm" data-a="explain" data-k="' + k + '" aria-label="' + EXPLAIN[k][0] + '">?</button>'; }
@@ -3670,7 +3672,7 @@ function viewSettings() {
     '<section class="card"><div class="row"><div>' + LOGO_SVG(56) + '</div><div style="flex:1"><b style="font-size:20px">בצד - עסק אור בכר</b><div class="small muted">גרסה ' + esc(VERSION) + (isStandalone() ? ' · מותקנת ✓' : '') + '</div></div><button class="btn sm" data-a="install">' + I.download + (isStandalone() ? 'מותקנת' : 'הורדה לאייפון') + '</button></div></section>' +
     '<section class="card" style="padding:6px 16px"><div class="list">' +
     item('settingsTax', 'מס הכנסה ומקדמות', c.advRate ? 'מקדמות ' + pct(c.advRate) + (s.advanceRateSource === 'calc' ? ' (מחושב)' : '') + ' · ' + c.creditPoints + ' נקודות זיכוי' : 'לא הוגדר אחוז מקדמות', I.pay) +
-    item('settingsBl', 'ביטוח לאומי', s.blInDeposit ? 'נשמר גם בפיקדון' : 'משוער, לא נשמר בפיקדון', I.vault) +
+    item('settingsBl', 'ביטוח לאומי', s.blInDeposit ? 'נשמר גם בפיקדון' : 'בהוראת קבע מהעו״ש — לא מהפיקדון', I.vault) +
     item('taxCheck', 'בדיקת מס שנתית', S.tax ? 'נכון ל־' + fmtDate(S.tax.asOf) + ' · ' + ((S.tax.findings || []).length) + ' ממצאים' : 'טעינת קוד מ־Claude', I.spark) +
     item('settingsVat', 'מע״מ ודיווח', 'עוסק מורשה' + (s.vatFrom ? ' מ־' + fmtDate(s.vatFrom) : '') + ' · 18% · דיווח ' + (c.freq === 'monthly' ? 'חודשי' : 'דו־חודשי'), I.receipt) +
     item('settingsClients', 'לקוחות', S.clients.length + ' לקוחות קבועים + לקוח כללי', I.income) +
@@ -4518,12 +4520,14 @@ function tcCalc(T) {
   const vatIn = per ? per.inVat : 0;
   const vatPaid = per && per.isPaid ? per.paidVat : 0;
   const vatLeft = vo ? Math.max(0, vo.out - vatIn - vatPaid) : 0;
-  const total = vatLeft + taxLeft + blFinal + (blCatch || 0);
+  // בפיקדון: רק מע״מ ומס הכנסה. ביטוח לאומי יורד בהוראת קבע מהעו״ש — מוצג בנפרד
+  const total = vatLeft + taxLeft;
+  const blLeft = blFinal + (blCatch || 0);
   // כמה חוסכת קרן ההשתלמות (מס + ביטוח לאומי)
   const alt = C.annualFromProfit((keren ? profit0 : Math.max(0, profit0 - kerenMax)) / 100, year, cp);
   const saving = Math.abs(Math.round(((alt.tax + alt.bl) - (est.tax + est.bl)) * 100));
   const impliedBl = blMonthly ? Math.round(C.blIncomeForAdvance(blMonthly / 100, year) * 12 / 1000) * 1000 : 0;
-  return { year, income, exp, profit0, keren, kerenMax, profit, est, taxAg, blAg, blMonthly, blSched, blFinal, blCatch, monthsElapsed, advPaid, taxLeft, vatIn, vatPaid, vatLeft, total, saving, impliedBl };
+  return { year, income, exp, profit0, keren, kerenMax, profit, est, taxAg, blAg, blMonthly, blSched, blFinal, blCatch, monthsElapsed, advPaid, taxLeft, vatIn, vatPaid, vatLeft, total, blLeft, saving, impliedBl };
 }
 
 function tcOpen(T) { const done = tcState(T).done; return (T.findings || []).filter((f) => f.level !== 'ok' && !done[f.id]); }
@@ -4539,7 +4543,7 @@ function taxCheckCardHtml() {
   const urg = open.filter((f) => f.level === 'urgent').length;
   return '<section class="card tc-home" aria-label="בדיקת מס ' + T.year + '">' +
     '<div class="row" style="align-items:flex-start"><div><h3 style="margin:0">בדיקת מס ' + T.year + '</h3><div class="tiny muted">נכון ל־' + fmtDate(T.asOf) + ' · morning, הרו״ח וביטוח לאומי</div></div>' + (urg ? '<span class="pill bad">' + urg + ' דחופים</span>' : '<span class="pill ok">' + I.check.replace('<svg', '<svg width="14" height="14"') + 'אין דחוף</span>') + '</div>' +
-    '<div class="lbl" style="margin-top:12px">כדאי שיהיה בצד בשביל ' + T.year + '</div><div class="big num tc-big">' + money(r.total, 0) + '</div>' +
+    '<div class="lbl" style="margin-top:12px">צריך בפיקדון בשביל ' + T.year + '</div><div class="big num tc-big">' + money(r.total, 0) + '</div>' +
     '<div class="tc-mini"><span><i class="dot d-vat"></i>מע״מ <b class="num">' + money(r.vatLeft, 0) + '</b></span><span><i class="dot d-tax"></i>מס הכנסה <b class="num">' + money(r.taxLeft, 0) + '</b></span><span><i class="dot d-bl"></i>ביטוח לאומי <b class="num">' + money(r.blFinal + (r.blCatch || 0), 0) + '</b></span></div>' +
     '<button class="btn block" style="margin-top:14px" data-a="taxCheck">' + (open.length ? open.length + ' ממצאים פתוחים — לפרטים' : 'לפרטים') + '</button></section>';
 }
@@ -4587,13 +4591,13 @@ function tcRenderNums(el, T) {
   const r = tcCalc(T);
   const row = (k, v, cls, hint) => '<div class="row' + (cls ? ' ' + cls : '') + '"><span class="k">' + k + (hint ? '<span class="tiny muted" style="display:block">' + hint + '</span>' : '') + '</span><span class="v num">' + v + '</span></div>';
   const vo = T.vatOpen;
-  const blLeft = r.blFinal + (r.blCatch || 0);
-  let h = '<div class="lbl">כדאי שיהיה בצד בשביל ' + r.year + '</div><div class="big num tc-big">' + money(r.total, 0) + '</div>';
-  if (vo) h += row('<span class="dot d-vat"></span> מע״מ ' + qm('vat'), money(r.vatLeft, 0), '', esc(vo.label) + ' · לשלם עד ' + fmtDate(vo.due));
+  let h = '<div class="lbl">צריך בפיקדון בשביל ' + r.year + ' (מע״מ ומס הכנסה)</div><div class="big num tc-big">' + money(r.total, 0) + '</div>';
+  if (vo) h += row('<span class="dot d-vat"></span> מע״מ ' + qm('vat'), money(r.vatLeft, 0), '', esc(vo.label) + ' · לשלם עד ' + fmtDate(vo.due) + ', ואז לסמן "שילמתי"');
   h += row('<span class="dot d-tax"></span> מס הכנסה ' + qm('tax'), money(r.taxLeft, 0), '', r.advPaid ? 'על כל השנה, אחרי ' + moneyText(r.advPaid, 0) + ' ששילמת במקדמות' : 'על כל השנה. שילמת מקדמות? כתוב למטה כמה');
-  h += row('<span class="dot d-bl"></span> ביטוח לאומי ' + qm('bl'), money(blLeft, 0), '', r.blCatch != null ? (r.blCatch > 0 ? 'השלמת מקדמות של ' + moneyText(r.blCatch, 0) + ' שתגיע בקרוב, ועוד ' + moneyText(r.blFinal, 0) + ' בסוף השנה' : 'מה שנשאר אחרי מה ששילמת') : 'מה שעוד יחסר בסוף השנה. כתוב למטה כמה שילמת');
   const dep = S.calc ? S.calc.balance : 0;
   h += '<p class="say ' + (dep >= r.total && dep > 0 ? 'ok' : 'warn') + '" style="margin:12px 0 0">' + (dep > 0 ? 'בפיקדון יש <b class="num">' + money(dep, 0) + '</b> — ' + (dep >= r.total ? 'זה מכסה.' : 'חסרים <b class="num">' + money(r.total - dep, 0) + '</b>.') : 'עוד לא רשמת כמה יש בפיקדון. <button class="link small" data-a="adjustBalance">לרשום</button>') + '</p>';
+  h += '<div class="tc-bl"><div class="row"><span class="k"><span class="dot d-bl"></span> ביטוח לאומי ' + qm('bl') + '<span class="tiny muted" style="display:block">בהוראת קבע מהעו״ש — לא מהפיקדון</span></span><span class="v num">' + money(r.blLeft, 0) + '</span></div>' +
+    '<p class="small" style="margin:6px 0 0;color:var(--ink2)">' + (r.blCatch != null ? (r.blCatch > 0 ? 'עוד ירדו מהעו״ש: השלמת מקדמות של כ־<b class="num">' + money(r.blCatch, 0) + '</b> בקרוב, ועוד כ־<b class="num">' + money(r.blFinal, 0) + '</b> בסוף השנה. כדאי שיהיה כיסוי בעו״ש.' : 'מה שעוד יירד מהעו״ש בסוף השנה, אחרי מה ששילמת.') : 'מה שעוד יירד מהעו״ש בסוף השנה. כתוב למטה כמה שילמת השנה.') + '</p></div>';
   $('#tcNums', el).innerHTML = h;
   const how = row('רווח משוער (הכנסות פחות הוצאות' + (r.keren ? ' וקרן השתלמות' : '') + ')', money(r.profit, 0)) +
     row('מס הכנסה על כל השנה', money(r.taxAg, 0), '', 'מס ממוצע ' + pct(r.est.effTax * 100) + ' · מדרגה עליונה ' + r.est.marginal + '%') +
@@ -4710,6 +4714,7 @@ function tcAssistantLines() {
   const T = tcData(); if (!T) return [];
   const r = tcCalc(T); const f2 = (ag) => (ag / 100).toFixed(0);
   const L = ['בדיקת מס ' + T.year + ' (נכון ל-' + T.asOf + ', ' + (T.sourcesLine || '') + '): הכנסות לפני מע״מ ' + f2(T.income.total) + ' (פטור ' + f2(T.income.exempt) + ', חייב ' + f2(T.income.taxable) + ', מע״מ ' + f2(T.income.vat) + '). הוצאות משוערות ' + f2(r.exp) + ', רווח ' + f2(r.profit) + '. מס הכנסה משוער ' + f2(r.taxAg) + ', ביטוח לאומי משוער ' + f2(r.blAg) + ' (מקדמה ' + f2(r.blMonthly) + ' לחודש). בצד בשביל השנה: ' + f2(r.total) + '.'];
+  L.push('אור משלם ביטוח לאומי בהוראת קבע מהעו״ש כל חודש — לא מהפיקדון. מהפיקדון משלמים כל חודשיים מע״מ ומקדמות מס הכנסה, ואחר כך מסמנים באפליקציה ששולם.');
   const done = tcState(T).done;
   for (const f of T.findings || []) L.push('ממצא [' + (TC_LV[f.level] || TC_LV.check).l + (done[f.id] ? ', טופל' : '') + ']: ' + f.title + ' — ' + f.body + (f.action ? ' מה לעשות: ' + f.action : ''));
   return L;
