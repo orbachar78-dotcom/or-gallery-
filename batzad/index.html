@@ -957,7 +957,7 @@ a.aiscan{text-decoration:none;color:#fff}
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.18-0909';
+const VERSION = '2026.12.18-0921';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -2779,8 +2779,8 @@ function mailMoveSheet() {
     '<div class="mhero" aria-hidden="true"><div class="mgate"><span class="mlaser"></span></div><div class="menv big">' + I.mail + '</div></div>' +
     '<p style="margin:0 0 6px;font-weight:700;text-align:center">הסריקה מהמייל רצה בגרסה של בצד שבתוך Claude</p>' +
     '<p class="small muted" style="margin:0 0 14px;text-align:center">רק שם האפליקציה יכולה לקרוא את Gmail ולתת ל־Claude לבדוק כל חשבונית מול הטבלה של הרו״ח. שם גם נשמרות הקבלות מהסריקה האוטומטית פעם בשבועיים.</p>' +
-    (has ? '<div class="card mstep"><div class="mnum">1</div><div style="flex:1"><b>העבר את הנתונים מהטלפון</b><div class="small muted" style="margin:2px 0 10px">יש כאן ' + nI + (nI === 1 ? ' הכנסה' : ' הכנסות') + ' ו־' + nE + (nE === 1 ? ' קבלה' : ' קבלות') + '. מכינים קובץ אחד ושומרים אותו ב"קבצים".</div><div id="bkStage"><button class="btn block" data-a="buildBackup">' + I.download + 'הכן קובץ העברה</button></div></div></div>' : '') +
-    '<div class="card mstep"><div class="mnum">' + (has ? 2 : 1) + '</div><div style="flex:1"><b>פתח את בצד ב־Claude וסרוק</b><div class="small muted" style="margin:2px 0 10px">' + (has ? 'שם, בפתיחה הראשונה: "יש לי גיבוי" ← בוחרים את הקובץ. ואז: קבלות ← "נסרקו מהמייל" ← "סרוק את המייל עכשיו".' : 'שם: קבלות ← "נסרקו מהמייל" ← "סרוק את המייל עכשיו".') + '</div>' +
+    (has ? '<div class="card mstep"><div class="mnum">1</div><div style="flex:1"><b>העתק את הנתונים שלך</b><div class="small muted" style="margin:2px 0 10px">' + nI + (nI === 1 ? ' הכנסה' : ' הכנסות') + ' ו־' + nE + (nE === 1 ? ' קבלה' : ' קבלות') + ' — כדי שבגרסה שבתוך Claude לא יהיה 0 ₪.</div><div id="mvStage"><button class="btn block" data-a="moveCopy">' + I.download + 'העתק את הנתונים שלי</button></div></div></div>' : '') +
+    '<div class="card mstep"><div class="mnum">' + (has ? 2 : 1) + '</div><div style="flex:1"><b>פתח את בצד ב־Claude וסרוק</b><div class="small muted" style="margin:2px 0 10px">' + (has ? 'שם לוחצים "הדבק נתונים מהאפליקציה שבטלפון" ← "העבר". ואז: קבלות ← "נסרקו מהמייל" ← "סרוק את המייל עכשיו".' : 'שם: קבלות ← "נסרקו מהמייל" ← "סרוק את המייל עכשיו".') + '</div>' +
     '<a class="aiscan mailbtn" href="' + CLAUDE_APP_URL + '" target="_blank" rel="noopener">' + I.mail + '<span><b>פתח את בצד ב־Claude</b><small>הסריקה מהמייל, AI והנתונים בענן</small></span></a></div></div>' +
     '<p class="tiny muted" style="text-align:center;margin:8px 0 0">מומלץ מעכשיו לעבוד רק בגרסה שבתוך Claude — שם הכול במקום אחד.</p></div>';
   openSheet({ title: 'סריקה מהמייל', body, full: true, left: { label: 'סגור' } });
@@ -3386,6 +3386,7 @@ function settingsBackup() {
   const body = '<p class="muted" style="margin:0">' + (DB.mode === 'cloud' ? 'הנתונים שמורים בענן של Claude ומסונכרנים בין המכשירים. אפשר להכין קובץ גיבוי נוסף, או לשחזר כאן גיבוי מהאפליקציה שהייתה מותקנת באייפון — כל ההכנסות והקבלות שלך יעברו לכאן.' : 'כל הנתונים נשמרים רק באייפון. גיבוי שומר קובץ אחד עם כל ההכנסות, הקבלות (כולל הקבצים) והתשלומים — אפשר לשמור אותו ב־iCloud Drive או לשלוח לעצמך.') + '</p>' +
     '<div class="card"><div class="kv"><dt>גיבוי אחרון</dt><dd>' + (s.lastBackup ? fmtDate(s.lastBackup) : 'אף פעם') + '</dd><dt>הכנסות</dt><dd>' + S.incomes.length + '</dd><dt>קבלות</dt><dd>' + S.expenses.length + '</dd></dl></div>' +
     '<div id="bkStage"><button class="btn block" data-a="buildBackup">' + I.download + 'הכן קובץ גיבוי</button></div>' +
+    (DB.mode === 'cloud' ? '<button class="btn sec block" data-a="movePaste">' + I.download + 'הדבק נתונים מהאפליקציה שבטלפון</button>' : '') +
     '<div class="pick" style="grid-template-columns:1fr"><label>' + I.file + 'שחזור מקובץ גיבוי<input type="file" id="bkFile" aria-label="בחירת קובץ גיבוי"></label></div>';
   const el = openSheet({ title: 'גיבוי ושחזור', body, left: { label: 'סגור' } });
   $('#bkFile', el).addEventListener('change', (e) => restoreBackup(e.target));
@@ -3411,6 +3412,39 @@ async function restoreBackup(inp) {
   let data;
   try { data = JSON.parse(await f.text()); } catch (e) { toast('הקובץ אינו גיבוי תקין'); return; }
   if (!data || data.app !== 'batzad') { toast('זה לא קובץ גיבוי של בצד'); return; }
+  return restoreData(data);
+}
+// ---------- העברה מהטלפון ל־Claude בהעתק־הדבק (בלי קבצים) ----------
+async function moveText() {
+  const files = await DB.all('files'); let out = [], sz = 0;
+  for (const f of files) { const b = await abToB64(f.data); sz += b.length; out.push({ id: f.id, type: f.type, name: f.name, size: f.size, data: b }); }
+  const partial = sz > 1500000; if (partial) out = [];
+  return JSON.stringify({ app: 'batzad', version: VERSION, exportedAt: new Date().toISOString(), move: true, partialFiles: partial, kv: await DB.all('kv'), incomes: S.incomes, expenses: S.expenses, payments: S.payments, transfers: S.transfers, files: out });
+}
+async function moveCopy(b) {
+  const box = $('#mvStage'); if (!box) return;
+  const p = moveText();
+  let ok = false;
+  try { if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) { await navigator.clipboard.write([new ClipboardItem({ 'text/plain': p.then((t) => new Blob([t], { type: 'text/plain' })) })]); ok = true; } } catch (e) { ok = false; }
+  if (!ok) { try { await navigator.clipboard.writeText(await p); ok = true; } catch (e) { ok = false; } }
+  const t = await p; const nI = S.incomes.length, nE = S.expenses.length;
+  if (ok) { box.innerHTML = '<div class="pill ok" style="justify-content:center;width:100%">' + I.check + ' הועתק — ' + nI + ' הכנסות ו־' + nE + ' קבלות</div>' + (JSON.parse(t).partialFiles ? '<div class="small muted" style="margin-top:6px">קבצי הקבלות גדולים מדי להעתקה — הם יעברו רק עם קובץ גיבוי (הגדרות ← גיבוי).</div>' : ''); haptic(); try { localStorage.setItem('batzadMoved', C.todayStr()); } catch (e) { /* */ } }
+  else { box.innerHTML = '<div class="small muted" style="margin-bottom:6px">לחיצה ארוכה על התיבה ← "בחר הכל" ← "העתק":</div><textarea class="input" readonly rows="4" style="width:100%;font-size:12px" aria-label="הנתונים להעתקה">' + esc(t) + '</textarea>'; const ta = box.querySelector('textarea'); try { ta.focus(); ta.select(); } catch (e) { /* */ } }
+}
+function movePasteSheet() {
+  const body = '<p class="small muted" style="margin:0 0 10px">באפליקציה שבטלפון לחצת "העתק את הנתונים שלי"? עכשיו לחיצה ארוכה בתיבה ← "הדבק", ואז "העבר".</p>' +
+    '<textarea class="input" id="mvIn" rows="5" style="width:100%;font-size:12px" placeholder="לחיצה ארוכה ← הדבק" aria-label="הדבקת הנתונים מהטלפון"></textarea>' +
+    '<div class="errt" id="mvErr" role="alert"></div><button class="btn block" data-a="moveImport" style="margin-top:10px">' + I.download + 'העבר את הנתונים לכאן</button>';
+  const el = openSheet({ title: 'הדבק נתונים מהטלפון', body, left: { label: 'ביטול' } });
+  setTimeout(() => { try { $('#mvIn', el).focus(); } catch (e) { /* */ } }, 350);
+}
+async function moveImport() {
+  const el = sheetEl(); if (!el) return; const v = ($('#mvIn', el).value || '').trim(); const er = $('#mvErr', el);
+  let data = null; try { data = JSON.parse(v.slice(v.indexOf('{'))); } catch (e) { data = null; }
+  if (!data || data.app !== 'batzad') { er.textContent = 'זה לא נראה כמו הנתונים מהאפליקציה. תעתיק שוב בטלפון ותדביק כאן.'; return; }
+  await restoreData(data);
+}
+async function restoreData(data) {
   if (!(await confirmBox('לשחזר מהגיבוי?', 'כל הנתונים הנוכחיים יוחלפו בנתוני הגיבוי (' + (data.incomes || []).length + ' הכנסות, ' + (data.expenses || []).length + ' קבלות).', 'שחזר', true))) return;
   try {
     toast('משחזר… זה יכול לקחת דקה', 60000);
@@ -3445,7 +3479,7 @@ function onboarding() {
     '<div class="field"><label for="obExp">רווח שנתי משוער לפני מס (₪)</label>' + moneyInput('obExp', '', 'לא חובה') + '<div class="hint">הכנסות פחות הוצאות בשנה. קובע את מדרגת המס — חשוב כי מתחילים באמצע השנה. לא חובה.</div></div>' +
     '<div class="field"><label for="obCp">נקודות זיכוי</label><input class="input num" id="obCp" inputmode="decimal" value="2.25"></div>' +
     '<button class="btn block" data-a="finishOnboarding">מתחילים</button>' +
-    (DB.mode === 'cloud' ? '<div class="pick" style="grid-template-columns:1fr"><label>' + I.file + 'יש לי גיבוי מהאפליקציה באייפון — שחזר אותו<input type="file" id="obFile" aria-label="בחירת קובץ גיבוי"></label></div>' : '');
+    (DB.mode === 'cloud' ? '<button class="btn sec block" data-a="movePaste" style="margin-top:10px">' + I.download + 'הדבק נתונים מהאפליקציה שבטלפון</button><div class="pick" style="grid-template-columns:1fr"><label>' + I.file + 'יש לי קובץ גיבוי — שחזר אותו<input type="file" id="obFile" aria-label="בחירת קובץ גיבוי"></label></div>' : '');
   const el = openSheet({ title: '', ariaLabel: 'ברוך הבא לבצד', body, full: true, left: null, modal: true, noFocus: true });
   const ob = $('#obFile', el); if (ob) ob.addEventListener('change', async (e) => { await restoreBackup(e.target); if (S.incomes.length || S.expenses.length) { await saveSettings({ onboarded: true }); closeAllSheets(); render(); } });
 }
@@ -3731,6 +3765,7 @@ const A = {
   exportPdf: (b) => exportSheet('pdf', { origin: (b && b.dataset.o) || '' }),
   exOrigin: (b) => { const el = sheetEl(); if (!el) return; el.dataset.origin = b.dataset.v; $$('[data-a="exOrigin"]', el).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); if (el._info) el._info(); },
   mailScan: () => mailScanSheet(),
+  moveCopy: (b) => moveCopy(b), movePaste: () => movePasteSheet(), moveImport: () => moveImport(),
   msRange: (b) => { const el = sheetEl(); if (!el) return; el.dataset.from = b.dataset.v; $$('[data-a="msRange"]', el).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); haptic(); },
   msStart: () => { const el = sheetEl(); if (!el) return; haptic(); mailScanRun(el, el.dataset.from || mailDefaultFrom()); },
   msStop: (b) => { if (mailRun && mailRun.running) { mailRun.stop = true; b.disabled = true; b.textContent = 'עוצר אחרי המסמך הנוכחי…'; } },
