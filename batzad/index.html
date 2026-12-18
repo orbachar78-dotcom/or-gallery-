@@ -742,6 +742,18 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .balfix{display:inline-flex;align-items:center;gap:4px;color:var(--acc);font-size:14px;font-weight:650}
 .balfix svg{width:16px;height:16px}
 .item .mid{min-width:0;grid-template-columns:minmax(0,1fr);overflow:hidden}
+.feedbtn{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 16px;border-radius:20px;text-align:start;background:linear-gradient(135deg,rgba(122,174,255,.22),rgba(122,174,255,.08));box-shadow:inset 0 0 0 1px rgba(122,174,255,.3)}
+.feedbtn svg{width:26px;height:26px;color:var(--acc);flex:none}
+.feedbtn span:nth-child(2){flex:1;display:grid}.feedbtn b{font-size:17px}.feedbtn small{color:var(--ink2);font-size:13.5px}
+.feedbtn>span:last-child{font-size:22px;color:var(--mute)}
+.fd-c{border-radius:22px;margin:0 0 16px;overflow:hidden;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.fd-h{display:flex;justify-content:space-between;gap:10px;padding:14px 16px 10px}
+.fd-h b{font-size:16.5px;display:block}.fd-h span{font-size:13px;color:var(--mute)}
+.fd-a{text-align:end;flex:none}.fd-a b{font-size:17px}
+.fd-f{background:#fff;min-height:160px;display:grid;place-items:center;cursor:zoom-in}
+.fd-f img,.fd-f canvas{display:block;width:100%;height:auto}
+.fd-load{color:#556;padding:40px 16px;font-size:14px;text-align:center}
+.fd-b{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px}
 
 </style>
 </head>
@@ -1211,7 +1223,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.18-1633';
+const VERSION = '2026.12.18-1655';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -1927,6 +1939,7 @@ function viewReceipts() {
   }
   const needN = pool.filter((e) => e.auto && e.auto.needsReview).length;
   if (needN) h += '<div class="banner warn">' + I.info + '<div class="bt"><b>' + needN + ' קבלות בלי סכום</b>הזיהוי לא מצא סכום — הקש על הקבלה והקלד אותו.</div><button class="btn sm" data-a="recFilter" data-v="review">הצג</button></div>';
+  if (S.expenses.length) h += '<button class="feedbtn" data-a="feed">' + I.photos + '<span><b>כל הקבלות בגלילה</b><small>' + S.expenses.filter((e) => !e.sentAt).length + ' עוד לא נשלחו לרו״ח</small></span><span aria-hidden="true">‹</span></button>';
   h += '<div class="btns"><button class="btn wa" data-a="sendAccountant" data-o="' + o + '">' + I.wa + 'שלח לרו״ח' + '</button><button class="btn sec" data-a="exportPdf" data-o="' + o + '">' + I.pdf + 'ייצוא PDF</button></div>' +
     (o === 'scan' ? '<button class="btn ghost block sm" data-a="tabProjects">' + I.folder + 'כל הפרויקטים</button>' : '');
   h += '<div class="hscroll" role="group" aria-label="סינון">' + '<button class="chip" data-a="recFilter" data-v="all" aria-pressed="' + (f === 'all') + '">הכל</button><button class="chip" data-a="recFilter" data-v="unsent" aria-pressed="' + (f === 'unsent') + '">לא נשלחו</button>' + (pool.some((e) => e.auto && e.auto.needsReview) || f === 'review' ? '<button class="chip" data-a="recFilter" data-v="review" aria-pressed="' + (f === 'review') + '">חסר סכום</button>' : '') + keys.map((k) => '<button class="chip" data-a="recFilter" data-v="' + k + '" aria-pressed="' + (f === k) + '">' + esc(C.periodInfo(k, c.freq).label) + '</button>').join('') + '</div>';
@@ -2833,6 +2846,7 @@ async function openViewer(meta, pendingData) {
   topSheet().opts.onClose = () => el._cleanup();
   try {
     let rec = pendingData ? { data: pendingData, type: meta.type, name: meta.name } : await DB.get('files', meta.id);
+    if ((!rec || !rec.data) && meta.remote) rec = await ensureLocalFile(meta);
     if (!rec) throw new Error('הקובץ לא נמצא');
     el._rec = rec;
     const sb = $('.sb', el);
@@ -3435,6 +3449,57 @@ async function mailCheckDoc(mcp, ai, t, m, meta, d, n, run) {
 }
 function bump2(run, k, n) { run.st[k] += n == null ? 1 : n; countTo($('#ms_' + k), run.st[k], { dur: 400, fmt: (v) => String(v) }); }
 
+// ===================== כל הקבלות בגלילה =====================
+// כל קבלה בכרטיס גדול עם הקובץ עצמו. ברירת מחדל: רק מה שעוד לא נשלח לרו״ח.
+let feedObs = null;
+function feedSheet(mode) {
+  const only = mode !== 'all';
+  const list = S.expenses.filter((e) => !only || !e.sentAt).slice().sort(sortByDateDesc);
+  const nAll = S.expenses.length, nUn = S.expenses.filter((e) => !e.sentAt).length;
+  const card = (e) => {
+    const c = S.calc.expCalc[e.id]; const cat = catById(e.categoryId); const f = (e.files || [])[0];
+    return '<article class="fd-c" data-id="' + esc(e.id) + '">' +
+      '<div class="fd-h"><div><b>' + esc(e.supplier || 'קבלה') + '</b><span>' + fmtDate(e.date) + ' · ' + esc(cat ? cat.name : 'לא מסווג') + '</span></div><div class="fd-a"><b class="num">' + money(e.total || 0) + '</b>' + (c && c.inputVat ? '<span>מע״מ ' + moneyText(c.inputVat) + '</span>' : '') + '</div></div>' +
+      '<div class="fd-f" data-fid="' + esc(f ? f.id : '') + '">' + (f ? '<div class="fd-load">טוען את הקובץ…</div>' : '<div class="fd-load">אין קובץ לקבלה הזו</div>') + '</div>' +
+      '<div class="fd-b">' + (e.sentAt ? '<span class="pill ok">נשלח לרו״ח ✓</span><button class="link small" data-a="feedSent" data-id="' + esc(e.id) + '" data-v="0">לא נשלח</button>' : '<span class="pill warn">עוד לא נשלח</span><button class="btn sm sec" data-a="feedSent" data-id="' + esc(e.id) + '" data-v="1">' + I.check + 'כבר שלחתי</button>') + '</div></article>';
+  };
+  const body = '<div class="seg" role="group" aria-label="אילו קבלות" style="margin-bottom:12px"><button data-a="feedMode" data-v="unsent" aria-pressed="' + only + '">לא נשלחו לרו״ח · ' + nUn + '</button><button data-a="feedMode" data-v="all" aria-pressed="' + !only + '">הכל · ' + nAll + '</button></div>' +
+    (list.length ? list.map(card).join('') : '<div class="card empty">' + I.check + '<div>' + (only ? 'הכול כבר נשלח לרו״ח.' : 'עוד אין קבלות.') + '</div></div>') +
+    (only && list.length ? '<button class="btn wa block" data-a="sendAccountant" style="margin-top:8px">' + I.wa + 'שלח את ' + list.length + ' הקבלות לרו״ח</button>' : '');
+  const el = openSheet({ title: 'הקבלות בגלילה', body, full: true, left: { label: 'סגור' }, cls: 'feed', onClose: () => { if (feedObs) { feedObs.disconnect(); feedObs = null; } } });
+  el.dataset.mode = only ? 'unsent' : 'all';
+  if (feedObs) feedObs.disconnect();
+  const q = []; let busy = false;
+  const pump = async () => { if (busy) return; busy = true; while (q.length) { const box = q.shift(); try { await feedRender(box); } catch (e) { /* */ } } busy = false; };
+  feedObs = 'IntersectionObserver' in window ? new IntersectionObserver((ents) => { ents.forEach((en) => { if (en.isIntersecting && !en.target.dataset.done) { en.target.dataset.done = '1'; feedObs.unobserve(en.target); q.push(en.target); pump(); } }); }, { rootMargin: '600px 0px' }) : null;
+  $$('.fd-f', el).forEach((b) => { if (!b.dataset.fid) return; if (feedObs) feedObs.observe(b); else { q.push(b); } });
+  pump();
+}
+async function feedRender(box) {
+  const e = S.expenses.find((x) => x.id === box.closest('.fd-c').dataset.id); const meta = e && (e.files || [])[0]; if (!meta) return;
+  let rec = await DB.get('files', meta.id); if ((!rec || !rec.data) && meta.remote) rec = await ensureLocalFile(meta);
+  if (!rec || !rec.data) { box.innerHTML = '<div class="fd-load">הקובץ עוד לא הגיע לטלפון. נסה שוב עוד מעט.</div>'; return; }
+  if (rec.type === 'application/pdf') {
+    const doc = await pdfOpen(rec.data); const w = Math.min(1200, (box.clientWidth || 360) * Math.min(2.5, window.devicePixelRatio || 1));
+    box.innerHTML = '';
+    const n = Math.min(doc.numPages, 2);
+    for (let i = 1; i <= n; i++) { const cv = await pdfPageToCanvas(doc, i, w); cv.style.width = '100%'; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'הקבלה של ' + (e.supplier || '')); box.appendChild(cv); }
+    if (doc.numPages > n) box.insertAdjacentHTML('beforeend', '<div class="fd-load">ועוד ' + (doc.numPages - n) + ' עמודים</div>');
+  } else {
+    const u = URL.createObjectURL(new Blob([rec.data], { type: rec.type })); box.innerHTML = '<img src="' + u + '" alt="הקבלה של ' + esc(e.supplier || '') + '">';
+  }
+  box.onclick = () => openViewer(meta);
+}
+async function feedMarkSent(b) {
+  const e = S.expenses.find((x) => x.id === b.dataset.id); if (!e) return;
+  if (b.dataset.v === '1') e.sentAt = C.todayStr(); else delete e.sentAt;
+  e.updatedAt = Date.now(); await DB.put('expenses', e); haptic(); recalc();
+  const el = sheetEl(); const mode = el ? el.dataset.mode : 'unsent';
+  const art = b.closest('.fd-c');
+  if (mode === 'unsent' && e.sentAt && art) { art.style.transition = 'opacity .3s, transform .3s'; art.style.opacity = '0'; art.style.transform = 'translateX(-30px)'; setTimeout(() => { art.remove(); }, 320); toast('סומן שנשלח'); }
+  else { closeSheet(); setTimeout(() => feedSheet(mode), 380); }
+}
+
 // ===================== PDF report for the accountant =====================
 const A4 = [595.28, 841.89];
 const PX = 2.8; // px per pt
@@ -3574,7 +3639,7 @@ async function buildReportPdf(R, opts, onProg) {
         const box = { x: 28, y: 28, w: A4[0] - 56, h: A4[1] - 28 - 28 - 34 - 10 };
         const addCaption = (page) => page.drawImage(capPng, { x: 28, y: A4[1] - 28 - 34, width: A4[0] - 56, height: 34 });
         const fit = (w, h) => { const k = Math.min(box.w / w, box.h / h); const dw = w * k, dh = h * k; return { x: box.x + (box.w - dw) / 2, y: box.y + (box.h - dh), width: dw, height: dh }; };
-        const rec = await DB.get('files', meta.id);
+        let rec = await DB.get('files', meta.id); if ((!rec || !rec.data) && meta.remote) rec = await ensureLocalFile(meta);
         if (!rec) { problems.push(meta.name); const p = doc.addPage(A4); addCaption(p); done++; continue; }
         if (rec.type !== 'application/pdf') {
           try { const img = rec.type === 'image/png' ? await doc.embedPng(rec.data) : await doc.embedJpg(rec.data); const p = doc.addPage(A4); addCaption(p); p.drawImage(img, fit(img.width, img.height)); }
@@ -4284,6 +4349,7 @@ const A = {
   saveVatFrom: () => saveVatFrom(),
   glView: (b) => { S.glView = b.dataset.v; render(); },
   explain: (b) => explainSheet(b.dataset.k),
+  feed: () => feedSheet('unsent'), feedMode: (b) => { closeSheet(); setTimeout(() => feedSheet(b.dataset.v), 380); }, feedSent: (b) => feedMarkSent(b),
   taxCheck: () => { closeAllSheets(); taxCheckSheet(); },
   tcPaste: () => tcPaste(), tcImportBtn: () => tcImportBtn(), tcDone: (b) => tcToggleDone(b)
 };
@@ -4718,6 +4784,31 @@ async function tcImport(raw, quiet) {
     return true;
   } catch (e) { if (quiet) return false; console.error(e); toast('הקוד לא נפתח — ודא שהעתקת את כולו'); return false; }
 }
+// קבצי הקבלות מהמייל: מוצפנים באתר (tc/f/<id>.bin) באותו מפתח של הקוד, ונפתחים רק כאן
+async function tcCode() { const c = await DB.get('kv', 'tccode'); return (c && c.value) || (tcData() && tcData().refresh) || ''; }
+async function tcFetchFile(fileId) {
+  const code = tcCodeFrom(await tcCode()); if (!code || !/^[\w-]+$/.test(fileId)) return null;
+  const key = b64urlBytes(code).slice(6, 22);
+  for (const u of [new URL('tc/f/' + fileId + '.bin', location.href).href, TC_REMOTE + 'tc/f/' + fileId + '.bin']) {
+    try {
+      const res = await fetch(u, { cache: 'no-store' }); if (!res.ok) continue;
+      const buf = new Uint8Array(await res.arrayBuffer());
+      const k = await crypto.subtle.importKey('raw', key, { name: 'AES-GCM' }, false, ['decrypt']);
+      return await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, k, buf.slice(12));
+    } catch (e) { /* ננסה את הבא */ }
+  }
+  return null;
+}
+// מוריד ושומר במכשיר את הקובץ של קבלה מהמייל (פעם אחת)
+async function ensureLocalFile(meta) {
+  if (!meta || !meta.id) return null;
+  const have = await DB.get('files', meta.id); if (have && have.data) return have;
+  if (!meta.remote) return null;
+  const data = await tcFetchFile(meta.id); if (!data) return null;
+  const rec = { id: meta.id, type: meta.type || 'application/pdf', name: meta.name || 'קבלה', size: data.byteLength, data };
+  await DB.put('files', rec); return rec;
+}
+async function prefetchMailFiles(list) { for (const e of list) { try { await ensureLocalFile((e.files || [])[0]); } catch (er) { /* */ } } }
 // עדכון אוטומטי: פעם בכמה שעות האפליקציה בטלפון בודקת אם יש נתונים חדשים מ־morning (אותו קוד, בלי לעשות כלום)
 let tcRefreshing = false;
 async function tcAutoRefresh() {
@@ -4748,17 +4839,19 @@ async function tcImportMail(T) {
   }
   if (!T.mail || !Array.isArray(T.mail.items)) return 0;
   const seenDoc = await DB.get('kv', 'mailImported'); const seen = new Set((seenDoc && seenDoc.value) || []);
-  let n = 0; const now = Date.now();
+  let n = 0; const now = Date.now(); const added = [];
   for (const it of T.mail.items) {
     if (!it || !it.id || seen.has(it.id)) continue;
     seen.add(it.id);
     if (S.expenses.some((x) => x.id === it.id || (x.date === it.date && x.total && x.total === it.total && normName(x.supplier) === normName(it.supplier)))) continue;
     const exp = { id: it.id, origin: it.origin === 'sms' ? 'sms' : 'email', scanDate: T.mail.date || C.todayStr(), supplier: it.supplier || '', total: it.total || 0, vat: it.vat || 0, taxInvoice: !!it.taxInvoice,
-      categoryId: it.categoryId || '', date: it.date, project: '', allocation: false, cash: false, note: '', invoiceNo: it.invoiceNo || '', files: [],
+      categoryId: it.categoryId || '', date: it.date, project: '', allocation: false, cash: false, note: '', invoiceNo: it.invoiceNo || '', files: it.file && it.file.id ? [{ id: it.file.id, type: it.file.type || 'application/pdf', name: it.file.name || 'קבלה', size: 0, thumb: '', pages: 1, remote: true }] : [],
       auto: { source: 'email', confidence: 1, needsReview: !!(it.auto && it.auto.needsReview), notes: (it.auto && it.auto.notes) || [], currency: 'ILS' }, fromMail: true, createdAt: now, updatedAt: now };
-    await DB.put('expenses', exp); S.expenses.push(exp); n++;
+    if (it.sentAt) exp.sentAt = it.sentAt;
+    await DB.put('expenses', exp); S.expenses.push(exp); n++; added.push(exp);
   }
   await DB.put('kv', { key: 'mailImported', value: Array.from(seen) });
+  if (added.length) setTimeout(() => prefetchMailFiles(added), 1500);
   return n;
 }
 async function tcApply(T, quiet) {
