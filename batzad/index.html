@@ -1211,7 +1211,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.18-1518';
+const VERSION = '2026.12.18-1633';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -1707,11 +1707,10 @@ function bannersHtml() {
 // ---------- home ----------
 // הבית: מספר אחד גדול, משפט אחד שאומר מה המצב, ורשימה קצרה של מה לעשות.
 function viewHome() {
-  const c = S.calc, s = S.settings;
-  const hasData = S.incomes.length || S.expenses.length || S.transfers.length;
-  const taxHold = c.advHold + c.annualHold;
-  const parts = [{ k: 'vat', l: 'מע״מ ' + qm('vat'), v: c.vatHold }, { k: 'tax', l: 'מס הכנסה ' + qm('tax'), v: taxHold }];
-  if (s.blInDeposit) parts.push({ k: 'bl', l: 'ביטוח לאומי ' + qm('bl'), v: c.blHold });
+  const s = S.settings; const c = Object.assign({}, S.calc, depTarget());
+  const hasData = S.incomes.length || S.expenses.length || S.transfers.length || tcData();
+  const parts = [{ k: 'vat', l: 'מע״מ ' + qm('vat'), v: c.vatPart }, { k: 'tax', l: 'מס הכנסה ' + qm('tax'), v: c.taxPart }];
+  if (s.blInDeposit && !c.fromTc) parts.push({ k: 'bl', l: 'ביטוח לאומי ' + qm('bl'), v: S.calc.blHold });
   let h = bannersHtml();
   if (!tcData()) h += taxCheckCardHtml();
   if (!hasData) {
@@ -1724,7 +1723,7 @@ function viewHome() {
   h += '<section class="card vault" aria-label="הפיקדון">' +
     '<div class="lbl">צריך להיות בפיקדון עכשיו ' + qm('deposit') + '</div>' +
     '<div class="big num">' + money(c.target, 0) + '</div>' +
-    '<div class="small muted">זה הכסף של המע״מ ומס הכנסה — לא להוציא אותו.</div>' + say +
+    '<div class="small muted">' + (c.fromTc ? 'לפי morning: מע״מ ' + esc(c.vatLabel) + ' + מס הכנסה על ' + c.year + ', פחות מה ששילמת.' : 'זה הכסף של המע״מ ומס הכנסה — לא להוציא אותו.') + '</div>' + say +
     (c.target > 0 ? '<div class="vsplit">' + glRingHtml(parts) + '</div>' : '') +
     '<button class="balrow" data-a="adjustBalance"><span>יש בפיקדון עכשיו</span><b class="num">' + money(c.balance, 0) + '</b><span class="balfix">' + I.edit + 'לשנות</span></button>' +
     '</section>';
@@ -1965,9 +1964,16 @@ function scanStatusHtml() {
 // סריקה עמוקה פעם בשבועיים: ב־1 וב־15 לכל חודש
 function nextMonthlyScan() { const t = C.todayStr(), m = t.slice(0, 8); if (t <= m + '01') return m + '01'; if (t <= m + '15') return m + '15'; return ymAdd(t.slice(0, 7), 1) + '-01'; }
 
+// כמה צריך להיות בפיקדון: אם יש נתונים מ־morning (בדיקת המס) — לפיהם, כי שם כל ההכנסות של השנה.
+// אחרת — לפי ההכנסות שנרשמו באפליקציה. ביטוח לאומי לא בפיקדון (הוראת קבע).
+function depTarget() {
+  const c = S.calc; const T = tcData();
+  if (T) { const r = tcCalc(T); return { target: r.total, gap: r.total - c.balance, vatPart: r.vatLeft, taxPart: r.taxLeft, fromTc: true, year: r.year, vatLabel: (T.vatOpen && T.vatOpen.label) || '' }; }
+  return { target: c.target, gap: c.gap, vatPart: c.vatHold, taxPart: c.advHold + c.annualHold, fromTc: false };
+}
 // ---------- deposit ----------
 function viewDeposit() {
-  const c = S.calc;
+  const c = Object.assign({}, S.calc, depTarget());
   let h = '<section class="card vault"><div class="lbl">יש בפיקדון (לפי הרישומים)</div><div class="big num">' + money(c.balance, 0) + '</div><div class="muted small">צריך להיות: <b class="num">' + money(c.target, 0) + '</b> · ' + (c.gap > 0 ? '<b style="color:var(--warn)">חסר ' + money(c.gap, 0) + '</b>' : c.gap < 0 ? '<b style="color:var(--vat)">עודף ' + money(-c.gap, 0) + '</b>' : '<b style="color:var(--ok)">מאוזן</b>') + '</div>' +
     '<div class="btns" style="margin-top:14px"><button class="btn" data-a="transfer" data-dir="in">' + I.inn + 'הפקדה</button><button class="btn sec" data-a="transfer" data-dir="out">' + I.out + 'משיכה</button></div><button class="btn ghost block" style="margin-top:10px" data-a="adjustBalance">' + I.vault + 'עדכון יתרה לפי הבנק</button><button class="btn ghost block" style="margin-top:10px" data-a="payPeriod">' + I.pay + 'רישום תשלום לרשויות</button></section>';
   h += nextPaymentCard(c.next);
@@ -3127,11 +3133,11 @@ let mailRun = null;
 function mailAvailable() { return DB.mode === 'cloud' && !!(window.claude && window.claude.use); }
 async function getMcp() { try { return await Promise.race([window.claude.use('mcp'), sleep(10000).then(() => null)]); } catch (e) { return null; } }
 function ymdAdd(d, n) { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
+// אור ביקש (18.12.2026): כל סריקה — תמיד חודשיים אחורה מהיום. כפילויות לא נכנסות פעמיים.
 function mailDefaultFrom() {
-  const ls = S.lastScan && validDate(S.lastScan.date) ? S.lastScan : null;
-  if (!ls) return MAIL.firstFrom;
-  if (ls.complete === false && validDate(ls.from)) return ls.from;
-  return ymdAdd(ls.date, -5);
+  const t = C.todayStr(); let y = +t.slice(0, 4), m = +t.slice(5, 7) - 2; if (m < 1) { m += 12; y--; }
+  const last = new Date(y, m, 0).getDate(); const d = Math.min(+t.slice(8, 10), last);
+  return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
 }
 function mailErrText(e) {
   const c = e && e.code;
@@ -3210,7 +3216,7 @@ function mailMoveSheet() {
   const nI = S.incomes.length, nE = S.expenses.length;
   const T = tcData(); const M = T && T.mail;
   let last = '';
-  if (M && M.items) {
+  if (M && M.items && M.items.length) {
     last = '<div class="ms-last"><div class="small muted">הסריקה האחרונה · ' + fmtDate(M.date) + '</div></div>' +
       mailSummaryHtml(M.items, M.action || [], M.rejected || 0);
   } else last = '<p class="small muted" style="text-align:center;margin:4px 0 0">אחרי הסריקה הבאה יופיע כאן כל מה שנמצא.</p>';
@@ -4338,7 +4344,8 @@ const f2 = (ag) => (ag / 100).toFixed(2);
 function dataContext() {
   const c = S.calc, s = S.settings, L = [];
   L.push('היום: ' + c.today + '. העסק: ' + s.name + ', עוסק מורשה, צלם רחפנים. דיווח ' + (c.freq === 'monthly' ? 'חודשי' : 'דו־חודשי') + '. אחוז מקדמות: ' + (c.advRate ? c.advRate + '%' + (s.advanceRateSource === 'calc' ? ' (מחושב באפליקציה)' : '') : 'לא הוגדר') + '. נקודות זיכוי: ' + c.creditPoints + '. שיעורי 2026: מע״מ 18%.');
-  L.push('פיקדון (' + s.depositName + '): צריך להיות ' + f2(c.target) + ' ₪, יש ' + f2(c.balance) + ' ₪, ' + (c.gap > 0 ? 'חסר ' + f2(c.gap) : c.gap < 0 ? 'עודף ' + f2(-c.gap) : 'מאוזן') + '. מורכב מ: מע״מ ' + f2(c.vatHold) + ', מקדמות ' + f2(c.advHold) + ', השלמת מס שנתית ' + f2(c.annualHold) + (s.blInDeposit ? ', ב״ל ' + f2(c.blHold) : '') + '.');
+  const dpt = depTarget();
+  L.push('פיקדון (' + s.depositName + '): צריך להיות ' + f2(dpt.target) + ' ₪, יש ' + f2(c.balance) + ' ₪, ' + (dpt.gap > 0 ? 'חסר ' + f2(dpt.gap) : dpt.gap < 0 ? 'עודף ' + f2(-dpt.gap) : 'מאוזן') + '. מורכב מ: מע״מ ' + f2(c.vatHold) + ', מקדמות ' + f2(c.advHold) + ', השלמת מס שנתית ' + f2(c.annualHold) + (s.blInDeposit ? ', ב״ל ' + f2(c.blHold) : '') + '.');
   for (const t of tcAssistantLines()) L.push(t);
   L.push('\nתקופות דיווח (תקופה | מחזור לפני מע״מ | מע״מ עסקאות | מע״מ תשומות | מע״מ לתשלום | מקדמה לתשלום | ניכוי במקור | מועד תשלום | שולם?):');
   for (const p of c.list) L.push(p.label + ' | ' + f2(p.turnover) + ' | ' + f2(p.outVat) + ' | ' + f2(p.inVat) + ' | ' + f2(p.vatDue) + ' | ' + f2(p.advDue) + ' | ' + f2(p.withheld) + ' | ' + p.due + ' | ' + (p.isPaid ? 'שולם ' + f2(p.paidVat + p.paidAdv) : 'לא'));
@@ -4425,7 +4432,7 @@ function localAnswer(q0) {
     const l = S.expenses.filter((e) => e.auto && e.auto.needsReview);
     return l.length ? 'יש **' + l.length + '** קבלות שהזיהוי לא מצא בהן סכום:\n' + l.slice(0, 8).map((e) => '- ' + (e.supplier || 'קבלה') + ' (' + fmtDate(e.date) + ')').join('\n') + '\nאפשר לפתוח כל אחת במסך הקבלות ולהקליד סכום.' : 'כל הקבלות זוהו עם סכום ✓';
   }
-  if (/פיקדון|לשים בצד|להעביר|בצד/.test(q)) return 'בפיקדון צריך להיות **' + M(c.target) + '**, ויש בו ' + M(c.balance) + '. ' + (c.gap > 0 ? 'חסר **' + M(c.gap) + '** — כדאי להעביר.' : c.gap < 0 ? 'יש עודף של ' + M(-c.gap) + '.' : 'הפיקדון מאוזן ✓') + '\nמתוך זה: מע״מ ' + M(c.vatHold) + ', מקדמות ' + M(c.advHold) + ', השלמת מס שנתית ' + M(c.annualHold) + '.';
+  if (/פיקדון|לשים בצד|להעביר|בצד/.test(q)) return 'בפיקדון צריך להיות **' + M(depTarget().target) + '**, ויש בו ' + M(c.balance) + '. ' + (depTarget().gap > 0 ? 'חסר **' + M(depTarget().gap) + '** — כדאי להעביר.' : depTarget().gap < 0 ? 'יש עודף של ' + M(-depTarget().gap) + '.' : 'הפיקדון מאוזן ✓') + '\nמתוך זה: מע״מ ' + M(c.vatHold) + ', מקדמות ' + M(c.advHold) + ', השלמת מס שנתית ' + M(c.annualHold) + '.';
   const p = c.next;
   if (/מקדמ/.test(q)) return c.advRate ? 'המקדמה לתקופת **' + p.label + '** היא **' + M(p.advDue) + '** (' + pct(c.advRate) + ' ממחזור ' + M(p.turnover) + (p.withheld ? ', אחרי קיזוז ניכוי במקור ' + M(p.withheld) : '') + '). תשלום עד ' + fmtDate(p.due) + '.' : 'עוד לא הוגדר אחוז מקדמות. אפשר להזין אותו או לחשב אותו בהגדרות → מס הכנסה ומקדמות.';
   if (/(מע.?מ|מעמ)/.test(q) && /(חוזר|החזר|קיזוז|תשומות)/.test(q)) { const l = S.expenses.filter((e) => inScope(e.date)); const v = l.reduce((a, e) => a + ((c.expCalc[e.id] || {}).inputVat || 0), 0); return 'המע״מ שחוזר אליך מהקבלות ' + scopeTxt + ': **' + M(v) + '** (' + l.length + ' קבלות).'; }
@@ -4727,7 +4734,19 @@ async function tcAutoRefresh() {
 }
 // קבלות מהמייל → קבלות אמיתיות באפליקציה בטלפון (בלי הקובץ עצמו). כל קבלה נכנסת פעם אחת בלבד.
 async function tcImportMail(T) {
-  if (DB.mode === 'cloud' || !T.mail || !Array.isArray(T.mail.items)) return 0;
+  if (DB.mode === 'cloud') return 0;
+  // ניקוי שאור ביקש: מוחקים את כל הקבלות שהגיעו מהמייל, פעם אחת לכל בקשה
+  if (T.mailPurge) {
+    const done = await DB.get('kv', 'mailPurgeDone');
+    if (!done || done.value !== T.mailPurge) {
+      const old = S.expenses.filter((e) => e.fromMail);
+      for (const e of old) { try { await DB.del('expenses', e.id); } catch (er) { /* */ } }
+      S.expenses = S.expenses.filter((e) => !e.fromMail);
+      await DB.put('kv', { key: 'mailImported', value: [] });
+      await DB.put('kv', { key: 'mailPurgeDone', value: T.mailPurge });
+    }
+  }
+  if (!T.mail || !Array.isArray(T.mail.items)) return 0;
   const seenDoc = await DB.get('kv', 'mailImported'); const seen = new Set((seenDoc && seenDoc.value) || []);
   let n = 0; const now = Date.now();
   for (const it of T.mail.items) {
