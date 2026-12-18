@@ -1193,7 +1193,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.18-1415';
+const VERSION = '2026.12.18-1434';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -4268,14 +4268,16 @@ window.addEventListener('unhandledrejection', (e) => { reportError(e.reason || e
 
 async function init() {
   window.__batzad = S; window.__batzadOcr = ocrBlob; window.__batzadDB = DB;
-  window.__batzadUI = { render, setTab, closeAllSheets, tcCalc };
+  window.__batzadUI = { render, setTab, closeAllSheets, tcCalc, tcAutoRefresh };
   await DB.init();
   try { await loadState(); } catch (e) { reportError(e); S.settings = Object.assign({}, DEFAULT_SETTINGS); S.clients = defaultClients(); S.categories = defaultCategories(); recalc(); }
   render();
   const splash = $('#splash'); if (splash) { setTimeout(() => { splash.classList.add('out'); setTimeout(() => splash.remove(), 500); }, reduceMotion() ? 0 : 900); }
   if (!S.settings.onboarded) onboarding();
+  setTimeout(tcAutoRefresh, 2500);
   document.addEventListener('visibilitychange', async () => {
     if (document.hidden) return;
+    setTimeout(tcAutoRefresh, 1500);
     const before = S.calc && S.calc.today;
     if (DB.mode === 'cloud' && !sheets.length) { try { const n0 = S.expenses.length + S.incomes.length; await loadState(); if (!sheets.length && (n0 !== S.expenses.length + S.incomes.length || before !== S.calc.today)) render(); return; } catch (e) { /* */ } }
     recalc(); if (!sheets.length && before !== S.calc.today) render();
@@ -4647,8 +4649,8 @@ async function tcImportBtn() {
   const ok = await tcImport(v);
   if (!ok && b.isConnected) { b.disabled = false; b.innerHTML = I.inn + 'טען את הבדיקה'; }
 }
-async function tcImport(raw) {
-  const code = tcCodeFrom(raw); if (!code) { toast('זה לא קוד של בדיקת מס'); return false; }
+async function tcImport(raw, quiet) {
+  const code = tcCodeFrom(raw); if (!code) { if (!quiet) toast('זה לא קוד של בדיקת מס'); return false; }
   try {
     const bytes = b64urlBytes(code);
     if (bytes.length < 22) throw new Error('קוד קצר מדי');
@@ -4659,25 +4661,46 @@ async function tcImport(raw) {
     for (const u of urls) {
       try { const res = await fetch(u + '?t=' + Date.now(), { cache: 'no-store' }); if (res.ok) { buf = new Uint8Array(await res.arrayBuffer()); break; } } catch (e) { /* ננסה את הבא */ }
     }
-    if (!buf) { toast('לא הצלחתי להוריד את הבדיקה. בדוק שיש אינטרנט ונסה שוב.'); return false; }
+    if (!buf) { if (!quiet) toast('לא הצלחתי להוריד את הבדיקה. בדוק שיש אינטרנט ונסה שוב.'); return false; }
     const k = await crypto.subtle.importKey('raw', key, { name: 'AES-GCM' }, false, ['decrypt']);
     const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, k, buf.slice(12));
     const T = JSON.parse(new TextDecoder().decode(pt));
-    await tcApply(T);
+    await DB.put('kv', { key: 'tccode', value: 'BZ-' + code });
+    if (quiet) { const P = tcData(); if (P && P.year === T.year && String(T.asOf || '') <= String(P.asOf || '')) return false; }
+    await tcApply(T, quiet);
     return true;
-  } catch (e) { console.error(e); toast('הקוד לא נפתח — ודא שהעתקת את כולו'); return false; }
+  } catch (e) { if (quiet) return false; console.error(e); toast('הקוד לא נפתח — ודא שהעתקת את כולו'); return false; }
 }
-async function tcApply(T) {
+// עדכון אוטומטי: פעם בכמה שעות האפליקציה בטלפון בודקת אם יש נתונים חדשים מ־morning (אותו קוד, בלי לעשות כלום)
+let tcRefreshing = false;
+async function tcAutoRefresh() {
+  if (tcRefreshing || DB.mode === 'cloud' || !navigator.onLine) return;
+  tcRefreshing = true;
+  try {
+    const c = await DB.get('kv', 'tccode'); const last = await DB.get('kv', 'tcCheckedAt');
+    const code = (c && c.value) || (tcData() && tcData().refresh) || '';
+    if (!code) return;
+    if (last && Date.now() - last.value < 6 * 3600e3) return;
+    await DB.put('kv', { key: 'tcCheckedAt', value: Date.now() });
+    await tcImport(code, true);
+  } catch (e) { /* בשקט */ } finally { tcRefreshing = false; }
+}
+async function tcApply(T, quiet) {
   if (!T || T.type !== 'batzad-taxcheck' || !T.income) throw new Error('נתונים לא תקינים');
   const prev = tcData();
-  T.state = Object.assign({ done: {} }, prev && prev.year === T.year ? prev.state : {}, T.state || {});
+  const old = prev && prev.year === T.year ? prev.state : {};
+  // בעדכון אוטומטי — מה שאור כתב באפליקציה גובר; בקוד חדש — הנתונים שבקוד
+  T.state = quiet ? Object.assign({ done: {} }, T.state || {}, old) : Object.assign({ done: {} }, old, T.state || {});
+  if (old && old.done) T.state.done = Object.assign({}, (T.state && T.state.done) || {}, old.done);
   S.tax = T; await DB.put('kv', { key: 'taxcheck', value: T });
   const patch = {};
   if (T.settings && /^\d{4}-\d{2}-\d{2}$/.test(T.settings.vatFrom || '')) patch.vatFrom = T.settings.vatFrom;
   if (T.settings && Number(T.settings.blMonthly) > 0) patch.blMonthly = Number(T.settings.blMonthly);
   if (Object.keys(patch).length) await saveSettings(patch);
   const n = await applyVatFrom();
-  recalc(); closeAllSheets(); render();
+  recalc();
+  if (quiet) { if (!sheets.length) render(); toast('בדיקת המס עודכנה מ־morning · נכון ל־' + fmtDate(T.asOf), 3600); return; }
+  closeAllSheets(); render();
   haptic(); toast('נטענה בדיקת המס של ' + T.year + (n ? ' · ' + n + ' הכנסות עודכנו לפטור ממע״מ' : ''), 3600);
   setTimeout(taxCheckSheet, 420);
 }
