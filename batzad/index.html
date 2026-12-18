@@ -519,6 +519,181 @@ a.aiscan{text-decoration:none;color:#fff}
 .mstep{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
 .mnum{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--vat-s);color:var(--vat)}
 
+/* ---------- בדיקת מס שנתית ---------- */
+.tc-big{font-size:34px;line-height:1.1;margin-top:2px}
+.tc-mini{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px;color:var(--mute)}
+.tc-mini span{display:inline-flex;align-items:center;gap:6px}
+.tc-mini b{color:var(--ink);font-weight:700}
+.tc-mini .dot{width:8px;height:8px}
+.split i.ex,.dot.tc-exd{background:repeating-linear-gradient(135deg,var(--you) 0 4px,color-mix(in srgb,var(--you) 55%,transparent) 4px 8px)}
+.tc-months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;height:96px;margin-top:16px;align-items:end}
+.tc-m{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.tc-m i{display:block;width:100%;max-width:18px;border-radius:5px 5px 2px 2px;background:var(--tax);opacity:.9;transform-origin:bottom;animation:tcGrow .7s cubic-bezier(.2,.8,.2,1) both}
+.tc-m i.ex{background:var(--you)}
+.tc-m span{font-size:10px;color:var(--mute)}
+@keyframes tcGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.tc-cl{margin:8px 0}
+.tc-cl .row{font-size:14px}
+.tc-cl b{font-weight:650;color:var(--mute);font-size:13px}
+.tc-bar{height:8px;border-radius:999px;background:var(--card2);overflow:hidden;margin-top:5px}
+.tc-bar i{display:block;height:100%;border-radius:999px;animation:tcW .8s cubic-bezier(.2,.8,.2,1) both;transform-origin:right}
+@keyframes tcW{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.tc-sep{height:1px;background:var(--line2);margin:6px 0}
+.tc-f{border-radius:16px;padding:14px;margin:10px 0;background:var(--card2);border-inline-start:4px solid var(--line2)}
+.tc-f.lv-urgent{border-inline-start-color:var(--bad)}
+.tc-f.lv-important{border-inline-start-color:var(--warn)}
+.tc-f.lv-check{border-inline-start-color:var(--vat)}
+.tc-f.lv-ok{border-inline-start-color:var(--you)}
+.tc-f.done{opacity:.55}
+.tc-f h4{margin:0;font-size:16px;line-height:1.35;flex:1}
+.tc-f p{margin:8px 0;font-size:14.5px;line-height:1.55;color:var(--ink2)}
+.tc-act{font-size:14px;line-height:1.5;margin:6px 0 10px;padding:8px 10px;border-radius:10px;background:var(--card)}
+.tc-f .pill{flex:none}
+@media (prefers-reduced-motion: reduce){.tc-m i,.tc-bar i{animation:none}}
+.tc-home .lbl,.tcsheet .lbl{font-size:14px;color:var(--mute);font-weight:600}
+.tc-big{font-weight:800;letter-spacing:-.02em}
+
+/* ==========================================================
+   GLASS — "vitrea" look: night glass, floating spheres, pill nav,
+   big two-line titles, KPI row, blue accent
+   ========================================================== */
+:root{
+  --bg:#0B0C0F; --bg2:#111318; --card:rgba(34,37,44,.52); --card2:rgba(255,255,255,.06); --ink:#F2F4F8; --ink2:#D6DAE2; --mute:#8D94A1;
+  --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13);
+  --vat:#7AAEFF; --tax:#F2B84B; --bl:#B59CFF; --you:#4ADE80; --warn:#F2B84B; --ok:#4ADE80; --bad:#FF6B6B;
+  --vat-s:rgba(122,174,255,.14); --tax-s:rgba(242,184,75,.14); --bl-s:rgba(181,156,255,.15); --you-s:rgba(74,222,128,.13);
+  --acc:#7AAEFF; --acc2:#5B8FF0; --acc-ink:#0D1A33;
+  --btn:#7AAEFF; --btn-ink:#0D1A33; --glass:rgba(20,22,27,.62);
+  --gl-b:1px solid rgba(255,255,255,.075);
+  --shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 40px rgba(0,0,0,.38);
+  --r:24px; --r2:16px;
+}
+html{background:var(--bg)}
+body{background:transparent;letter-spacing:-.005em}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:
+  radial-gradient(circle at 104% 10%, rgba(255,255,255,.045) 0 150px, rgba(255,255,255,.11) 151px, rgba(255,255,255,0) 153px),
+  radial-gradient(circle at 96% 2%, rgba(255,255,255,.05), rgba(255,255,255,0) 210px),
+  radial-gradient(circle at -14% 62%, rgba(255,255,255,.03) 0 170px, rgba(255,255,255,.09) 171px, rgba(255,255,255,0) 173px),
+  radial-gradient(circle at 70% 92%, rgba(255,255,255,.028) 0 90px, rgba(255,255,255,.08) 91px, rgba(255,255,255,0) 93px),
+  radial-gradient(70% 45% at 85% -5%, rgba(110,160,255,.13), rgba(110,160,255,0)),
+  radial-gradient(60% 40% at 0% 100%, rgba(181,156,255,.07), rgba(181,156,255,0)),
+  linear-gradient(180deg,#14161B 0%,#0C0D10 55%,#0A0B0D 100%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.9;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 900' preserveAspectRatio='none'%3E%3Cpath d='M-40 330 C 120 250 260 140 460 -20' fill='none' stroke='rgba(255,255,255,0.07)' stroke-width='1.2'/%3E%3Cpath d='M-60 760 C 140 640 300 560 470 520' fill='none' stroke='rgba(255,255,255,0.045)' stroke-width='1'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+#app{padding:calc(var(--sat) + 6px) 0 calc(var(--sab) + 104px)}
+
+/* header: brand pill + icon pill */
+.gl-top{padding:6px 16px 0}
+.brand{display:inline-flex;align-items:center;gap:9px;height:48px;padding:0 9px 0 16px;border-radius:999px;background:rgba(255,255,255,.045);border:var(--gl-b);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);font-weight:650;font-size:17px;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.brand svg{width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#C9DCFF,#7AAEFF 60%,#5B8FF0);padding:3px;box-shadow:0 0 0 1px rgba(255,255,255,.25) inset,0 4px 12px rgba(91,143,240,.35)}
+.icgroup{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.045);border:var(--gl-b);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.icgroup .iconbtn{width:42px;height:42px;background:transparent;box-shadow:none;position:relative;color:var(--ink2)}
+.icgroup .iconbtn svg{width:21px;height:21px}
+.icgroup .iconbtn.ai{color:var(--acc)}
+.rdot{position:absolute;top:9px;inset-inline-end:10px;width:8px;height:8px;border-radius:50%;background:#FF5A5A;box-shadow:0 0 0 2px #15171C}
+.iconbtn{background:rgba(255,255,255,.05);border:var(--gl-b);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.iconbtn.sm{width:36px;height:36px}.iconbtn.sm svg{width:17px;height:17px}
+
+/* hero: big title + KPI row */
+.hero{padding:18px 20px 6px;display:grid;gap:14px}
+.hero h1{position:relative;margin:0;font-size:38px;line-height:1.04;font-weight:600;letter-spacing:-.025em;width:max-content;max-width:100%}
+.hero .bubble{position:absolute;inset-inline-end:-34px;bottom:-10px;width:58px;height:58px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.22),rgba(255,255,255,.03) 38%,rgba(255,255,255,0) 60%),radial-gradient(circle at 70% 75%,rgba(122,174,255,.10),rgba(255,255,255,0) 55%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset -6px -8px 16px rgba(255,255,255,.03);animation:bob 7s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(-4px,-6px)}}
+.kpis{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:2px 20px 4px;scroll-snap-type:x proximity}
+.kpis::-webkit-scrollbar{display:none}
+.kpi{display:flex;align-items:center;gap:11px;flex:none;scroll-snap-align:start}
+.kic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink2);background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.08)}
+.kic svg{width:19px;height:19px}
+.kv{font-size:21px;font-weight:600;letter-spacing:-.02em;line-height:1.15;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.kc{font-size:12.5px;color:var(--mute);white-space:nowrap;margin-top:1px}
+.dl{font-size:11px;font-weight:650;padding:2px 7px;border-radius:7px;background:rgba(255,255,255,.07);color:var(--ink2);letter-spacing:0}
+.dl.up{background:rgba(74,222,128,.14);color:#6EE7A0}.dl.down{background:rgba(255,107,107,.15);color:#FF8A8A}
+
+/* glass cards */
+.view{gap:14px;padding-top:6px}
+.card,.askbar,.banner{background:linear-gradient(180deg,rgba(40,43,51,.55),rgba(24,26,32,.5));border:var(--gl-b);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%)}
+.card{border-radius:var(--r)}
+.card h3{font-weight:550;color:var(--ink2);font-size:15px}
+.banner{border-radius:20px}
+.banner.warn{background:linear-gradient(180deg,rgba(242,184,75,.13),rgba(242,184,75,.06))}
+.askbar{border-radius:999px;color:var(--mute)}
+.vault{background:linear-gradient(160deg,rgba(54,62,82,.55),rgba(26,28,35,.55) 60%,rgba(24,26,32,.55))}
+.vault .big{font-weight:600;letter-spacing:-.035em}
+.btn{background:linear-gradient(180deg,#93BEFF,#6A9BF5);color:var(--acc-ink);border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 22px rgba(91,143,240,.30)}
+.btn.sec{background:rgba(255,255,255,.07);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.07)}
+.btn.sm{border-radius:999px}
+.pill{border-radius:8px;padding:4px 9px;font-size:12.5px}
+.pill.bad{background:rgba(255,107,107,.15)}
+.link{color:var(--acc)}
+.item{border-bottom-color:rgba(255,255,255,.06)}
+.input,select.input,textarea.input{background:rgba(255,255,255,.045);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
+.input:focus{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.chip{background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
+.chip[aria-pressed="true"]{background:linear-gradient(180deg,#93BEFF,#6A9BF5);color:var(--acc-ink);box-shadow:0 6px 18px rgba(91,143,240,.28)}
+.seg{background:rgba(255,255,255,.045);border-radius:999px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.seg button{border-radius:999px}
+.seg button[aria-pressed="true"]{background:rgba(255,255,255,.12);color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 1px rgba(255,255,255,.06)}
+
+/* floating pill tab bar */
+.tabbar{inset-inline:14px;bottom:max(12px,calc(var(--sab) - 10px));border-radius:999px;padding:6px;gap:2px;background:rgba(22,24,29,.66);border:1px solid rgba(255,255,255,.09);border-top:1px solid rgba(255,255,255,.12);box-shadow:0 16px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%)}
+.tab{min-height:54px;border-radius:999px;transition:background .25s,color .25s}
+.tab svg{width:23px;height:23px}
+.tab[aria-current="page"]{background:rgba(255,255,255,.1);color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 1px rgba(255,255,255,.06)}
+.fab{margin-top:0;width:54px;height:54px;background:linear-gradient(180deg,#9CC3FF,#6A9BF5);color:var(--acc-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 24px rgba(91,143,240,.45)}
+.toast{bottom:calc(max(12px,calc(var(--sab) - 10px)) + 80px);border-radius:18px;background:rgba(242,244,248,.96)}
+
+/* sheets */
+.sheet{background:rgba(17,19,23,.9);-webkit-backdrop-filter:blur(30px) saturate(150%);backdrop-filter:blur(30px) saturate(150%);border-top:1px solid rgba(255,255,255,.1);border-radius:28px 28px 0 0}
+
+/* vault ring (like "Plans") */
+.vsplit{display:flex;align-items:center;gap:16px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.ring{position:relative;width:118px;height:118px;flex:none}
+.ring svg{width:100%;height:100%}
+.ring .rt{fill:none;stroke:rgba(255,255,255,.06);stroke-width:11}
+.ring .rs{fill:none;stroke-width:11;stroke-linecap:round;animation:ringin 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ringin{from{stroke-dasharray:0 400}}
+.ring .rc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .rc b{font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1}
+.ring .rc span{font-size:11.5px;color:var(--mute);margin-top:3px}
+.rleg{flex:1;display:grid;gap:10px}
+.rl{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 8px;font-size:13.5px}
+.rl span:first-child{display:flex;align-items:center;gap:7px;color:var(--ink2)}
+.rl b{font-weight:600;font-size:14.5px}
+.rb{grid-column:1/-1;height:5px;border-radius:9px;background:rgba(255,255,255,.06);overflow:hidden}
+.rb i{display:block;height:100%;border-radius:9px;animation:barin .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes barin{from{width:0}}
+
+/* income chart (like "Proceeds") */
+.segp{display:inline-flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.045);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.segp button{min-height:32px;padding:0 13px;border-radius:999px;font-size:13px;font-weight:600;color:var(--mute)}
+.segp button[aria-pressed="true"]{background:rgba(255,255,255,.12);color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.glbig{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:12px}
+.glbig>.num{font-size:34px;font-weight:600;letter-spacing:-.03em;line-height:1.05}
+.glsub{font-size:13px;color:var(--mute)}.glsub b{color:var(--ink);font-weight:650}
+.glleg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin:8px 0 6px}
+.glleg span{display:inline-flex;align-items:center;gap:6px}
+.lg-l{width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.lg-d{width:14px;border-top:1.5px dashed rgba(255,255,255,.4)}
+.glc{width:100%;height:auto;display:block;direction:ltr;overflow:visible}
+.glc .gg{stroke:rgba(255,255,255,.06);stroke-dasharray:2 5}
+.glc .avg{stroke:rgba(255,255,255,.35);stroke-dasharray:5 5;stroke-width:1.2}
+.glc .ln{fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:1200;animation:draw 1.4s cubic-bezier(.3,.7,.2,1) both}
+@keyframes draw{from{stroke-dashoffset:1200}to{stroke-dashoffset:0}}
+.glc .vl{stroke:rgba(122,174,255,.35);stroke-dasharray:3 4}
+.glc .pt{fill:#0E1015;stroke:var(--acc);stroke-width:2.5}
+.glc .tip rect{fill:rgba(30,33,40,.92);stroke:rgba(255,255,255,.12)}
+.glc .tip text{fill:#F2F4F8;font-size:11.5px;font-weight:600;font-family:var(--font)}
+.glc .xl{fill:#7E8592;font-size:10.5px;font-family:var(--font)}
+.glbars{display:grid;gap:12px;margin-top:10px}
+.gb{display:grid;grid-template-columns:minmax(64px,30%) 1fr auto;align-items:center;gap:10px;font-size:14px}
+.gb .gn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink2)}
+.gb .gt{height:7px;border-radius:9px;background:rgba(255,255,255,.06);overflow:hidden}
+.gb .gt i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#6A9BF5,#93BEFF);animation:barin .9s cubic-bezier(.2,.8,.2,1) both}
+.gb b{font-weight:600;font-size:13.5px;min-width:36px;text-align:end}
+
+@media (prefers-reduced-motion:reduce){.hero .bubble,.ring .rs,.rb i,.glc .ln,.gb .gt i{animation:none}}
+
 </style>
 </head>
 <body>
@@ -535,7 +710,7 @@ a.aiscan{text-decoration:none;color:#fff}
 
   const RATES = {
     2026: {
-      vat: 18,
+      vat: 18, exemptCeiling: 122833, // תקרת עוסק פטור ועסק זעיר 2026
       // מדרגות מס הכנסה שנתיות מיגיעה אישית (₪)
       brackets: [[84120, 10], [120720, 14], [228000, 20], [301200, 31], [560280, 35], [Infinity, 47]],
       surtaxThreshold: 721560, surtaxRate: 3,
@@ -595,15 +770,18 @@ a.aiscan{text-decoration:none;color:#fff}
   }
 
   // ---------- הוצאה ----------
-  function expenseCalc(e, cat) {
+  // opts.vatFrom: התאריך שממנו העסק עוסק מורשה. לפניו (עוסק פטור) אין קיזוז מע״מ תשומות.
+  function expenseCalc(e, cat, opts) {
     const R = ratesFor(+e.date.slice(0, 4));
     const vatPct = cat ? cat.vat : 0, itPct = cat ? cat.it : 0;
     const vatOnInvoice = e.taxInvoice ? Math.max(0, Math.min(e.vat || 0, e.total)) : 0;
     const net = e.total - vatOnInvoice;
     let reason = '';
-    let vatOk = vatOnInvoice > 0 && vatPct > 0;
+    const exemptPeriod = !!(opts && opts.vatFrom && e.date < opts.vatFrom);
+    let vatOk = vatOnInvoice > 0 && vatPct > 0 && !exemptPeriod;
     if (vatOnInvoice > 0 && net > allocationThreshold(e.date) * 100 && !e.allocation) { vatOk = false; reason = 'חסר מספר הקצאה'; }
     if (vatOnInvoice > 0 && vatPct === 0) reason = 'מע״מ לא מוכר בקטגוריה זו';
+    if (vatOnInvoice > 0 && exemptPeriod) reason = 'לפני הרישום כעוסק מורשה — אין קיזוז מע״מ';
     const inputVat = vatOk ? Math.round(vatOnInvoice * vatPct / 100) : 0;
     const cost = e.total - inputVat;
     let itRec;
@@ -632,11 +810,27 @@ a.aiscan{text-decoration:none;color:#fff}
   }
 
   // ---------- ביטוח לאומי לעצמאי (חודשי, ₪) ----------
+  // לפי נוסחת המוסד לביטוח לאומי: 52% מדמי הביטוח הלאומי (בלי בריאות) מנוכים מההכנסה עצמה,
+  // ולכן הבסיס לחישוב נמוך מעט מהרווח. דוגמה רשמית: הכנסה 12,000 ₪ לחודש → 3,864 ₪ לרבעון.
+  function blBase(monthlyShekel, year) {
+    const b = ratesFor(year).bl;
+    const I = Math.max(0, monthlyShekel);
+    if (I <= b.reducedCeil) return Math.max(I, b.minIncome);
+    const share = b.deductibleShare / 100;
+    const X = (I + b.reducedCeil * share * (b.fullNI - b.reducedNI) / 100) / (1 + b.fullNI / 100 * share);
+    return Math.min(Math.max(X, b.reducedCeil), b.maxIncome);
+  }
   function blMonthly(monthlyShekel, year) {
     const b = ratesFor(year).bl;
-    const base = Math.min(Math.max(monthlyShekel, b.minIncome), b.maxIncome);
+    const base = blBase(monthlyShekel, year);
     const red = Math.min(base, b.reducedCeil), full = Math.max(0, base - b.reducedCeil);
-    return { total: red * b.reducedRate / 100 + full * b.fullRate / 100, ni: red * b.reducedNI / 100 + full * b.fullNI / 100 };
+    return { total: red * b.reducedRate / 100 + full * b.fullRate / 100, ni: red * b.reducedNI / 100 + full * b.fullNI / 100, base };
+  }
+  // איזו הכנסה חודשית מתאימה למקדמה חודשית נתונה (הפוך) — כדי להבין על מה דווח לב״ל
+  function blIncomeForAdvance(monthlyAdvance, year) {
+    let lo = 0, hi = 200000;
+    for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (blMonthly(m, year).total < monthlyAdvance) lo = m; else hi = m; }
+    return lo;
   }
 
   // הערכה שנתית מלאה לפי רווח שנתי (₪)
@@ -651,6 +845,14 @@ a.aiscan{text-decoration:none;color:#fff}
     return { profit: P, taxable, tax, bl: blYear, blDeduct, marginal: marginalRate(taxable, year), effTax: P > 0 ? tax / P : 0, effBl: P > 0 ? blYear / P : 0 };
   }
 
+  // הכנסה בתקופת עוסק פטור (לפני vatFrom) או שסומנה כפטורה — כולה הכנסה, בלי מע״מ
+  function incomeVatView(inc, vatFrom) {
+    const exempt = !!inc.vatExempt || !!(vatFrom && inc.date < vatFrom);
+    if (!exempt) return inc;
+    const gross = inc.gross != null ? inc.gross : (inc.net || 0) + (inc.vat || 0);
+    return Object.assign({}, inc, { net: gross, vat: 0, gross, exempt: true });
+  }
+
   // ---------- מצב מלא ----------
   function catMap(categories) { const m = {}; (categories || []).forEach(c => { m[c.id] = c; }); return m; }
 
@@ -660,6 +862,7 @@ a.aiscan{text-decoration:none;color:#fff}
     const freq = s.freq === 'monthly' ? 'monthly' : 'bimonthly';
     const advRate = Number(s.advanceRate) > 0 ? Number(s.advanceRate) : 0;
     const cps = s.creditPoints == null || s.creditPoints === '' ? 2.25 : Number(s.creditPoints);
+    const vatFrom = /^\d{4}-\d{2}-\d{2}$/.test(s.vatFrom || '') ? s.vatFrom : '';
     const cats = catMap(data.categories);
     const curY = +today.slice(0, 4), curM = +today.slice(5, 7);
 
@@ -668,14 +871,16 @@ a.aiscan{text-decoration:none;color:#fff}
     const P = (key) => periods[key] || (periods[key] = Object.assign(periodInfo(key, freq), { turnover: 0, outVat: 0, inVat: 0, withheld: 0, incomes: 0, expenses: 0, paidVat: 0, paidAdv: 0, payments: [] }));
     const Y = (y) => years[y] || (years[y] = { year: y, turnover: 0, itExp: 0, withheld: 0, advPaid: 0, annualPaid: 0, blPaid: 0, firstMonth: 13, expensesTotal: 0, inVat: 0, outVat: 0 });
 
-    for (const inc of data.incomes || []) {
+    for (const inc0 of data.incomes || []) {
+      const inc = incomeVatView(inc0, vatFrom);
       const k = periodKey(inc.date, freq), p = P(k), y = Y(+inc.date.slice(0, 4));
       p.turnover += inc.net; p.outVat += inc.vat; p.withheld += inc.withheld || 0; p.incomes++;
+      if (inc.exempt) { p.exemptTurnover = (p.exemptTurnover || 0) + inc.net; y.exemptTurnover = (y.exemptTurnover || 0) + inc.net; }
       y.turnover += inc.net; y.withheld += inc.withheld || 0; y.outVat += inc.vat; y.firstMonth = Math.min(y.firstMonth, +inc.date.slice(5, 7));
     }
     const expCalc = {};
     for (const e of data.expenses || []) {
-      const c = expenseCalc(e, cats[e.categoryId]); expCalc[e.id] = c;
+      const c = expenseCalc(e, cats[e.categoryId], { vatFrom }); expCalc[e.id] = c;
       const k = periodKey(e.date, freq), p = P(k), y = Y(+e.date.slice(0, 4));
       p.inVat += c.inputVat; p.expenses++;
       y.itExp += c.itRec; y.expensesTotal += e.total; y.inVat += c.inputVat; y.firstMonth = Math.min(y.firstMonth, +e.date.slice(5, 7));
@@ -743,7 +948,7 @@ a.aiscan{text-decoration:none;color:#fff}
     const curKey = periodKey(today, freq);
     const open = list.filter(p => p.vatRemaining > 0 || p.advRemaining > 0 || (!p.isPaid && p.key <= curKey && (p.incomes || p.expenses)));
     const next = open.filter(p => p.closed).sort((a, b) => a.due < b.due ? -1 : 1)[0] || periods[curKey] || P(curKey);
-    return { freq, advRate, creditPoints: cps, periods, list, years, expCalc, vatHold, advHold, annualHold, blHold, target, balance, gap: target - balance, transfers, paidFromDeposit, next, curKey, today };
+    return { freq, advRate, creditPoints: cps, vatFrom, periods, list, years, expCalc, vatHold, advHold, annualHold, blHold, target, balance, gap: target - balance, transfers, paidFromDeposit, next, curKey, today };
   }
 
   // כמה הכנסה מסוימת מוסיפה ליעד (לפני/אחרי)
@@ -764,7 +969,7 @@ a.aiscan{text-decoration:none;color:#fff}
     return { vat, tax, bl, blIn, deposit, received, yours, withheld: income.withheld || 0 };
   }
 
-  const api = { RATES, ratesFor, allocationThreshold, MONTHS, toAgorot, todayStr, periodKey, periodInfo, splitIncome, expenseCalc, incomeTaxAnnual, marginalRate, blMonthly, annualFromProfit, compute, incomeImpact };
+  const api = { RATES, ratesFor, allocationThreshold, MONTHS, toAgorot, todayStr, periodKey, periodInfo, splitIncome, expenseCalc, incomeTaxAnnual, marginalRate, blBase, blMonthly, blIncomeForAdvance, annualFromProfit, incomeVatView, compute, incomeImpact };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.Calc = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -957,7 +1162,7 @@ a.aiscan{text-decoration:none;color:#fff}
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.18-1002';
+const VERSION = '2026.12.18-1350';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -1210,6 +1415,7 @@ async function loadState() {
   S.clients = Array.isArray(m.clients) ? m.clients : defaultClients();
   S.categories = Array.isArray(m.categories) ? mergeCategories(m.categories) : defaultCategories();
   S.lastScan = m.lastScan && typeof m.lastScan === 'object' ? m.lastScan : null;
+  S.tax = m.taxcheck && typeof m.taxcheck === 'object' ? m.taxcheck : null;
   S.incomes = await DB.all('incomes');
   S.expenses = await DB.all('expenses');
   S.payments = await DB.all('payments');
@@ -1217,7 +1423,20 @@ async function loadState() {
   if (!m.clients) await DB.put('kv', { key: 'clients', value: S.clients });
   if (!m.categories) await DB.put('kv', { key: 'categories', value: S.categories });
   await unifyClients();
+  await applyVatFrom(true);
   recalc();
+}
+// עוסק פטור → מורשה: הכנסות לפני תאריך הרישום הן כולן הכנסה, בלי מע״מ. נשמר על הרשומה עצמה.
+async function applyVatFrom(quiet) {
+  const vf = /^\d{4}-\d{2}-\d{2}$/.test(S.settings.vatFrom || '') ? S.settings.vatFrom : '';
+  let n = 0;
+  for (const inc of S.incomes) {
+    const before = !!vf && inc.date < vf;
+    if (before && !inc.vatExempt) { Object.assign(inc, { vatExempt: true, autoExempt: true, net: inc.gross, vat: 0 }); await DB.put('incomes', inc); n++; }
+    else if (!before && inc.autoExempt) { Object.assign(inc, C.splitIncome(inc.gross, 'gross', C.ratesFor(+inc.date.slice(0, 4)).vat), { vatExempt: false, autoExempt: false }); await DB.put('incomes', inc); n++; }
+  }
+  if (n && !quiet) recalc();
+  return n;
 }
 // מאחד לקוחות כפולים ושמות ישנים ללקוח אחד (עוגירו = עוגירו דורון, טריקס = לאונטופ)
 const CLIENT_CANON = [
@@ -1410,10 +1629,7 @@ function render() {
   try {
     view = tab === 'home' ? viewHome() : tab === 'incomes' ? viewIncomes() : tab === 'receipts' ? viewReceipts() : tab === 'deposit' ? viewDeposit() : viewSettings();
   } catch (e) { reportError(e); view = '<div class="card">שגיאה בהצגת המסך</div>'; }
-  app.innerHTML = '<header class="top"><div style="display:flex;align-items:center;gap:12px">' + (tab === 'home' ? LOGO_SVG(46) : '') + '<div><h1>' + esc(TITLES[tab] || '') + '</h1>' + (sub ? '<div class="sub">' + sub + '</div>' : '') + '</div></div>' +
-    '<div style="display:flex;gap:10px"><button class="iconbtn ai" data-a="assistant" aria-label="העוזרת — שאלות על הנתונים">' + I.spark + '</button>' +
-    (tab === 'settings' ? '<button class="iconbtn" data-a="tab" data-tab="home" aria-label="חזרה למסך הבית">' + I.home + '</button>' : '<button class="iconbtn" data-a="tab" data-tab="settings" aria-label="הגדרות">' + I.gear + '</button>') + '</div>' +
-    '</header><main class="view" id="view">' + view + '</main>';
+  app.innerHTML = glHeaderHtml(tab) + glHeroHtml(tab) + '<main class="view" id="view">' + view + '</main>';
   const hooks = AFTER.splice(0); hooks.forEach((fn) => { try { fn(); } catch (e) { reportError(e); } });
   if (tab === 'home' || tab === 'receipts') animateVatBack();
   const bar = $('#tabbar');
@@ -1458,8 +1674,10 @@ function viewHome() {
     '<div class="big num">' + money(c.target, 0) + '</div>' +
     '<div class="muted small">יש בפיקדון (לפי הרישומים): <b class="num">' + money(c.balance, 0) + '</b> · <button class="link small" style="min-height:32px" data-a="adjustBalance">עדכן לפי הבנק</button></div>' +
     '<div class="status">' + status + '</div>' +
-    '<div class="jars" style="--n:' + parts.length + '">' + parts.map((p, i) => '<div class="jar" style="color:var(--' + p.k + ')">' + jarSvg('var(--' + p.k + ')', p.v ? 0.18 + 0.72 * p.v / max : 0.04, 'h' + i) + '<div class="jl">' + p.l + '</div><div class="jv num" style="color:var(--ink)">' + money(p.v, 0) + '</div></div>').join('') + '</div>' +
+    '<div class="vsplit">' + glRingHtml(parts) + '</div>' +
     '</section>';
+  h += glChartCard();
+  h += taxCheckCardHtml();
   h += vatBackCardHtml();
   if (!hasData) {
     h += '<section class="card"><h2>מתחילים</h2><p class="muted" style="margin:0 0 12px">כל פעם שנכנס כסף — לוחצים על ＋, בוחרים לקוח ומקלידים סכום. האפליקציה מחשבת מיד כמה מע״מ ומס לשים בצד בפיקדון.</p><button class="btn block" data-a="newIncome">' + I.plus + 'הכנסה ראשונה</button></section>';
@@ -1532,7 +1750,7 @@ function yearCard() {
 
 function incomeItem(inc) {
   const col = clientColor(inc); const nm = clientName(inc);
-  return '<button class="item" data-a="openIncome" data-id="' + esc(inc.id) + '"><span class="ic" style="background:' + col + '22;color:' + col + '">' + esc(nm.trim().charAt(0) || '₪') + '</span><span class="mid"><span class="t">' + esc(nm) + '</span><span class="s">' + fmtDate(inc.date) + (inc.project ? ' · ' + esc(inc.project) : '') + (inc.invoiceNo ? ' · חשבונית ' + esc(inc.invoiceNo) : '') + '</span></span><span class="end"><span class="a num">' + money(inc.gross) + '</span><span class="s num">מע״מ ' + money(inc.vat) + '</span></span></button>';
+  return '<button class="item" data-a="openIncome" data-id="' + esc(inc.id) + '"><span class="ic" style="background:' + col + '22;color:' + col + '">' + esc(nm.trim().charAt(0) || '₪') + '</span><span class="mid"><span class="t">' + esc(nm) + '</span><span class="s">' + fmtDate(inc.date) + (inc.project ? ' · ' + esc(inc.project) : '') + (inc.invoiceNo ? ' · חשבונית ' + esc(inc.invoiceNo) : '') + '</span></span><span class="end"><span class="a num">' + money(inc.gross) + '</span><span class="s num">' + (inc.vatExempt ? 'פטור ממע״מ' : 'מע״מ ' + money(inc.vat)) + '</span></span></button>';
 }
 
 // ---------- incomes ----------
@@ -1837,6 +2055,136 @@ function animateVatBack() {
   }, 250);
 }
 
+// ===================== עיצוב "זכוכית" — כותרת גדולה, שורת נתונים, גרף הכנסות וטבעת פיצול =====================
+Object.assign(I, {
+  bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>',
+  trend: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
+  arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>'
+});
+
+const HERO = { home: ['סקירת', 'העסק'], incomes: ['ההכנסות', 'שלי'], receipts: ['קבלות', 'והוצאות'], deposit: ['הפיקדון', 'בבנק'], settings: ['הגדרות', ''] };
+
+function glHeaderHtml(tab) {
+  const T = typeof tcData === 'function' ? tcData() : null;
+  const urg = T ? tcOpen(T).filter((f) => f.level === 'urgent').length : 0;
+  const review = S.expenses.filter((e) => e.auto && e.auto.needsReview).length;
+  const dot = urg || review;
+  return '<header class="top gl-top">' +
+    '<button class="brand" data-a="tab" data-tab="home" aria-label="בצד — מסך הבית">' + LOGO_SVG(30, true) + '<span>בצד</span></button>' +
+    '<div class="icgroup">' +
+    '<button class="iconbtn ai" data-a="assistant" aria-label="העוזרת — שאלות על הנתונים">' + I.spark + '</button>' +
+    (T ? '<button class="iconbtn" data-a="taxCheck" aria-label="בדיקת המס' + (urg ? ' — ' + urg + ' דחופים' : '') + '">' + I.bell + (dot ? '<i class="rdot"></i>' : '') + '</button>' : '') +
+    (tab === 'settings' ? '<button class="iconbtn" data-a="tab" data-tab="home" aria-label="חזרה למסך הבית">' + I.home + '</button>' : '<button class="iconbtn" data-a="tab" data-tab="settings" aria-label="הגדרות">' + I.gear + '</button>') +
+    '</div></header>';
+}
+
+function glKpi(icon, value, caption, delta, cls) {
+  return '<div class="kpi"><span class="kic" aria-hidden="true">' + icon + '</span><div><div class="kv num">' + value + (delta ? '<span class="dl ' + (cls || '') + '">' + delta + '</span>' : '') + '</div><div class="kc">' + caption + '</div></div></div>';
+}
+
+function ymOf(d) { return d.slice(0, 7); }
+function glMonthGross(ym) { return S.incomes.filter((i) => ymOf(i.date) === ym).reduce((a, i) => a + (i.gross || 0), 0); }
+
+function glHeroHtml(tab) {
+  const t = HERO[tab] || ['', ''];
+  const c = S.calc; const ym = C.todayStr().slice(0, 7); const pym = prevYm(ym);
+  let k = '';
+  if (tab === 'home') {
+    const cur = glMonthGross(ym), prev = glMonthGross(pym);
+    const d = prev > 0 && cur > 0 ? Math.round((cur - prev) / prev * 100) : null;
+    k += glKpi(I.income, money(cur, 0), 'הכנסות ' + C.MONTHS[+ym.slice(5, 7) - 1] + ' עד היום', d === null ? '' : (d >= 0 ? '+' : '−') + Math.abs(d) + '% מול ' + HEB_MON[+pym.slice(5, 7) - 1], d === null ? '' : d >= 0 ? 'up' : 'down');
+    if (c.next) { const due = Math.max(0, c.next.vatDue) + c.next.advDue; k += glKpi(I.cal, money(due, 0), 'לרו״ח עד ' + fmtDate(c.next.due), c.next.overdue ? 'באיחור' : '', 'down'); }
+    const T = tcData(); if (T) { const r = tcCalc(T); k += glKpi(I.shield, money(r.total, 0), 'כדאי בצד בשביל ' + T.year); }
+  } else if (tab === 'incomes') {
+    const y = c.years && c.years[+ym.slice(0, 4)];
+    k += glKpi(I.trend, money(y ? y.turnover : 0, 0), 'לפני מע״מ ב־' + ym.slice(0, 4));
+    const cur = glMonthGross(ym), prev = glMonthGross(pym); const d = prev > 0 && cur > 0 ? Math.round((cur - prev) / prev * 100) : null;
+    k += glKpi(I.income, money(cur, 0), C.MONTHS[+ym.slice(5, 7) - 1] + ' עד היום', d === null ? '' : (d >= 0 ? '+' : '−') + Math.abs(d) + '%', d === null ? '' : d >= 0 ? 'up' : 'down');
+    k += glKpi(I.file, '<bdi>' + S.incomes.filter((i) => i.date.slice(0, 4) === ym.slice(0, 4)).length + '</bdi>', 'הכנסות רשומות השנה');
+  } else if (tab === 'receipts') {
+    const y = c.years && c.years[+ym.slice(0, 4)];
+    k += glKpi(I.receipt, money(y ? y.expensesTotal || 0 : 0, 0), 'הוצאות ב־' + ym.slice(0, 4));
+    const rv = S.expenses.filter((e) => e.auto && e.auto.needsReview).length;
+    k += glKpi(I.file, '<bdi>' + S.expenses.length + '</bdi>', 'קבלות שמורות', rv ? rv + ' לבדיקה' : '', 'down');
+  } else if (tab === 'deposit') {
+    k += glKpi(I.vault, money(c.balance, 0), 'יש בפיקדון (לפי הרישומים)');
+    k += glKpi(I.shield, money(c.target, 0), 'צריך להיות', c.gap > 0 ? 'חסר ' + moneyText(c.gap, 0) : c.gap < 0 ? 'עודף' : 'מאוזן', c.gap > 0 ? 'down' : 'up');
+  }
+  return '<section class="hero"><h1>' + esc(t[0]) + (t[1] ? '<br>' + esc(t[1]) : '') + '<i class="bubble" aria-hidden="true"></i></h1>' + (k ? '<div class="kpis">' + k + '</div>' : '') + '</section>';
+}
+
+// ---------- גרף הכנסות (כמו "Proceeds") ----------
+function glSeries() {
+  const T = tcData(); const yr = +C.todayStr().slice(0, 4);
+  if (T && T.year === yr && Array.isArray(T.months) && T.months.length === 12) {
+    return { vals: T.months.slice(0, +C.todayStr().slice(5, 7) || 12), labels: HEB_MON, src: 'לפני מע״מ · לפי morning', clients: (T.clients || []).map((x) => ({ n: x.name, v: x.amount })) };
+  }
+  const ms = []; let ym = C.todayStr().slice(0, 7);
+  for (let i = 0; i < 12; i++) { ms.unshift(ym); ym = prevYm(ym); }
+  const vals = ms.map(glMonthGross);
+  const by = {}; S.incomes.filter((i) => ms.indexOf(ymOf(i.date)) >= 0).forEach((i) => { const n = i.clientName || 'כללי'; by[n] = (by[n] || 0) + (i.gross || 0); });
+  const clients = Object.keys(by).map((n) => ({ n, v: by[n] })).sort((a, b) => b.v - a.v);
+  return { vals, labels: ms.map((m) => HEB_MON[+m.slice(5, 7) - 1]), src: 'כולל מע״מ · לפי הרישומים', clients };
+}
+function glSmooth(pts) {
+  if (pts.length < 2) return '';
+  let d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    const c1x = p1[0] + (p2[0] - p0[0]) / 7, c1y = p1[1] + (p2[1] - p0[1]) / 9, c2x = p2[0] - (p3[0] - p1[0]) / 7, c2y = p2[1] - (p3[1] - p1[1]) / 9;
+    d += ' C' + c1x.toFixed(1) + ' ' + c1y.toFixed(1) + ' ' + c2x.toFixed(1) + ' ' + c2y.toFixed(1) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
+  }
+  return d;
+}
+function glChartCard() {
+  const s = glSeries(); const n = s.vals.length;
+  const total = s.vals.reduce((a, v) => a + v, 0);
+  if (!total) return '';
+  const view = S.glView === 'clients' ? 'clients' : 'months';
+  const bi = s.vals.indexOf(Math.max(...s.vals));
+  let body;
+  if (view === 'months') {
+    const W = 340, H = 150, top = 14, bot = 24, max = Math.max(...s.vals) * 1.12;
+    const x = (i) => 8 + i * (W - 16) / Math.max(1, n - 1), y = (v) => top + (H - top - bot) * (1 - v / max);
+    const pts = s.vals.map((v, i) => [x(i), y(v)]);
+    const line = glSmooth(pts);
+    const avg = total / n, ay = y(avg);
+    const grid = [0.25, 0.5, 0.75].map((f) => '<line x1="0" x2="' + W + '" y1="' + (top + (H - top - bot) * f).toFixed(1) + '" y2="' + (top + (H - top - bot) * f).toFixed(1) + '" class="gg"/>').join('');
+    const bx = pts[bi][0], by = pts[bi][1];
+    const tipW = 92, tx = Math.min(W - tipW - 2, Math.max(2, bx - tipW / 2)), ty = Math.max(0, by - 40);
+    body = '<svg class="glc" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="הכנסות לפי חודש — הכי גבוה ' + esc(s.labels[bi]) + '">' +
+      '<defs><linearGradient id="glf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7AAEFF" stop-opacity=".32"/><stop offset="1" stop-color="#7AAEFF" stop-opacity="0"/></linearGradient></defs>' +
+      grid + '<line x1="0" x2="' + W + '" y1="' + ay.toFixed(1) + '" y2="' + ay.toFixed(1) + '" class="avg"/>' +
+      '<path d="' + line + ' L' + pts[n - 1][0].toFixed(1) + ' ' + (H - bot) + ' L' + pts[0][0].toFixed(1) + ' ' + (H - bot) + ' Z" fill="url(#glf)"/>' +
+      '<path d="' + line + '" class="ln"/>' +
+      '<line x1="' + bx.toFixed(1) + '" x2="' + bx.toFixed(1) + '" y1="' + by.toFixed(1) + '" y2="' + (H - bot) + '" class="vl"/>' +
+      '<circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r="4.5" class="pt"/>' +
+      '<g class="tip"><rect x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" width="' + tipW + '" height="26" rx="9"/><text x="' + (tx + tipW / 2).toFixed(1) + '" y="' + (ty + 17).toFixed(1) + '" text-anchor="middle">' + esc(s.labels[bi]) + ' · ' + fmtNum(s.vals[bi], 0) + '</text></g>' +
+      s.labels.slice(0, n).map((l, i) => (n <= 6 || i % 2 === 0 || i === n - 1) ? '<text class="xl" x="' + x(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(l) + '</text>' : '').join('') +
+      '</svg>';
+  } else {
+    const cl = s.clients.slice(0, 5); const mx = Math.max(1, ...cl.map((c) => c.v));
+    body = '<div class="glbars">' + cl.map((c, i) => '<div class="gb"><span class="gn">' + esc(c.n) + '</span><span class="gt"><i style="width:' + Math.max(3, Math.round(c.v / mx * 100)) + '%;animation-delay:' + (i * 60) + 'ms"></i></span><b class="num">' + Math.round(c.v / total * 100) + '%</b></div>').join('') + '</div>';
+  }
+  return '<section class="card glchart" aria-label="הכנסות">' +
+    '<div class="row"><h3 style="margin:0">הכנסות</h3><div class="row" style="gap:8px"><div class="segp" role="group" aria-label="תצוגה"><button data-a="glView" data-v="months" aria-pressed="' + (view === 'months') + '">חודשים</button><button data-a="glView" data-v="clients" aria-pressed="' + (view === 'clients') + '">לקוחות</button></div><button class="iconbtn sm" data-a="tab" data-tab="incomes" aria-label="לכל ההכנסות">' + I.arrow + '</button></div></div>' +
+    '<div class="glbig"><span class="num">' + money(total, 0) + '</span><span class="glsub">ב־' + n + ' חודשים · הכי טוב <b>' + esc(s.labels[bi]) + '</b></span></div>' +
+    '<div class="glleg"><span><i class="lg-l"></i>הכנסות</span><span><i class="lg-d"></i>ממוצע חודשי ' + moneyText(Math.round(total / n), 0) + '</span><span class="muted">' + s.src + '</span></div>' + body + '</section>';
+}
+
+// ---------- טבעת הפיצול בתוך הקופה ----------
+function glRingHtml(parts) {
+  const tot = parts.reduce((a, p) => a + Math.max(0, p.v), 0);
+  const R = 46, L = 2 * Math.PI * R, gap = tot ? 6 : 0;
+  let off = 0; const live = parts.filter((p) => p.v > 0);
+  const segs = live.map((p) => { const len = Math.max(0, p.v / tot * L - (live.length > 1 ? gap : 0)); const s = '<circle r="' + R + '" cx="60" cy="60" class="rs" style="stroke:var(--' + p.k + ');stroke-dasharray:' + len.toFixed(1) + ' ' + L.toFixed(1) + ';stroke-dashoffset:' + (-off).toFixed(1) + '"/>'; off += p.v / tot * L; return s; }).join('');
+  const mx = Math.max(1, ...parts.map((p) => p.v));
+  return '<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle r="' + R + '" cx="60" cy="60" class="rt"/><g transform="rotate(-90 60 60)">' + segs + '</g></svg><div class="rc"><b class="num">' + (tot >= 100000 ? fmtNum(tot / 1000, tot >= 10000000 ? 0 : 1) + 'K' : fmtNum(tot, 0)) + '</b><span>בצד</span></div></div>' +
+    '<div class="rleg">' + parts.map((p) => '<div class="rl"><span><i class="dot d-' + p.k + '"></i>' + p.l + '</span><b class="num">' + money(p.v, 0) + '</b><span class="rb"><i style="width:' + Math.round(Math.max(0, p.v) / mx * 100) + '%;background:var(--' + p.k + ')"></i></span></div>').join('') + '</div>';
+}
+
 // ===================== income sheet =====================
 function clientChipsHtml(sel) {
   return S.clients.map((c) => '<button class="chip" data-a="pickClient" data-id="' + esc(c.id) + '" aria-pressed="' + (sel === c.id) + '"><span class="dot" style="background:' + c.color + '"></span>' + esc(c.name) + '</button>').join('') +
@@ -1886,11 +2234,13 @@ function readIncomeForm(el) {
   if (clientId === 'general' && !genName) { r.ok = false; r.errs.gen = 'כתוב את שם הלקוח'; }
   if (!date) { r.ok = false; r.errs.date = 'חובה לבחור את התאריך שהכסף נכנס לבנק'; }
   else if (!validDate(date)) { r.ok = false; r.errs.date = 'תאריך לא תקין'; }
-  const sp = Number.isFinite(a) && a > 0 ? C.splitIncome(a, mode, C.ratesFor(+(validDate(date) ? date : C.todayStr()).slice(0, 4)).vat) : { net: 0, vat: 0, gross: 0 };
+  const vf = S.settings.vatFrom || '';
+  const exempt = !!vf && validDate(date) && date < vf;
+  const sp = Number.isFinite(a) && a > 0 ? (exempt ? { net: a, vat: 0, gross: a } : C.splitIncome(a, mode, C.ratesFor(+(validDate(date) ? date : C.todayStr()).slice(0, 4)).vat)) : { net: 0, vat: 0, gross: 0 };
   // שם כללי שזהה ללקוח קבוע → אותו לקוח (בלי פיצול)
   const known = clientId === 'general' ? clientByName(genName) : null;
   const cid = known ? known.id : clientId;
-  r.inc = { id: el.dataset.id || uid(), date: validDate(date) ? date : C.todayStr(), clientId: cid, clientName: cid === 'general' ? genName : (clientById(cid) || {}).name || '', project: $('#incProj', el).value.trim(), invoiceNo: $('#incInv', el).value.trim(), note: $('#incNote', el).value.trim(), mode, net: sp.net, vat: sp.vat, gross: sp.gross };
+  r.inc = { id: el.dataset.id || uid(), date: validDate(date) ? date : C.todayStr(), clientId: cid, clientName: cid === 'general' ? genName : (clientById(cid) || {}).name || '', project: $('#incProj', el).value.trim(), invoiceNo: $('#incInv', el).value.trim(), note: $('#incNote', el).value.trim(), mode, net: sp.net, vat: sp.vat, gross: sp.gross, vatExempt: exempt, autoExempt: exempt };
   return r;
 }
 
@@ -1902,7 +2252,7 @@ function updateIncomePreview(el) {
   const imp = C.incomeImpact(dataForCalc(), Object.assign({}, existing || {}, r.inc), C.todayStr());
   const blIn = S.settings.blInDeposit;
   box.innerHTML =
-    '<div class="bl"><span class="dot d-vat"></span>מע״מ ' + C.ratesFor(+r.inc.date.slice(0, 4)).vat + '%<b class="num">' + money(imp.vat) + '</b></div>' +
+    (r.inc.vatExempt ? '<div class="bl"><span class="dot d-vat"></span>פטור ממע״מ (עוסק פטור עד ' + fmtDate(S.settings.vatFrom) + ')<b class="num">' + money(0) + '</b></div>' : '<div class="bl"><span class="dot d-vat"></span>מע״מ ' + C.ratesFor(+r.inc.date.slice(0, 4)).vat + '%<b class="num">' + money(imp.vat) + '</b></div>') +
     '<div class="bl"><span class="dot d-tax"></span>מס הכנסה<b class="num">' + money(imp.tax) + '</b></div>' +
     '<div class="bl"><span class="dot d-bl"></span>ביטוח לאומי (משוער' + (blIn ? '' : ', יורד בהוראת קבע') + ')<b class="num">' + money(imp.bl) + '</b></div>' +
     '<div class="bl"><span class="dot d-you"></span>נשאר לך באמת<b class="num">' + money(imp.yours) + '</b></div>' +
@@ -3263,7 +3613,8 @@ function viewSettings() {
     '<section class="card" style="padding:6px 16px"><div class="list">' +
     item('settingsTax', 'מס הכנסה ומקדמות', c.advRate ? 'מקדמות ' + pct(c.advRate) + (s.advanceRateSource === 'calc' ? ' (מחושב)' : '') + ' · ' + c.creditPoints + ' נקודות זיכוי' : 'לא הוגדר אחוז מקדמות', I.pay) +
     item('settingsBl', 'ביטוח לאומי', s.blInDeposit ? 'נשמר גם בפיקדון' : 'משוער, לא נשמר בפיקדון', I.vault) +
-    item('settingsVat', 'מע״מ ודיווח', 'עוסק מורשה · 18% · דיווח ' + (c.freq === 'monthly' ? 'חודשי' : 'דו־חודשי'), I.receipt) +
+    item('taxCheck', 'בדיקת מס שנתית', S.tax ? 'נכון ל־' + fmtDate(S.tax.asOf) + ' · ' + ((S.tax.findings || []).length) + ' ממצאים' : 'טעינת קוד מ־Claude', I.spark) +
+    item('settingsVat', 'מע״מ ודיווח', 'עוסק מורשה' + (s.vatFrom ? ' מ־' + fmtDate(s.vatFrom) : '') + ' · 18% · דיווח ' + (c.freq === 'monthly' ? 'חודשי' : 'דו־חודשי'), I.receipt) +
     item('settingsClients', 'לקוחות', S.clients.length + ' לקוחות קבועים + לקוח כללי', I.income) +
     item('settingsCats', 'טבלת הוצאות מוכרות', 'לפי ' + ACC + ' · ' + S.categories.length + ' סוגים', I.file) +
     item('settingsAcc', 'רואה החשבון (וואטסאפ)', esc(s.accountantName) + ' · ' + esc(fmtPhone(s.accountantPhone)), I.wa) +
@@ -3313,9 +3664,16 @@ async function saveBl() {
   if (!Number.isFinite(m) || m < 0) { markErr('stBlM', true); return; }
   await saveSettings({ blInDeposit: $('#stBlIn', el).checked, blMonthly: m ? m / 100 : '' }); closeSheet(); render(); toast('נשמר');
 }
+async function saveVatFrom() {
+  const el = sheetEl(); const v = $('#stVatFrom', el).value;
+  if (v && !validDate(v)) { markErr('stVatFrom', true); return; }
+  await saveSettings({ vatFrom: v || '' }); const n = await applyVatFrom(); recalc(); render();
+  toast(v ? 'נשמר — עוסק מורשה מ־' + fmtDate(v) + (n ? ' · ' + n + ' הכנסות עודכנו' : '') : 'נשמר');
+}
 function settingsVat() {
   const f = S.settings.freq;
   const body = '<div class="field"><span class="flabel">תדירות הדיווח למע״מ ולמקדמות</span><div class="seg" role="group"><button data-a="pickFreq" data-v="bimonthly" aria-pressed="' + (f !== 'monthly') + '">דו־חודשי</button><button data-a="pickFreq" data-v="monthly" aria-pressed="' + (f === 'monthly') + '">חודשי</button></div><div class="hint">עוסק מורשה עם מחזור קטן מדווח בדרך כלל אחת לחודשיים. התשלום עד ה־15 בחודש שאחרי התקופה (באתר רשות המסים עד ה־19).</div></div>' +
+    '<div class="field"><label for="stVatFrom">עוסק מורשה מתאריך</label><div class="row" style="gap:8px">' + dateInput('stVatFrom', S.settings.vatFrom || '') + '<button class="btn sm" data-a="saveVatFrom">שמור</button></div><div class="hint">אם היית עוסק פטור בתחילת השנה: הכנסות לפני התאריך נחשבות בלי מע״מ (אבל עם מס הכנסה וביטוח לאומי), ועל קבלות הוצאה מלפניו אין קיזוז מע״מ.</div></div>' +
     '<div class="card"><div class="kv"><dt>שיעור מע״מ</dt><dd>18% (מ־1.1.2025)</dd><dt>מתי נרשמת הכנסה</dt><dd>לפי תאריך קבלת התשלום</dd><dt>מספר הקצאה</dt><dd>מעל 10,000 ₪ עד 31.5.2026, מעל 5,000 ₪ מ־1.6.2026 (לפני מע״מ)</dd></div></div>';
   const el = openSheet({ title: 'מע״מ ודיווח', body, left: { label: 'סגור' } });
   el.dataset.freq = f;
@@ -3820,7 +4178,11 @@ const A = {
   clearAiKey: async () => { if (!(await confirmBox('למחוק את מפתח ה־AI?', 'העוזרת תחזור למצב מובנה.', 'מחק', true))) return; await saveSettings({ aiKey: '' }); closeSheet(); render(); toast('המפתח נמחק'); },
   advCalc: (b) => advCalcSheet(b.dataset.target || ''),
   advPeriod: (b) => { const el = sheetEl(); if (!el || el.dataset.period === b.dataset.v) return; const old = el.dataset.period; el.dataset.period = b.dataset.v; $$('[data-a="advPeriod"]', el).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); const k = b.dataset.v === 'year' ? 12 : 1 / 12; ['acTurn', 'acExp'].forEach((id) => { const v = readMoney(id); if (Number.isFinite(v) && v > 0) $('#' + id, el).value = agToInput(Math.round(v * k)); }); advCalcUpdate(el); },
-  useAdvCalc: () => useAdvCalc()
+  useAdvCalc: () => useAdvCalc(),
+  saveVatFrom: () => saveVatFrom(),
+  glView: (b) => { S.glView = b.dataset.v; render(); },
+  taxCheck: () => { closeAllSheets(); taxCheckSheet(); },
+  tcPaste: () => tcPaste(), tcImportBtn: () => tcImportBtn(), tcDone: (b) => tcToggleDone(b)
 };
 function fallbackCopy(t) { try { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); const r = document.execCommand('copy'); ta.remove(); return r; } catch (e) { return false; } }
 
@@ -3847,6 +4209,7 @@ window.addEventListener('unhandledrejection', (e) => { reportError(e.reason || e
 
 async function init() {
   window.__batzad = S; window.__batzadOcr = ocrBlob; window.__batzadDB = DB;
+  window.__batzadUI = { render, setTab, closeAllSheets, tcCalc };
   await DB.init();
   try { await loadState(); } catch (e) { reportError(e); S.settings = Object.assign({}, DEFAULT_SETTINGS); S.clients = defaultClients(); S.categories = defaultCategories(); recalc(); }
   render();
@@ -3877,6 +4240,7 @@ function dataContext() {
   const c = S.calc, s = S.settings, L = [];
   L.push('היום: ' + c.today + '. העסק: ' + s.name + ', עוסק מורשה, צלם רחפנים. דיווח ' + (c.freq === 'monthly' ? 'חודשי' : 'דו־חודשי') + '. אחוז מקדמות: ' + (c.advRate ? c.advRate + '%' + (s.advanceRateSource === 'calc' ? ' (מחושב באפליקציה)' : '') : 'לא הוגדר') + '. נקודות זיכוי: ' + c.creditPoints + '. שיעורי 2026: מע״מ 18%.');
   L.push('פיקדון (' + s.depositName + '): צריך להיות ' + f2(c.target) + ' ₪, יש ' + f2(c.balance) + ' ₪, ' + (c.gap > 0 ? 'חסר ' + f2(c.gap) : c.gap < 0 ? 'עודף ' + f2(-c.gap) : 'מאוזן') + '. מורכב מ: מע״מ ' + f2(c.vatHold) + ', מקדמות ' + f2(c.advHold) + ', השלמת מס שנתית ' + f2(c.annualHold) + (s.blInDeposit ? ', ב״ל ' + f2(c.blHold) : '') + '.');
+  for (const t of tcAssistantLines()) L.push(t);
   L.push('\nתקופות דיווח (תקופה | מחזור לפני מע״מ | מע״מ עסקאות | מע״מ תשומות | מע״מ לתשלום | מקדמה לתשלום | ניכוי במקור | מועד תשלום | שולם?):');
   for (const p of c.list) L.push(p.label + ' | ' + f2(p.turnover) + ' | ' + f2(p.outVat) + ' | ' + f2(p.inVat) + ' | ' + f2(p.vatDue) + ' | ' + f2(p.advDue) + ' | ' + f2(p.withheld) + ' | ' + p.due + ' | ' + (p.isPaid ? 'שולם ' + f2(p.paidVat + p.paidAdv) : 'לא'));
   for (const y of Object.values(c.years)) L.push('\nשנת ' + y.year + ': הכנסות לפני מע״מ ' + f2(y.turnover) + ', הוצאות מוכרות למס ' + f2(y.itExp) + ', רווח ' + f2(y.profit) + ', תחזית רווח שנתי ' + f2(y.projected) + ', מס הכנסה שנתי משוער ' + y.est.tax.toFixed(0) + ', מס אפקטיבי ' + (y.est.effTax * 100).toFixed(1) + '%, מדרגה שולית ' + y.est.marginal + '%, ביטוח לאומי שנתי משוער ' + y.est.bl.toFixed(0) + ', ניכוי במקור ' + f2(y.withheld) + ', מקדמות ששולמו ' + f2(y.advPaid) + '.');
@@ -4055,6 +4419,209 @@ async function testAi() {
   out.textContent = 'בודק…';
   try { const r = await askAI('ענה במילה אחת: מחובר', () => {}); out.innerHTML = '<span class="pill ok">מחובר ✓</span> ' + esc(r.text.slice(0, 40)); }
   catch (e) { out.innerHTML = '<span class="pill bad">' + esc(e.message || 'נכשל') + '</span>'; }
+}
+
+// ===================== בדיקת מס שנתית =====================
+// הנתונים (מ-morning, מהרו״ח ומביטוח לאומי) נטענים פעם אחת בקוד קצר מ-Claude ונשמרים רק במכשיר.
+// בקוד הפומבי של האפליקציה אין אף מספר אישי.
+const TC_LV = { urgent: { l: 'דחוף', c: 'bad' }, important: { l: 'חשוב', c: 'warn' }, check: { l: 'לבדיקה', c: 'info' }, ok: { l: 'תקין', c: 'ok' } };
+const TC_ORDER = { urgent: 0, important: 1, check: 2, ok: 3 };
+const TC_REMOTE = 'https://orbachar.online/batzad/';
+
+function tcData() { return S.tax && S.tax.type === 'batzad-taxcheck' && S.tax.income ? S.tax : null; }
+function tcState(T) { if (!T.state) T.state = {}; if (!T.state.done) T.state.done = {}; return T.state; }
+let tcSaveTimer = 0;
+function tcSave(T) { clearTimeout(tcSaveTimer); tcSaveTimer = setTimeout(() => { DB.put('kv', { key: 'taxcheck', value: T }).catch(reportError); }, 300); }
+
+// החישוב המרכזי — מנתוני הבדיקה + מה שאור מעדכן (הוצאות, קרן השתלמות, מה שכבר שילם)
+function tcCalc(T) {
+  const st = tcState(T);
+  const year = T.year, cp = Number(S.settings.creditPoints) >= 0 && S.settings.creditPoints !== '' ? Number(S.settings.creditPoints) : 2.25;
+  const income = T.income.total;
+  const exp = Number.isFinite(st.expenses) ? st.expenses : (T.expensesYear || 0);
+  const profit0 = Math.max(0, income - exp);
+  const kerenMax = Math.min(Math.round(profit0 * 0.045), 1320300);
+  const keren = st.keren ? kerenMax : 0;
+  const profit = Math.max(0, profit0 - keren);
+  const est = C.annualFromProfit(profit / 100, year, cp);
+  const taxAg = Math.round(est.tax * 100), blAg = Math.round(est.bl * 100);
+  const blMonthly = T.bl && T.bl.monthly ? T.bl.monthly : Math.round((Number(S.settings.blMonthly) || 0) * 100);
+  const blSched = blMonthly * 12;
+  const blFinal = Math.max(0, blAg - blSched);
+  const today = C.todayStr();
+  const monthsElapsed = +today.slice(0, 4) > year ? 12 : +today.slice(0, 4) < year ? 0 : +today.slice(5, 7);
+  const blCatch = Number.isFinite(st.blPaid) ? Math.max(0, blMonthly * monthsElapsed - st.blPaid) : null;
+  const advPaid = Number.isFinite(st.advPaid) ? st.advPaid : 0;
+  const taxLeft = Math.max(0, taxAg - advPaid);
+  const vo = T.vatOpen; const per = vo && S.calc && S.calc.periods ? S.calc.periods[vo.key] : null;
+  const vatIn = per ? per.inVat : 0;
+  const vatPaid = per && per.isPaid ? per.paidVat : 0;
+  const vatLeft = vo ? Math.max(0, vo.out - vatIn - vatPaid) : 0;
+  const total = vatLeft + taxLeft + blFinal + (blCatch || 0);
+  // כמה חוסכת קרן ההשתלמות (מס + ביטוח לאומי)
+  const alt = C.annualFromProfit((keren ? profit0 : Math.max(0, profit0 - kerenMax)) / 100, year, cp);
+  const saving = Math.abs(Math.round(((alt.tax + alt.bl) - (est.tax + est.bl)) * 100));
+  const impliedBl = blMonthly ? Math.round(C.blIncomeForAdvance(blMonthly / 100, year) * 12 / 1000) * 1000 : 0;
+  return { year, income, exp, profit0, keren, kerenMax, profit, est, taxAg, blAg, blMonthly, blSched, blFinal, blCatch, monthsElapsed, advPaid, taxLeft, vatIn, vatPaid, vatLeft, total, saving, impliedBl };
+}
+
+function tcOpen(T) { const done = tcState(T).done; return (T.findings || []).filter((f) => f.level !== 'ok' && !done[f.id]); }
+
+// ---------- כרטיס בבית ----------
+function taxCheckCardHtml() {
+  const T = tcData();
+  if (!T) {
+    if (S.settings.tcBannerOff) return '';
+    return '<div class="banner">' + I.spark + '<div class="bt"><b>בדיקת מס שנתית</b>קיבלת קוד מ־Claude? הדבק אותו ותקבל את תמונת המס של השנה, עם כל הממצאים.</div><button class="btn sm" data-a="tcPaste">הדבק קוד</button></div>';
+  }
+  const r = tcCalc(T); const open = tcOpen(T);
+  const urg = open.filter((f) => f.level === 'urgent').length;
+  return '<section class="card tc-home" aria-label="בדיקת מס ' + T.year + '">' +
+    '<div class="row" style="align-items:flex-start"><div><h3 style="margin:0">בדיקת מס ' + T.year + '</h3><div class="tiny muted">נכון ל־' + fmtDate(T.asOf) + ' · morning, הרו״ח וביטוח לאומי</div></div>' + (urg ? '<span class="pill bad">' + urg + ' דחופים</span>' : '<span class="pill ok">' + I.check.replace('<svg', '<svg width="14" height="14"') + 'אין דחוף</span>') + '</div>' +
+    '<div class="lbl" style="margin-top:12px">כדאי שיהיה בצד בשביל ' + T.year + '</div><div class="big num tc-big">' + money(r.total, 0) + '</div>' +
+    '<div class="tc-mini"><span><i class="dot d-vat"></i>מע״מ <b class="num">' + money(r.vatLeft, 0) + '</b></span><span><i class="dot d-tax"></i>מס הכנסה <b class="num">' + money(r.taxLeft, 0) + '</b></span><span><i class="dot d-bl"></i>ביטוח לאומי <b class="num">' + money(r.blFinal + (r.blCatch || 0), 0) + '</b></span></div>' +
+    '<button class="btn block" style="margin-top:14px" data-a="taxCheck">' + (open.length ? open.length + ' ממצאים פתוחים — לפרטים' : 'לפרטים') + '</button></section>';
+}
+
+// ---------- המסך המלא ----------
+function taxCheckSheet() {
+  const T = tcData(); if (!T) { tcPasteSheet(); return; }
+  const st = tcState(T); const inc = T.income;
+  const exPct = inc.total ? inc.exempt / inc.total : 0;
+  const mx = Math.max(1, ...(T.months || []));
+  const months = (T.months || []).map((v, i) => '<div class="tc-m" title="' + C.MONTHS[i] + '"><i style="height:' + Math.max(3, Math.round(v / mx * 100)) + '%" class="' + (T.vatFromMonth && i + 1 < T.vatFromMonth ? 'ex' : '') + '"></i><span>' + C.MONTHS[i].slice(0, 3) + '</span></div>').join('');
+  const cl = (T.clients || []); const clTot = cl.reduce((a, c) => a + c.amount, 0) || 1;
+  const clients = cl.map((c, i) => '<div class="tc-cl"><div class="row"><span>' + esc(c.name) + '</span><b class="num">' + money(c.amount, 0) + ' · ' + pct(c.amount / clTot * 100) + '</b></div><div class="tc-bar"><i style="width:' + (c.amount / clTot * 100).toFixed(1) + '%;background:' + CLIENT_COLORS[i % CLIENT_COLORS.length] + '"></i></div></div>').join('');
+  const body =
+    '<p class="small muted" style="margin:0 0 4px">נכון ל־' + fmtDate(T.asOf) + ' · ' + esc(T.sourcesLine || '') + '</p>' +
+    '<section class="card"><h3>ההכנסות של ' + T.year + ' (לפני מע״מ)</h3><div class="big num tc-big">' + money(inc.total, 0) + '</div>' +
+    '<div class="split" aria-hidden="true" style="margin-top:8px"><i class="ex" style="flex-grow:' + exPct + '"></i><i class="d-tax" style="flex-grow:' + (1 - exPct) + '"></i></div>' +
+    '<div class="legend"><div><span class="dot tc-exd"></span>כעוסק פטור (בלי מע״מ)<b class="num">' + money(inc.exempt, 0) + '</b></div><div><span class="dot d-tax"></span>כעוסק מורשה<b class="num">' + money(inc.taxable, 0) + '</b></div><div><span class="dot d-vat"></span>מע״מ שגבית<b class="num">' + money(inc.vat, 0) + '</b></div><div><span class="dot" style="background:var(--line2)"></span>מסמכים<b class="num">' + (inc.docs || '') + '</b></div></div>' +
+    (months ? '<div class="tc-months" aria-label="הכנסה לפי חודש">' + months + '</div>' : '') +
+    (clients ? '<h3 style="margin:16px 0 6px">לפי לקוח</h3>' + clients : '') + '</section>' +
+    '<section class="card" id="tcCalcCard"><h3>מה צפוי לשלם על ' + T.year + '</h3>' +
+    '<div class="field"><label for="tcExp">הוצאות מוכרות לכל השנה (₪)</label>' + moneyInput('tcExp', agToInput(Number.isFinite(st.expenses) ? st.expenses : T.expensesYear), '0') + '<div class="hint">' + esc(T.expensesHint || 'הערכה — אפשר לשנות') + '</div></div>' +
+    '<div class="toggle"><label for="tcKeren" style="flex:1"><b>אפקיד לקרן השתלמות עד 31.12</b><div class="hint" id="tcKerenHint"></div></label>' + switchHtml('tcKeren', !!st.keren, 'קרן השתלמות') + '</div>' +
+    '<div class="grid2"><div class="field"><label for="tcBlPaid">שילמתי לב״ל השנה (₪)</label>' + moneyInput('tcBlPaid', Number.isFinite(st.blPaid) ? agToInput(st.blPaid) : '', 'לא חובה') + '</div><div class="field"><label for="tcAdv">מקדמות מס הכנסה ששילמתי (₪)</label>' + moneyInput('tcAdv', Number.isFinite(st.advPaid) ? agToInput(st.advPaid) : '', '0') + '</div></div>' +
+    '<div class="rows" id="tcNums" aria-live="polite"></div></section>' +
+    '<section class="card"><h3>ממצאים</h3><div id="tcFind"></div></section>' +
+    '<p class="tiny muted" style="margin:0 6px 12px">' + esc(T.footnote || 'הערכה לפי המקורות. החישוב הסופי נעשה בדוח השנתי של הרו״ח.') + '</p>' +
+    '<button class="btn sec block" data-a="tcPaste">' + I.inn + 'טען קוד חדש</button>';
+  const el = openSheet({ title: 'בדיקת מס ' + T.year, body, full: true, left: { label: 'סגור' }, cls: 'tcsheet' });
+  const upd = () => {
+    const e = readMoney('tcExp'); st.expenses = Number.isFinite(e) ? e : st.expenses;
+    st.keren = $('#tcKeren', el).checked;
+    const bp = $('#tcBlPaid', el).value.trim(); st.blPaid = bp === '' ? null : readMoney('tcBlPaid');
+    const ap = $('#tcAdv', el).value.trim(); st.advPaid = ap === '' ? null : readMoney('tcAdv');
+    tcRenderNums(el, T); tcSave(T);
+  };
+  ['tcExp', 'tcBlPaid', 'tcAdv'].forEach((id) => $('#' + id, el).addEventListener('input', upd));
+  $('#tcKeren', el).addEventListener('change', () => { haptic(); upd(); });
+  tcRenderNums(el, T); tcRenderFind(el, T);
+}
+
+function tcRenderNums(el, T) {
+  const r = tcCalc(T);
+  const row = (k, v, cls, hint) => '<div class="row' + (cls ? ' ' + cls : '') + '"><span class="k">' + k + (hint ? '<span class="tiny muted" style="display:block">' + hint + '</span>' : '') + '</span><span class="v num">' + v + '</span></div>';
+  const vo = T.vatOpen;
+  let h = row('רווח משוער' + (r.keren ? ' (אחרי קרן השתלמות)' : ''), money(r.profit, 0)) +
+    row('<span class="dot d-tax"></span> מס הכנסה על השנה', money(r.taxAg, 0), '', 'מס אפקטיבי ' + pct(r.est.effTax * 100) + ' · מדרגה שולית ' + r.est.marginal + '%' + (r.advPaid ? ' · אחרי מקדמות ' + moneyText(r.advPaid, 0) : '')) +
+    row('<span class="dot d-bl"></span> ביטוח לאומי ובריאות על השנה', money(r.blAg, 0), '', r.blMonthly ? 'במקדמות: ' + moneyText(r.blMonthly, 0) + ' × 12 = ' + moneyText(r.blSched, 0) + (r.impliedBl ? ' · מתאים לרווח של כ־' + moneyText(r.impliedBl * 100, 0) : '') : '');
+  h += '<div class="tc-sep"></div>';
+  if (vo) h += row('<span class="dot d-vat"></span> מע״מ ' + esc(vo.label), money(r.vatLeft, 0), '', 'עד ' + fmtDate(vo.due) + ' (באתר עד ' + fmtDate(vo.dueOnline) + ') · ' + moneyText(vo.out, 0) + ' בחשבוניות' + (r.vatIn ? ' פחות ' + moneyText(r.vatIn, 0) + ' מהקבלות' : '') + (r.vatPaid ? ' · שולם ' + moneyText(r.vatPaid, 0) : ''));
+  h += row('<span class="dot d-tax"></span> מס הכנסה שעוד לא שולם', money(r.taxLeft, 0));
+  h += row('<span class="dot d-bl"></span> הפרש ביטוח לאומי לשומה', money(r.blFinal, 0), '', 'מעבר למקדמות של ' + moneyText(r.blSched, 0));
+  if (r.blCatch != null) h += row('<span class="dot d-bl"></span> השלמת מקדמות לחודשים שעברו', money(r.blCatch, 0), '', moneyText(r.blMonthly, 0) + ' × ' + r.monthsElapsed + ' פחות מה ששילמת');
+  h += row('כדאי שיהיה בצד בשביל ' + r.year, money(r.total, 0), 'total');
+  const dep = S.calc ? S.calc.balance : 0;
+  h += '<p class="small" style="margin:10px 0 0">' + (dep > 0 ? 'בפיקדון לפי הרישומים: <b class="num">' + money(dep, 0) + '</b> — ' + (dep >= r.total ? 'מכסה ✓' : 'חסרים <b class="num">' + money(r.total - dep, 0) + '</b>') : 'עוד לא רשמת כמה יש בפיקדון. <button class="link small" data-a="adjustBalance">עדכן לפי הבנק</button>') + '</p>';
+  $('#tcNums', el).innerHTML = h;
+  $('#tcKerenHint', el).innerHTML = 'עד 4.5% מהרווח — <b class="num">' + money(r.kerenMax, 0) + '</b>. חוסך כ־<b class="num">' + money(r.saving, 0) + '</b> מס וביטוח לאומי';
+  // הכרטיס בבית מתעדכן בפעם הבאה שהמסך מצויר
+}
+
+function tcRenderFind(el, T) {
+  const done = tcState(T).done;
+  const list = (T.findings || []).slice().sort((a, b) => (done[a.id] ? 1 : 0) - (done[b.id] ? 1 : 0) || TC_ORDER[a.level] - TC_ORDER[b.level]);
+  $('#tcFind', el).innerHTML = list.map((f) => {
+    const lv = TC_LV[f.level] || TC_LV.check; const isDone = !!done[f.id];
+    return '<article class="tc-f lv-' + esc(f.level) + (isDone ? ' done' : '') + '"><div class="row" style="align-items:flex-start;gap:10px"><h4>' + esc(f.title) + '</h4><span class="pill ' + lv.c + '">' + (isDone ? 'טופל' : lv.l) + '</span></div>' +
+      '<p>' + esc(f.body) + '</p>' + (f.action ? '<div class="tc-act"><b>מה לעשות:</b> ' + esc(f.action) + '</div>' : '') +
+      (f.level !== 'ok' ? '<button class="btn sm ' + (isDone ? 'sec' : '') + '" data-a="tcDone" data-id="' + esc(f.id) + '">' + (isDone ? 'להחזיר לרשימה' : I.check.replace('<svg', '<svg width="16" height="16"') + 'טופל') + '</button>' : '') + '</article>';
+  }).join('');
+}
+function tcToggleDone(b) {
+  const T = tcData(); if (!T) return; const d = tcState(T).done; const id = b.dataset.id;
+  if (d[id]) delete d[id]; else d[id] = C.todayStr();
+  haptic(); tcSave(T); const el = sheetEl(); if (el) tcRenderFind(el, T);
+}
+
+// ---------- טעינת הקוד ----------
+function b64urlBytes(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+function tcCodeFrom(raw) { const m = String(raw || '').replace(/\s+/g, '').match(/BZ-([A-Za-z0-9_-]{28,40})/); return m ? m[1] : ''; }
+async function tcPaste() {
+  let txt = '';
+  try { if (navigator.clipboard && navigator.clipboard.readText) txt = await navigator.clipboard.readText(); } catch (e) { /* iOS: המשתמש סירב או אין גישה */ }
+  if (tcCodeFrom(txt)) { await tcImport(txt); return; }
+  tcPasteSheet();
+}
+function tcPasteSheet() {
+  const body = '<p class="muted" style="margin:0">ב־Claude קיבלת קוד שמתחיל ב־<b dir="ltr">BZ-</b>. העתק אותו, וכאן: לחיצה ארוכה על השדה ← הדבק.</p>' +
+    '<div class="field"><label for="tcCode">הקוד</label><textarea class="input" id="tcCode" dir="ltr" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="BZ-…"></textarea><div class="errt" id="tcErr" role="alert"></div></div>' +
+    '<button class="btn block" data-a="tcImportBtn">' + I.inn + 'טען את הבדיקה</button>' +
+    '<p class="tiny muted" style="margin:0">הנתונים מוצפנים, יורדים פעם אחת ונשמרים רק באייפון שלך.</p>';
+  openSheet({ title: 'בדיקת מס — קוד מ־Claude', body, left: { label: 'ביטול' } });
+}
+async function tcImportBtn() {
+  const el = sheetEl(); const v = $('#tcCode', el).value;
+  if (!tcCodeFrom(v)) { $('#tcErr', el).textContent = 'זה לא נראה כמו הקוד. הוא מתחיל ב־BZ-'; return; }
+  const b = $('[data-a="tcImportBtn"]', el); b.disabled = true; b.textContent = 'טוען…';
+  const ok = await tcImport(v);
+  if (!ok && b.isConnected) { b.disabled = false; b.innerHTML = I.inn + 'טען את הבדיקה'; }
+}
+async function tcImport(raw) {
+  const code = tcCodeFrom(raw); if (!code) { toast('זה לא קוד של בדיקת מס'); return false; }
+  try {
+    const bytes = b64urlBytes(code);
+    if (bytes.length < 22) throw new Error('קוד קצר מדי');
+    const id = Array.from(bytes.slice(0, 6)).map((x) => x.toString(16).padStart(2, '0')).join('');
+    const key = bytes.slice(6, 22);
+    let buf = null;
+    const urls = [new URL('tc/' + id + '.bin', location.href).href, TC_REMOTE + 'tc/' + id + '.bin'];
+    for (const u of urls) {
+      try { const res = await fetch(u + '?t=' + Date.now(), { cache: 'no-store' }); if (res.ok) { buf = new Uint8Array(await res.arrayBuffer()); break; } } catch (e) { /* ננסה את הבא */ }
+    }
+    if (!buf) { toast('לא הצלחתי להוריד את הבדיקה. בדוק שיש אינטרנט ונסה שוב.'); return false; }
+    const k = await crypto.subtle.importKey('raw', key, { name: 'AES-GCM' }, false, ['decrypt']);
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, k, buf.slice(12));
+    const T = JSON.parse(new TextDecoder().decode(pt));
+    await tcApply(T);
+    return true;
+  } catch (e) { console.error(e); toast('הקוד לא נפתח — ודא שהעתקת את כולו'); return false; }
+}
+async function tcApply(T) {
+  if (!T || T.type !== 'batzad-taxcheck' || !T.income) throw new Error('נתונים לא תקינים');
+  const prev = tcData();
+  T.state = Object.assign({ done: {} }, prev && prev.year === T.year ? prev.state : {}, T.state || {});
+  S.tax = T; await DB.put('kv', { key: 'taxcheck', value: T });
+  const patch = {};
+  if (T.settings && /^\d{4}-\d{2}-\d{2}$/.test(T.settings.vatFrom || '')) patch.vatFrom = T.settings.vatFrom;
+  if (T.settings && Number(T.settings.blMonthly) > 0) patch.blMonthly = Number(T.settings.blMonthly);
+  if (Object.keys(patch).length) await saveSettings(patch);
+  const n = await applyVatFrom();
+  recalc(); closeAllSheets(); render();
+  haptic(); toast('נטענה בדיקת המס של ' + T.year + (n ? ' · ' + n + ' הכנסות עודכנו לפטור ממע״מ' : ''), 3600);
+  setTimeout(taxCheckSheet, 420);
+}
+
+// שורות לעוזרת ה-AI
+function tcAssistantLines() {
+  const T = tcData(); if (!T) return [];
+  const r = tcCalc(T); const f2 = (ag) => (ag / 100).toFixed(0);
+  const L = ['בדיקת מס ' + T.year + ' (נכון ל-' + T.asOf + ', ' + (T.sourcesLine || '') + '): הכנסות לפני מע״מ ' + f2(T.income.total) + ' (פטור ' + f2(T.income.exempt) + ', חייב ' + f2(T.income.taxable) + ', מע״מ ' + f2(T.income.vat) + '). הוצאות משוערות ' + f2(r.exp) + ', רווח ' + f2(r.profit) + '. מס הכנסה משוער ' + f2(r.taxAg) + ', ביטוח לאומי משוער ' + f2(r.blAg) + ' (מקדמה ' + f2(r.blMonthly) + ' לחודש). בצד בשביל השנה: ' + f2(r.total) + '.'];
+  const done = tcState(T).done;
+  for (const f of T.findings || []) L.push('ממצא [' + (TC_LV[f.level] || TC_LV.check).l + (done[f.id] ? ', טופל' : '') + ']: ' + f.title + ' — ' + f.body + (f.action ? ' מה לעשות: ' + f.action : ''));
+  return L;
 }
 
 // ===================== start =====================
