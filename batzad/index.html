@@ -791,6 +791,36 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .lg-r small{display:block;color:var(--mute);font-size:12px;margin-top:1px}
 .lg-r b{white-space:nowrap;font-size:14.5px}
 .lg-r.tot span{font-weight:700}.lg-r.tot b{font-size:16px}
+/* מחיקת קבלות */
+.delrec{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:12px 16px;border-radius:16px;border:1px solid rgba(217,45,32,.28);background:linear-gradient(135deg,rgba(255,92,92,.10),rgba(255,140,90,.08));color:var(--bad);text-align:start;cursor:pointer;font:inherit}
+.delrec svg{width:26px;height:26px;flex:none}
+.delrec span{display:grid;gap:1px}
+.delrec small{color:var(--muted);font-size:12.5px}
+.delrec:active{transform:scale(.985)}
+.dr-top{display:flex;gap:16px;margin:0 2px 8px}
+.dr-list{display:grid;gap:6px;margin-bottom:14px}
+.dr-it{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--card2,rgba(127,127,127,.08));cursor:pointer}
+.dr-it input{width:22px;height:22px;accent-color:var(--bad);flex:none}
+.dr-t{flex:1;display:grid;gap:1px;min-width:0}
+.dr-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dr-t small{color:var(--muted);font-size:12px}
+.dr-go{position:sticky;bottom:8px;display:flex;align-items:center;justify-content:center;gap:8px}
+.dr-go svg{width:20px;height:20px}
+.dr-go:disabled{opacity:.5}
+/* בדיקה מול morning */
+.mm{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;vertical-align:middle;white-space:nowrap}
+.mm.ok{background:rgba(26,163,94,.14);color:#169456}
+.mm.no{background:rgba(217,45,32,.12);color:var(--bad)}
+.mm.wait{background:rgba(127,127,127,.14);color:var(--muted)}
+.mmcard .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mmcard .mm{font-size:13px;padding:3px 10px}
+.obadge.wa{background:#25d366;color:#fff}
+.tosend .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tosend.ok h2{color:#169456}
+.tslist{display:grid;gap:6px}
+.tsrow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px 12px;border-radius:12px;border:0;background:var(--card2,rgba(127,127,127,.08));color:inherit;font:inherit;text-align:start;cursor:pointer}
+.tsrow span{display:grid;gap:1px;min-width:0}
+.tsrow small{color:var(--muted);font-size:12px}
 
 </style>
 </head>
@@ -1298,7 +1328,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.19-1122';
+const VERSION = '2026.12.19-1605';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -1326,6 +1356,7 @@ function monthLabel(ymStr) { const y = +ymStr.slice(0, 4), m = +ymStr.slice(5, 7
 
 // ---------- icons ----------
 const I = {
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.5 7V4.8h5V7"/><path d="M6.5 7l.9 12.2a1.5 1.5 0 0 0 1.5 1.3h6.2a1.5 1.5 0 0 0 1.5-1.3L17.5 7"/><path d="M10 11v6M14 11v6"/></svg>',
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>',
   income: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg>',
   receipt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.8h12v18.4l-2.5-1.6-2 1.6-1.5-1.6-1.5 1.6-2-1.6L6 21.2z"/><path d="M9 7.5h6M9 11h6M9 14.5h4"/></svg>',
@@ -1373,8 +1404,8 @@ function defaultCategories() {
     T('mobile', 'טלפון נייד', 50, 66, 'מס: לא מוכר החלק הפרטי — 50% או 105 ₪ לחודש, הנמוך', ACC + ' + ' + REG, 'phone'),
     T('bizphone', 'טלפון בעסק', 100, 100),
     T('internet', 'אינטרנט', 100, 100),
-    T('electric', 'חשמל', 100, 100),
-    T('arnona', 'ארנונה', 100, 0),
+    T('electric', 'חשמל (בית עם פינת עבודה)', 20, 20, 'מיכאל מכיר 20% מחשבון החשמל של הבית — כך רשום ביומנים שלו', ACC + ' + היומנים'),
+    T('arnona', 'ארנונה (בית עם פינת עבודה)', 20, 0, 'מיכאל מכיר 20% מהארנונה של הבית, בלי מע״מ — כך רשום ביומנים שלו', ACC + ' + היומנים'),
     T('office', 'אחזקת משרד', 100, 100),
     T('officerent', 'שכירות משרד', 100, 100),
     T('storage', 'שכירות מחסן', 100, 100),
@@ -1415,7 +1446,7 @@ const DEFAULT_SETTINGS = {
   name: 'אור בכר', freq: 'bimonthly', advanceRate: '', creditPoints: 2.25, blInDeposit: false, blMonthly: '',
   priorProfit: {}, expectedProfit: {}, depositName: 'פיקדון בדיסקונט',
   accountantName: 'סריקת מסמכים - אור בכר רואה חשבון', accountantPhone: '0524155257',
-  lastMode: 'gross', onboarded: false, sentLog: [], calcFrom: 'incomes'
+  lastMode: 'gross', onboarded: false, sentLog: [], calcFrom: 'incomes', vatFrom: '2026-06-10'
 };
 
 // ---------- haptics (iOS 18+) ----------
@@ -1605,6 +1636,9 @@ async function unifyClients() {
   if (changedClients) await DB.put('kv', { key: 'clients', value: S.clients });
 }
 function mergeCategories(saved) {
+  // עדכון חד־פעמי: חשמל וארנונה של הבית — 20% (כמו ביומנים של מיכאל), אם לא שונו ידנית
+  const D = {}; defaultCategories().forEach((c) => { D[c.id] = c; });
+  saved = saved.map((c) => ((c.id === 'electric' && c.it === 100 && c.vat === 100) || (c.id === 'arnona' && c.it === 100 && c.vat === 0) ? Object.assign({}, c, { it: D[c.id].it, vat: D[c.id].vat, name: D[c.id].name, note: D[c.id].note }) : c));
   const ids = new Set(saved.map((c) => c.id));
   return saved.concat(defaultCategories().filter((c) => !ids.has(c.id)));
 }
@@ -1631,7 +1665,7 @@ function allProjects() {
   return Array.from(set.keys()).filter(Boolean).sort((a, b) => a.localeCompare(b, 'he'));
 }
 function sortByDateDesc(a, b) { return a.date === b.date ? (b.createdAt || 0) - (a.createdAt || 0) : (a.date < b.date ? 1 : -1); }
-function expOrigin(e) { return e.origin === 'email' || e.origin === 'sms' ? e.origin : 'scan'; }
+function expOrigin(e) { return e.origin === 'email' || e.origin === 'sms' || e.origin === 'wa' ? e.origin : 'scan'; }
 function clientKey(i) { if (i.clientId !== 'general') return i.clientId; const c = clientByName(i.clientName); return c ? c.id : 'general:' + normName(i.clientName); }
 
 // ===================== UI primitives =====================
@@ -1813,7 +1847,7 @@ function viewHome() {
   h += '<section class="card vault" aria-label="הפיקדון">' +
     '<div class="lbl">צריך להיות בפיקדון עכשיו ' + qm('deposit') + '</div>' +
     '<button class="big num tgt-edit" data-a="editTarget" aria-label="לשנות את הסכום שצריך להיות בפיקדון">' + money(c.target, 0) + '<span class="balfix">' + I.edit + 'לשנות</span></button>' +
-    '<div class="small muted">' + (c.manual ? 'הסכום שהזנת בעצמך. לפי החישוב יוצא ' + moneyText(c.auto, 0) + '.' : c.fromTc ? 'לפי morning: מע״מ ' + esc(c.vatLabel) + ' + מס הכנסה על ' + c.year + ', פחות מה ששילמת.' : 'רק לפי ' + c.n + (c.n === 1 ? ' ההכנסה' : ' ההכנסות') + ' שהכנסת לאפליקציה ב־' + c.yr + '.') + '</div>' +
+    '<div class="small muted">' + (c.manual ? 'הסכום שהזנת בעצמך. לפי החישוב יוצא ' + moneyText(c.auto, 0) + '.' : c.fromTc ? 'לפי morning: מע״מ ' + esc(c.vatLabel) + ' + מס הכנסה על ' + c.year + ', פחות מה ששילמת.' : 'רק לפי ' + c.n + (c.n === 1 ? ' ההכנסה' : ' ההכנסות') + (c.t && c.t.nRec ? ' ו־' + c.t.nRec + ' הקבלות' : '') + ' שבאפליקציה ב־' + c.yr + '.') + '</div>' +
     (!c.fromTc && !c.manual && c.t ? logicHtml(c) : '') +
 
     '<button class="link small calc-link" data-a="calcInfo">איך זה מחושב ‹</button>' + say +
@@ -1933,41 +1967,75 @@ function yearCard() {
 
 function incomeItem(inc) {
   const col = clientColor(inc); const nm = clientName(inc);
-  return '<button class="item" data-a="openIncome" data-id="' + esc(inc.id) + '"><span class="ic" style="background:' + col + '22;color:' + col + '">' + esc(nm.trim().charAt(0) || '₪') + '</span><span class="mid"><span class="t">' + esc(nm) + '</span><span class="s">' + fmtDate(inc.date) + (inc.project ? ' · ' + esc(inc.project) : '') + (inc.invoiceNo ? ' · חשבונית ' + esc(inc.invoiceNo) : '') + '</span></span><span class="end"><span class="a num">' + money(inc.gross) + '</span><span class="s num">' + incAsideText(inc) + '</span></span></button>';
+  return '<button class="item" data-a="openIncome" data-id="' + esc(inc.id) + '"><span class="ic" style="background:' + col + '22;color:' + col + '">' + esc(nm.trim().charAt(0) || '₪') + '</span><span class="mid"><span class="t">' + esc(nm) + '</span><span class="s">' + fmtDate(inc.date) + (inc.project ? ' · ' + esc(inc.project) : '') + (inc.invoiceNo ? ' · חשבונית ' + esc(inc.invoiceNo) : '') + (function () { const mt = morningMatchFor(inc); return mt ? ' ' + mt.badge : ''; })() + '</span></span><span class="end"><span class="a num">' + money(inc.gross) + '</span><span class="s num">' + incAsideText(inc) + '</span></span></button>';
 }
 
 // ===== החישוב: רק ההכנסות שאור הכניס לאפליקציה בשנה =====
 // מע״מ: החלק של המע״מ בכל הכנסה מאז הרישום כעוסק מורשה (לפני זה — פטור).
 // מס הכנסה: מדרגות המס של השנה על סך ההכנסות לפני מע״מ, פחות נקודות הזיכוי. בלי ניכוי הוצאות ובלי ביטוח לאומי.
 // כל הכנסה נושאת חלק יחסי מהמס.
+// ===================== האלגוריתם: כמה לשים בצד =====================
+// רק מה שבאפליקציה: ההכנסות שאור הכניס + הקבלות שבאפליקציה (מוכרות לפי הטבלה של מיכאל).
+// כמו שהרו״ח מחשב בדיווח הדו־חודשי:
+//   מע״מ לתשלום = מע״מ בהכנסות (מהרישום כעוסק מורשה) − מע״מ מוכר בקבלות (דלק ⅔, חשמל 100%, ארנונה 0 וכו׳) — לכל חודשיים בנפרד
+//   מקדמת מס הכנסה = אחוז המקדמות (8% אצל אור) × ההכנסות לפני מע״מ
+//   השלמה שנתית = אם המס השנתי על הרווח (מדרגות פחות נקודות זיכוי) גבוה מהמקדמות — ההפרש
+// לא morning, לא הדוחות של הרו״ח, בלי ביטוח לאומי (הוראת קבע).
+const ADV_DEFAULT = 8;
+const appTaxCache = new WeakMap();
 function appTax(yr) {
   yr = yr || +C.todayStr().slice(0, 4);
-  const list = S.incomes.filter((i) => +i.date.slice(0, 4) === yr);
-  let vat = 0, base = 0, gross = 0;
-  list.forEach((i) => { const v = C.incomeVatView(i, S.calc.vatFrom); vat += v.vat || 0; base += v.net || 0; gross += i.gross || 0; });
-  const cps = S.calc.creditPoints; const R = C.ratesFor(yr);
-  const bracketTax = Math.round(C.incomeTaxAnnual(base / 100, yr, 0) * 100);
-  const credits = Math.round(cps * R.creditPointYear * 100);
-  const tax = Math.max(0, bracketTax - credits);
-  return { yr, n: list.length, vat, base, gross, bracketTax, credits, cps, tax, rate: base ? tax / base : 0 };
+  const ck = S.calc || {}; let cc = appTaxCache.get(ck); if (!cc) { cc = {}; appTaxCache.set(ck, cc); }
+  if (cc[yr]) return cc[yr];
+  const inYr = (d) => +String(d || '').slice(0, 4) === yr;
+  const incs = S.incomes.filter((i) => inYr(i.date));
+  const exps = S.expenses.filter((e) => inYr(e.date));
+  const advSet = Number(S.settings.advanceRate) > 0;
+  const settings = Object.assign({}, S.settings, { advanceRate: advSet ? Number(S.settings.advanceRate) : ADV_DEFAULT });
+  const R = C.compute({ settings, categories: S.categories, incomes: incs, expenses: exps, payments: [], transfers: [] }, C.todayStr());
+  let outVat = 0, inVat = 0, vat = 0, adv = 0, advBase = 0, gross = 0, vatFloor = false;
+  R.list.forEach((p) => { outVat += p.outVat; inVat += p.inVat; vat += Math.max(0, p.vatDue); if (p.vatDue < 0) vatFloor = true; adv += p.advGross; if (p.advGross) advBase += p.turnover; });
+  incs.forEach((i) => { gross += i.gross || 0; });
+  const Y = R.years[yr] || { turnover: 0, itExp: 0 };
+  const base = Y.turnover, itExp = Y.itExp, profit = Math.max(0, base - itExp);
+  const cps = R.creditPoints, Rt = C.ratesFor(yr);
+  const bracketTax = Math.round(C.incomeTaxAnnual(profit / 100, yr, 0) * 100);
+  const credits = Math.round(cps * Rt.creditPointYear * 100);
+  const annualTax = Math.max(0, bracketTax - credits);
+  const topUp = Math.max(0, annualTax - adv);
+  const tax = adv + topUp;
+  // קבלות מחודשיים שאין בהם הכנסות באפליקציה לא מורידות כלום (אין מול מה לקזז) — סופרים רק את מה שבאמת ירד
+  const recs = exps.filter((e) => { const p = R.periods[C.periodKey(e.date, R.freq)]; return (R.expCalc[e.id] || {}).inputVat > 0 && p && p.outVat > 0; });
+  inVat = outVat - vat;
+  const r = { yr, n: incs.length, vat, outVat, inVat, vatFloor, nRec: recs.length, nExp: exps.length, base, gross, itExp, profit, bracketTax, credits, cps, annualTax, adv, advBase, advRate: settings.advanceRate, advSet, topUp, tax, rate: base ? tax / base : 0, calc: R, vatFrom: R.vatFrom };
+  cc[yr] = r; return r;
 }
 function incAside(inc) {
-  const v = C.incomeVatView(inc, S.calc.vatFrom); const t = appTax(+inc.date.slice(0, 4));
-  return { vat: v.vat || 0, tax: Math.round((v.net || 0) * t.rate), exempt: !!v.exempt };
+  const t = appTax(+inc.date.slice(0, 4)); const v = C.incomeVatView(inc, t.vatFrom);
+  const p = t.calc.periods[C.periodKey(inc.date, t.calc.freq)];
+  const net = v.net || 0;
+  const adv = p && p.advGross > 0 ? Math.round(net * t.advRate / 100) : 0;
+  const top = t.base ? Math.round(t.topUp * net / t.base) : 0;
+  return { vat: v.vat || 0, tax: adv + top, adv, top, exempt: !!v.exempt };
 }
 function incAsideText(inc) { const a = incAside(inc); return 'בצד ' + money(a.vat + a.tax, 0) + (a.exempt ? ' · פטור' : ''); }
+function advPeriodsLabel(t) { const ks = t.calc.list.filter((p) => p.advGross > 0).map((p) => p.key); if (!ks.length) return ''; const f = C.periodInfo(ks[0], t.calc.freq); return 'מ־' + f.label; }
 
 // "ההיגיון של המספר" — כל שורה בחישוב, במילים
 function logicHtml(c) {
-  const t = c.t; const vf = S.calc.vatFrom;
+  const t = c.t; const vf = t.vatFrom;
   const row = (k, v, h, cls) => '<div class="lg-r' + (cls ? ' tot' : '') + '"><span>' + k + (h ? '<small>' + h + '</small>' : '') + '</span><b class="num">' + v + '</b></div>';
+  const mm = morningSummary();
   return '<div class="logic">' +
-    row('הכנסות שהכנסת', money(t.gross, 0), t.n + (t.n === 1 ? ' הכנסה' : ' הכנסות') + ' · ' + money(t.base, 0) + ' לפני מע״מ') +
-    row('מע״מ', money(t.vat, 0), vf ? '18% שכלול בכל הכנסה מ־' + fmtDate(vf) + ' (לפני זה — עוסק פטור)' : '18% שכלול בכל הכנסה') +
-    row('מס הכנסה', money(t.tax, 0), 'מדרגות ' + t.yr + ' על ' + money(t.base, 0) + ' = ' + money(t.bracketTax, 0) + ', פחות ' + t.cps + ' נקודות זיכוי (' + money(t.credits, 0) + ')' + (t.tax === 0 && t.bracketTax > 0 ? ' — הנקודות מכסות את כל המס' : '')) +
+    row('הכנסות שהכנסת', money(t.gross, 0), t.n + (t.n === 1 ? ' הכנסה' : ' הכנסות') + ' · ' + money(t.base, 0) + ' לפני מע״מ' + (mm ? ' · ' + mm.short : '')) +
+    row('מע״מ בהכנסות', money(t.outVat, 0), vf ? '18% שכלול בכל הכנסה מ־' + fmtDate(vf) + ' (לפני זה — עוסק פטור)' : '18% שכלול בכל הכנסה') +
+    (t.inVat ? row('פחות מע״מ בקבלות', '−' + money(t.inVat, 0), t.nRec + (t.nRec === 1 ? ' קבלה' : ' קבלות') + ' לפי הטבלה של מיכאל: דלק ורכב ⅔, טלפון נייד 66%, חשמל ואינטרנט 100%, ארנונה וביטוח 0') : '') +
+    (t.inVat ? row('= מע״מ לשים בצד', money(t.vat, 0), 'כמו בדיווח לרו״ח: כל חודשיים בנפרד') : '') +
+    row('מקדמות מס הכנסה', money(t.adv, 0), t.advRate + '% × ' + money(t.advBase, 0) + ' (ההכנסות לפני מע״מ ' + advPeriodsLabel(t) + ')' + (t.advSet ? ' — האחוז שבדוחות המקדמות של מיכאל' : ' — כמו בדוחות של מיכאל')) +
+    row('השלמת מס שנתית', money(t.topUp, 0), 'המס השנתי על הרווח ' + money(t.profit, 0) + (t.itExp ? ' (אחרי הוצאות מוכרות ' + money(t.itExp, 0) + ')' : '') + ' לפי מדרגות ' + t.yr + ' פחות ' + t.cps + ' נקודות זיכוי = ' + money(t.annualTax, 0) + (t.topUp ? ', פחות המקדמות' : ' — המקדמות כבר מכסות אותו')) +
     (c.paidMine ? row('פחות מה ששילמת', '−' + money(c.paidMine, 0), 'תשלומים שרשמת באפליקציה') : '') +
     row('צריך בפיקדון', money(c.target, 0), '', 'tot') +
-    '<p class="tiny muted" style="margin:6px 0 0">בלי ביטוח לאומי (הוראת קבע), בלי morning, בלי ניכוי הוצאות. הדוח השנתי של הרו״ח הוא הקובע.</p></div>';
+    '<p class="tiny muted" style="margin:6px 0 0">רק מה שבאפליקציה — בלי morning ובלי ביטוח לאומי (הוראת קבע). הדוח השנתי של הרו״ח הוא הקובע.</p></div>';
 }
 
 // ---------- incomes ----------
@@ -1975,6 +2043,7 @@ function viewIncomes() {
   const v = S.incView;
   let h = '<div class="seg" role="group" aria-label="תצוגה"><button data-a="incView" data-v="period" aria-pressed="' + (v === 'period') + '">לפי תקופה</button><button data-a="incView" data-v="client" aria-pressed="' + (v === 'client') + '">לפי לקוח</button><button data-a="incView" data-v="project" aria-pressed="' + (v === 'project') + '">פרויקטים</button></div>';
   if (S.incomes.length) h += monthTotalsCard();
+  if (S.incomes.length) h += morningCardHtml();
   if (v === 'project') return h + projectsListHtml();
   if (!S.incomes.length) return h + '<div class="card empty">' + I.income + '<div>עוד לא נרשמו הכנסות</div><button class="btn" style="margin-top:12px" data-a="newIncome">' + I.plus + 'הכנסה חדשה</button></div>';
   if (v === 'client') {
@@ -2042,8 +2111,8 @@ function expenseItem(e) {
   const f = (e.files || [])[0];
   const ic = f && f.thumb ? '<span class="ic"><img src="' + esc(f.thumb) + '" alt=""></span>' : '<span class="ic" style="background:var(--card2);color:var(--mute)">' + (f && f.type === 'application/pdf' ? I.pdf : I.receipt).replace('<svg', '<svg width="22" height="22"') + '</span>';
   const pill = e.auto && e.auto.needsReview ? '<span class="pill warn">חסר סכום</span>' : e.auto && e.auto.check ? '<span class="pill warn">לבדיקה</span>' : c.inputVat > 0 ? '<span class="pill ok num">מע״מ ' + money(c.inputVat) + '</span>' : (c.reason ? '<span class="pill warn">' + esc(c.reason) + '</span>' : '<span class="s">ללא מע״מ לקיזוז</span>');
-  const og = expOrigin(e); const ob = og === 'email' ? '<span class="obadge" title="מהמייל">' + I.mail + '</span>' : og === 'sms' ? '<span class="obadge" title="מ־SMS">' + I.sms + '</span>' : '';
-  return '<button class="item" data-a="openExpense" data-id="' + esc(e.id) + '">' + ic.replace(/<\/span>$/, ob + '</span>') + '<span class="mid"><span class="t">' + esc(e.supplier || 'קבלה') + '</span><span class="s">' + esc(cat ? cat.name : 'לא מסווג') + ' · ' + fmtDate(e.date) + (e.sentAt ? ' · נשלח ✓' : '') + '</span></span><span class="end"><span class="a num">' + (e.auto && e.auto.needsReview ? '—' : money(e.total)) + '</span>' + pill + '</span></button>';
+  const og = expOrigin(e); const ob = og === 'email' ? '<span class="obadge" title="מהמייל">' + I.mail + '</span>' : og === 'sms' ? '<span class="obadge" title="מ־SMS">' + I.sms + '</span>' : og === 'wa' ? '<span class="obadge wa" title="מהצ׳אט עם הרו״ח">' + I.wa + '</span>' : '';
+  return '<button class="item" data-a="openExpense" data-id="' + esc(e.id) + '">' + ic.replace(/<\/span>$/, ob + '</span>') + '<span class="mid"><span class="t">' + esc(e.supplier || 'קבלה') + '</span><span class="s">' + esc(cat ? cat.name : 'לא מסווג') + ' · ' + fmtDate(e.date) + (e.accBooked ? ' · אצל הרו״ח (' + esc(e.accBooked.p) + ') ✓' : e.sentAt ? ' · נשלח ✓' : '') + '</span></span><span class="end"><span class="a num">' + (e.auto && e.auto.needsReview ? '—' : money(e.total)) + '</span>' + pill + '</span></button>';
 }
 function viewReceipts() {
   const c = S.calc;
@@ -2054,11 +2123,12 @@ function viewReceipts() {
   const pool = S.expenses.filter(mine);
   const keys = Array.from(new Set(pool.map((e) => C.periodKey(e.date, c.freq)).concat([c.curKey]))).sort().reverse().slice(0, 8);
   const f = S.recFilter;
-  let h = '<div class="seg origin" role="group" aria-label="סוג הקבלות"><button data-a="recOrigin" data-v="scan" aria-pressed="' + (o === 'scan') + '">' + I.camera.replace('<svg', '<svg width="17" height="17"') + 'קבלות שצילמתי<span class="cnt">' + nScan + '</span></button><button data-a="recOrigin" data-v="acc" aria-pressed="' + (o === 'acc') + '">' + I.mail.replace('<svg', '<svg width="17" height="17"') + 'נסרקו מהמייל<span class="cnt">' + nAcc + '</span>' + (nAcc ? '' : '<span class="waitdot" aria-label="ממתין לסריקה"></span>') + '</button></div>';
+  let h = '<div class="seg origin" role="group" aria-label="סוג הקבלות"><button data-a="recOrigin" data-v="scan" aria-pressed="' + (o === 'scan') + '">' + I.camera.replace('<svg', '<svg width="17" height="17"') + 'קבלות שצילמתי<span class="cnt">' + nScan + '</span></button><button data-a="recOrigin" data-v="acc" aria-pressed="' + (o === 'acc') + '">' + I.mail.replace('<svg', '<svg width="17" height="17"') + 'נסרקו<span class="cnt">' + nAcc + '</span>' + (nAcc ? '' : '<span class="waitdot" aria-label="ממתין לסריקה"></span>') + '</button></div>';
   h += vatBackCardHtml();
   if (o === 'scan') {
     h += '<section class="card scanhero"><div class="shg" aria-hidden="true">' + I.scan + '</div><h2 style="margin:0 0 2px">סרוק קבלה באמצעות AI</h2><p class="small muted" style="margin:0 0 12px">מצלמים או בוחרים קובץ — Claude קורא את הקבלה וממלא לבד ספק, תאריך, סכום ומע״מ.</p>' + uploadPickHtml() + '<button class="btn sec block" data-a="mailScan" style="margin-top:10px">' + I.mail + 'סרוק קבלות מהמייל</button>' + '</section>';
   } else {
+    h += toSendCardHtml();
     h += scanStatusHtml();
   }
   const needN = pool.filter((e) => e.auto && e.auto.needsReview).length;
@@ -2085,6 +2155,16 @@ function viewReceipts() {
 }
 function scanDateOf(e) { if (e.scanDate && validDate(e.scanDate)) return e.scanDate; if (e.createdAt) { const d = new Date(e.createdAt); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); } return e.date; }
 function daysUntil(d) { const t = C.todayStr(); return Math.round((new Date(d + 'T12:00:00') - new Date(t + 'T12:00:00')) / 864e5); }
+function toSendCardHtml() {
+  const pool = foundReceipts(); if (!pool.length) return '';
+  const un = pool.filter((e) => !e.sentAt && e.total > 0);
+  const nSent = pool.filter((e) => e.sentAt).length;
+  if (!un.length) return '<section class="card tosend ok"><h2 style="margin:0 0 4px">הכול כבר אצל מיכאל ✓</h2><p class="small muted" style="margin:0">' + nSent + ' קבלות — כבר נשלחו בצ׳אט או רשומות ביומן שלו. אין כפילויות לשלוח.</p></section>';
+  return '<section class="card tosend"><div class="row"><h2 style="margin:0">לשלוח לרו״ח (' + un.length + ')</h2><span class="mm ok">' + nSent + ' כבר אצלו</span></div>' +
+    '<p class="small muted" style="margin:4px 0 8px">בדקתי מול הצ׳אט "סריקת מסמכים" והיומנים של מיכאל — רק אלה עוד לא אצלו:</p>' +
+    '<div class="tslist">' + un.slice(0, 8).map((e) => '<button class="tsrow" data-a="openExpense" data-id="' + esc(e.id) + '"><span>' + esc(e.supplier || 'קבלה') + '<small>' + fmtDate(e.date) + '</small></span><b class="num">' + money(e.total) + '</b></button>').join('') + (un.length > 8 ? '<p class="tiny muted" style="margin:6px 2px 0">ועוד ' + (un.length - 8) + '…</p>' : '') + '</div>' +
+    '<button class="btn block" style="margin-top:10px" data-a="sendAccountant" data-o="acc">' + I.wa + 'לשלוח לרו״ח רק את אלה</button></section>';
+}
 function scanStatusHtml() {
   const nx = nextMonthlyScan(), dn = daysUntil(nx), ls = S.lastScan && validDate(S.lastScan.date) ? S.lastScan : null;
   const when = dn === 0 ? 'היום בערב' : dn === 1 ? 'מחר' : 'בעוד ' + dn + ' ימים';
@@ -2092,6 +2172,7 @@ function scanStatusHtml() {
     '<p class="small muted" style="margin:0 0 12px">פעם בשבועיים (ב־1 וב־15 לחודש) Claude עושה סריקה עמוקה של המייל <bdi dir="ltr">orbachar78@gmail.com</bdi> ושל ה־SMS שהועברו אליו: פותח כל מייל וכל PDF, בודק שזו חשבונית אמיתית על שמך, ומכניס ' + (mailAvailable() ? 'לכאן' : 'לגרסה של בצד שבתוך Claude') + ' רק מה שהרו״ח מכיר לפי הטבלה שלו.</p>' +
     '<button class="aiscan mailbtn" data-a="mailScan">' + I.mail + '<span><b>סרוק את המייל עכשיו</b><small>' + (mailAvailable() ? 'סריקה עמוקה — רק מה שהרו״ח מכיר' : 'מה נמצא בסריקה האחרונה') + '</small></span></button>' +
     '<button class="btn sec block msdates" data-a="mailDates">' + I.cal + 'בחירת תאריכים לסריקה</button>' +
+    (foundReceipts().length ? '<button class="delrec" data-a="delReceipts">' + I.trash + '<span><b>מחק קבלות</b><small>' + foundReceipts().length + ' קבלות שהתוכנה מצאה — לבחור מה למחוק</small></span></button>' : '') +
     (mailAvailable() ? '' : '<div class="sstat none"><span class="ck" aria-hidden="true">' + I.info + '</span><div class="sst"><b>הקבלות מהמייל נכנסות לכאן לבד</b><span>אחרי כל סריקה אוטומטית. הסריקה הבאה: ' + fmtDate(nx) + '</span></div></div>') +
     (!mailAvailable() ? '' : '<div class="sstat wait"><span class="pdot" aria-hidden="true"></span><div class="sst"><b>ממתין לסריקה</b><span>' + fmtDate(nx) + ' · ' + when + '</span></div></div>' +
     (ls ? '<div class="sstat done"><span class="ck" aria-hidden="true">' + I.check + '</span><div class="sst"><b>נסרקו</b><span>' + fmtDate(ls.date) + ' · ' + (+ls.added || 0) + ((+ls.added || 0) === 1 ? ' קבלה נוספה' : ' קבלות נוספו') + '</span>' + (+ls.checked ? '<span>נבדקו ' + (+ls.checked) + ' מיילים' + (+ls.rejected ? ' · ' + (+ls.rejected) + ' נפסלו (לא מוכרים או לא חשבונית)' : '') + '</span>' : '') + (ls.complete === false ? '<span style="color:#FFC163">הסריקה לא הושלמה — תמשיך מאותה נקודה בסריקה הבאה</span>' : '') + '</div></div>' : '<div class="sstat none"><span class="ck" aria-hidden="true">' + I.info + '</span><div class="sst"><b>עוד לא נסרקו</b><span>הסריקה הראשונה תהיה ב־' + fmtDate(nx) + '</span></div></div>')) +
@@ -2433,45 +2514,72 @@ function glRingHtml(parts) {
     '<div class="rleg">' + parts.map((p) => '<div class="rl"><span><i class="dot d-' + p.k + '"></i>' + p.l + '</span><b class="num">' + money(p.v, 0) + '</b><span class="rb"><i style="width:' + Math.round(Math.max(0, p.v) / mx * 100) + '%;background:var(--' + p.k + ')"></i></span></div>').join('') + '</div>';
 }
 
-// ===================== "איך זה מחושב" — רק לפי ההכנסות שאור הכניס לאפליקציה =====================
-// לכל הכנסה: המע״מ שבה (אם אחרי הרישום כעוסק מורשה) + מס הכנסה לפי השיעור הממוצע המשוער של השנה.
-// לא morning, לא הדוחות של הרו״ח. ביטוח לאומי לא נכלל — יורד בהוראת קבע מהעו״ש.
+// ===================== "איך זה מחושב" — רק לפי מה שבאפליקציה =====================
+// הכנסות שאור הכניס + קבלות שבאפליקציה (מוכרות לפי הטבלה של מיכאל). לא morning, לא הדוחות של הרו״ח.
+// ביטוח לאומי לא נכלל — יורד בהוראת קבע מהעו״ש.
 function cxRow(k, v, opt) {
   opt = opt || {};
   return '<div class="cx-r' + (opt.cls ? ' ' + opt.cls : '') + '"><span class="cx-k">' + k + (opt.hint ? '<small>' + opt.hint + '</small>' : '') + '</span><b class="num">' + v + '</b></div>';
 }
 function calcInfoSheet() {
-  const c = S.calc;
   const yr = +C.todayStr().slice(0, 4);
-  const Y = c.years[yr];
   const d = depIncomesOnly(); const t = d.t;
   const list = S.incomes.filter((i) => +i.date.slice(0, 4) === yr).slice().sort((a, b) => (a.date < b.date ? 1 : -1));
+  const recs = S.expenses.filter((e) => +e.date.slice(0, 4) === yr).slice().sort((a, b) => (a.date < b.date ? 1 : -1));
   let h = '';
-  if (calcFromMorning()) h += '<div class="banner">' + I.info + '<div class="bt"><b>כרגע הבית מחושב לפי morning</b>למטה — החישוב רק לפי ההכנסות שהכנסת. אפשר להחליף בהגדרות ← מס הכנסה ומקדמות.</div></div>';
 
   // ---- הסיכום ----
-  h += '<section class="card"><div class="lbl">רק לפי ההכנסות שהכנסת לאפליקציה ב־' + yr + '</div><div class="big num tc-big cx-big">' + money(d.target, 0) + '</div>' +
-    cxRow('<span class="dot d-vat"></span> מע״מ בהכנסות', money(d.vatPart, 0), { hint: c.vatFrom ? 'רק על הכנסות מ־' + fmtDate(c.vatFrom) + ' (לפני זה — עוסק פטור)' : '' }) +
-    cxRow('<span class="dot d-tax"></span> מס הכנסה על ההכנסות', money(d.taxPart, 0), { hint: 'מדרגות ' + yr + ', אחרי ' + t.cps + ' נקודות זיכוי' }) +
+  h += '<section class="card"><div class="lbl">רק לפי מה שבאפליקציה ב־' + yr + '</div><div class="big num tc-big cx-big">' + money(d.target, 0) + '</div>' +
+    cxRow('<span class="dot d-vat"></span> מע״מ בהכנסות', money(t.outVat, 0), { hint: t.vatFrom ? 'רק על הכנסות מ־' + fmtDate(t.vatFrom) + ' (לפני זה — עוסק פטור)' : '' }) +
+    (t.inVat ? cxRow('פחות מע״מ בקבלות', '−' + money(t.inVat, 0), { hint: t.nRec + ' קבלות, כל אחת לפי הטבלה של מיכאל (קבלות מחודשיים בלי הכנסות באפליקציה לא נספרות)' }) : '') +
+    cxRow('<span class="dot d-vat"></span> מע״מ לשים בצד', money(t.vat, 0), { hint: 'לפי כל חודשיים בנפרד, כמו בדיווח' }) +
+    cxRow('<span class="dot d-tax"></span> מקדמות מס הכנסה', money(t.adv, 0), { hint: t.advRate + '% מההכנסות לפני מע״מ ' + advPeriodsLabel(t) }) +
+    cxRow('<span class="dot d-tax"></span> השלמת מס שנתית', money(t.topUp, 0), { hint: t.topUp ? 'המס השנתי גבוה מהמקדמות' : 'המקדמות מכסות את המס השנתי' }) +
     (d.paidMine ? cxRow('פחות תשלומים שרשמת באפליקציה', '−' + money(d.paidMine, 0)) : '') +
     cxRow('צריך להיות בפיקדון', money(d.target, 0), { cls: 'tot' }) +
     '</section>';
 
+  // ---- כל תקופת דיווח ----
+  const per = t.calc.list.filter((p) => p.incomes || p.expenses);
+  if (per.length) {
+    h += '<section class="card"><h2 style="margin:0 0 4px">כל חודשיים — כמו בדוח לרו״ח</h2><p class="small muted" style="margin:0 0 6px">מע״מ לתשלום ומקדמה בכל תקופה, רק ממה שבאפליקציה.</p>';
+    per.forEach((p) => {
+      const v = Math.max(0, p.vatDue);
+      h += cxRow(esc(p.label), money(v + p.advGross, 0), { hint: 'מע״מ ' + moneyText(p.outVat, 0) + (p.inVat ? ' − ' + moneyText(p.inVat, 0) + ' בקבלות' : '') + ' = ' + moneyText(v, 0) + ' · מקדמה ' + moneyText(p.advGross, 0) + (p.advGross ? '' : (p.turnover ? ' (לפני הרישום כעוסק מורשה)' : '')) });
+    });
+    h += '</section>';
+  }
+
   // ---- כל הכנסה ----
-  h += '<section class="card"><h2 style="margin:0 0 4px">כל הכנסה (' + list.length + ')</h2><p class="small muted" style="margin:0 0 6px">הסכום שנכנס לבנק, וכמה ממנו מע״מ ומס הכנסה.</p>';
+  const mm = morningSummary();
+  h += '<section class="card"><h2 style="margin:0 0 4px">כל הכנסה (' + list.length + ')</h2><p class="small muted" style="margin:0 0 6px">הסכום שנכנס לבנק, וכמה ממנו לשים בצד: המע״מ שבו + מקדמת מס' + (mm ? '. ' + mm.long : '') + '</p>';
   if (!list.length) h += '<p class="muted" style="margin:0">עוד אין הכנסות ב־' + yr + '.</p>';
   list.forEach((i) => {
-    const a = incAside(i);
-    h += cxRow(esc(clientName(i)) + ' · ' + fmtDate(i.date), money(a.vat + a.tax, 0), { hint: 'נכנס ' + moneyText(i.gross, 0) + ' · ' + (a.exempt ? 'פטור ממע״מ' : 'מע״מ ' + moneyText(a.vat, 0)) + ' · מס ' + moneyText(a.tax, 0) });
+    const a = incAside(i); const mt = morningMatchFor(i);
+    h += cxRow(esc(clientName(i)) + ' · ' + fmtDate(i.date) + (mt ? ' ' + mt.badge : ''), money(a.vat + a.tax, 0), { hint: 'נכנס ' + moneyText(i.gross, 0) + ' · ' + (a.exempt ? 'פטור ממע״מ' : 'מע״מ ' + moneyText(a.vat, 0)) + ' · מקדמה ' + moneyText(a.adv, 0) + (a.top ? ' · השלמה ' + moneyText(a.top, 0) : '') + (mt ? ' · ' + mt.text : '') });
   });
   h += '</section>';
 
-  // ---- איך חושב מס ההכנסה ----
-  h += '<section class="card"><h2 style="margin:0 0 4px">איך חושב מס ההכנסה</h2><p class="small muted" style="margin:0 0 8px">מדרגות המס של ' + yr + ' על סך ההכנסות שבאפליקציה, לפני מע״מ. בלי ניכוי הוצאות.</p>' +
+  // ---- כל קבלה ----
+  h += '<section class="card"><h2 style="margin:0 0 4px">הקבלות (' + recs.length + ')</h2><p class="small muted" style="margin:0 0 6px">כמה מע״מ מכל קבלה מוריד מהסכום — לפי הטבלה של מיכאל "סוגי הוצאות שכיחות והכרתם".</p>';
+  if (!recs.length) h += '<p class="muted" style="margin:0">עוד אין קבלות ב־' + yr + '.</p>';
+  recs.slice(0, 120).forEach((e) => {
+    const x = t.calc.expCalc[e.id] || {}; const cat = catById(e.categoryId) || {};
+    const why = x.reason || (cat.id ? cat.name + ': מע״מ ' + Math.round(cat.vat) + '% · מס ' + (cat.it >= 100 ? 'מוכר' : cat.it > 0 ? 'מוכר חלקית' : 'לא מוכר') : 'סוג לא ידוע — לא נכלל');
+    h += cxRow(esc(e.supplier || 'קבלה') + ' · ' + fmtDate(e.date), x.inputVat ? '−' + money(x.inputVat, 0) : '0', { hint: moneyText(e.total, 0) + ' · ' + esc(why) });
+  });
+  h += '</section>';
+
+  // ---- המס השנתי ----
+  h += '<section class="card"><h2 style="margin:0 0 4px">המס השנתי — בדיקה שהמקדמות מספיקות</h2><p class="small muted" style="margin:0 0 8px">מדרגות ' + yr + ' על הרווח שבאפליקציה.</p>' +
     cxRow('הכנסות לפני מע״מ', money(t.base, 0)) +
+    (t.itExp ? cxRow('פחות הוצאות מוכרות למס', '−' + money(t.itExp, 0), { hint: 'לפי הטבלה: רכב 45%, טלפון נייד חלקי, השאר 100%' }) : '') +
+    cxRow('רווח', money(t.profit, 0)) +
     cxRow('מס לפי המדרגות', money(t.bracketTax, 0), { hint: '10% עד 84,120 ₪, 14% עד 120,720 ₪, 20% עד 228,000 ₪ וכו׳' }) +
     cxRow('פחות נקודות זיכוי', '−' + money(t.credits, 0), { hint: t.cps + ' נקודות × 2,904 ₪' }) +
-    cxRow('מס הכנסה', money(t.tax, 0), { cls: 'tot', hint: t.tax === 0 && t.bracketTax > 0 ? 'נקודות הזיכוי מכסות את כל המס על הסכום הזה' : 'כל הכנסה נושאת חלק יחסי' }) +
+    cxRow('מס שנתי', money(t.annualTax, 0)) +
+    cxRow('מקדמות על אותן הכנסות', money(t.adv, 0)) +
+    cxRow('השלמה לשים בצד', money(t.topUp, 0), { cls: 'tot', hint: t.topUp ? 'ההפרש בין המס השנתי למקדמות' : 'המקדמות גבוהות מהמס השנתי — את ההפרש מקבלים בחזרה בדוח השנתי' }) +
     '</section>';
   h += '<p class="tiny muted" style="margin:4px 8px 12px">ביטוח לאומי לא נכלל — יורד בהוראת קבע מהעו״ש. תשלומים שיובאו מהדוחות של הרו״ח לא יורדים מהסכום הזה. הדוח השנתי של הרו״ח הוא הקובע.</p>';
   openSheet({ title: 'איך זה מחושב', body: h, full: true, left: { label: 'סגור' } });
@@ -3433,11 +3541,12 @@ async function mailMoveSheet() {
   closeSheet();
   const T = tcData(); const M = T && T.mail;
   const from = mailDefaultFrom();
-  const mine = S.expenses.filter((e) => (e.fromMail || e.origin === 'email' || e.origin === 'sms') && e.date >= from);
+  const mine = S.expenses.filter((e) => (e.fromMail || e.origin === 'email' || e.origin === 'sms') && e.origin !== 'wa' && e.date >= from);
+  const mItems = M && M.items ? M.items.filter((x) => x.origin !== 'wa') : [];
   let last = '';
-  if (M && M.items && M.items.length) {
-    last = '<div class="ms-last"><div class="small muted">הסריקה האחרונה · ' + fmtDate(M.date) + ' · ' + M.items.length + ' קבלות נמצאו · ' + mine.length + ' באפליקציה מ־' + fmtDate(from) + (rr.n ? ' · ' + rr.n + ' נכנסו עכשיו' : '') + '</div></div>' +
-      mailSummaryHtml(mine.length ? mine : M.items, M.action || [], M.rejected || 0) +
+  if (mItems.length) {
+    last = '<div class="ms-last"><div class="small muted">הסריקה האחרונה · ' + fmtDate(M.date) + ' · ' + mItems.length + ' קבלות נמצאו · ' + mine.length + ' באפליקציה מ־' + fmtDate(from) + (rr.n ? ' · ' + rr.n + ' נכנסו עכשיו' : '') + '</div></div>' +
+      mailSummaryHtml(mine.length ? mine : mItems, M.action || [], M.rejected || 0) +
       (mine.length ? '<button class="btn sec block" style="margin-top:12px" data-a="feed">' + I.receipt + 'לראות את הקבלות</button>' : '');
   } else last = '<p class="small muted" style="text-align:center;margin:4px 0 0">אחרי הסריקה הבאה יופיע כאן כל מה שנמצא.</p>';
   last = (gmailReady() ? '' : '<div class="banner" style="margin:0 0 12px">' + I.info + '<div class="bt"><b>סריקה ישירה מהטלפון</b>כדי שהכפתור יחפש ב־Gmail ברגע הלחיצה, צריך לחבר את Gmail לאפליקציה פעם אחת (קריאה בלבד). עד אז הסריקה רצה אצל Claude ב־1 וב־15 לחודש.</div></div>') + last;
@@ -3901,7 +4010,7 @@ async function gmailScanRun(el, from, to, tok) {
   const phase = (t) => { const p = $('#msPhase', el); if (p) p.textContent = t; };
   const now = (t) => { const p = $('#msNow', el); if (p) p.textContent = t || ''; };
   const bar = (f) => { const b = $('#msBar', el); if (b) b.style.width = Math.round(Math.max(0, Math.min(1, f)) * 100) + '%'; };
-  const action = [], addedList = [], decide = []; let complete = true, err = '';
+  const action = [], addedList = [], decide = [], notRec = []; let complete = true, err = '';
   try {
     // 1. חיפוש: כל השאילתות, כל הדפים, בלי כפולים
     phase('מחפש במייל…');
@@ -3927,7 +4036,7 @@ async function gmailScanRun(el, from, to, tok) {
       try {
         const msg = await gmGet('messages/' + m.id + '?format=full', tok);
         const res = await gmCheckMessage(msg, m, tok, run, (t) => now(t));
-        if (res) { res.added.forEach((e) => addedList.push(e)); res.action.forEach((a) => action.push(a)); res.decide.forEach((d) => decide.push(d)); }
+        if (res) { res.added.forEach((e) => addedList.push(e)); res.action.forEach((a) => action.push(a)); res.decide.forEach((d) => decide.push(d)); (res.notRec || []).forEach((x) => notRec.push(x)); }
       } catch (e) { if (e.auth) throw e; complete = false; }
       done++; bump2(run, 'checked'); bar(0.2 + 0.8 * done / Math.max(1, todo.length));
     };
@@ -3948,6 +4057,7 @@ async function gmailScanRun(el, from, to, tok) {
   if (err === 'auth') { out.innerHTML = '<p class="say warn">פג תוקף החיבור לגוגל.</p><button class="btn block" data-a="gmConnect" data-from="' + from + '" data-to="' + to + '">' + I.mail + 'התחבר שוב וסרוק</button>'; return; }
   out.innerHTML = (err ? '<p class="say warn">' + esc(err) + '. מה שנמצא עד עכשיו נשמר.</p>' : '') +
     mailSummaryHtml(addedList, action, run.st.rejected) +
+    (notRec.length ? '<section class="card"><h3 style="margin:0 0 6px">לא נכנסו — לא מוכרים לפי הטבלה של מיכאל (' + notRec.length + ')</h3><p class="small muted" style="margin:0">' + notRec.slice(0, 8).map(esc).join(' · ') + '</p></section>' : '') +
     (decide.length ? '<section class="card"><h3 style="margin:0 0 6px">לא בטוח אם להכניס (' + decide.length + ')</h3>' + decide.map((d, i) => '<div class="ms-ask gm-dec"><span>' + esc(d.label) + '</span><button class="btn sec sm" data-a="gmAddDecide" data-i="' + i + '">הכנס</button></div>').join('') + '</section>' : '') +
     (addedList.length ? '<button class="btn block" style="margin-top:12px" data-a="feed">' + I.receipt + 'לראות את הקבלות</button>' : '');
   el._decide = decide;
@@ -3956,7 +4066,7 @@ async function gmailScanRun(el, from, to, tok) {
 
 // בודק מייל אחד: מחזיר מה נוסף, מה דורש פעולה, ומה צריך החלטה
 async function gmCheckMessage(msg, m, tok, run, onNow) {
-  const out = { added: [], action: [], decide: [] };
+  const out = { added: [], action: [], decide: [], notRec: [] };
   const h = gmHeaders(msg); const from = h.from || ''; const subject = h.subject || ''; const addr = gmAddr(from);
   const meta = { from: addr, fromName: gmFromName(from), subject, date: ymdFromMs(msg.internalDate || Date.now()) };
   onNow && onNow(meta.fromName + ' · ' + subject.slice(0, 50));
@@ -4032,8 +4142,12 @@ async function gmDecide(r, source, meta, ctx, f, msg, n, isSms, out) {
     const dup = findDuplicate(exp) || S.expenses.find((x) => x.invoiceNo && exp.invoiceNo && x.invoiceNo === exp.invoiceNo && normName(x.supplier) === normName(exp.supplier));
     if (dup) return null;
   }
+  // הטבלה של מיכאל ("סוגי הוצאות שכיחות והכרתם במס הכנסה ובמע״מ") היא שקובעת מה נכנס:
+  // סוג שלא מוכר לא במס ולא במע״מ (ארוחות עסקיות, ביטוח בריאות, ביגוד) — לא נכנס
+  const cdef = cat ? catById(cat) : null;
+  if (cdef && cat !== 'other' && !(cdef.it > 0) && !(cdef.vat > 0)) { out.notRec = (out.notRec || []).concat(exp.supplier + ' · ' + cdef.name); return null; }
   // סוג הוצאה לא ברור → לא נכנס לבד; אור מחליט בלחיצה
-  if (!cat) { out.decide.push({ label: exp.supplier + ' · ' + fmtDate(exp.date) + (total ? ' · ' + moneyText(total) : ''), exp, f }); return null; }
+  if (!cat || cat === 'other') { out.decide.push({ label: exp.supplier + ' · ' + fmtDate(exp.date) + (total ? ' · ' + moneyText(total) : ''), exp, f }); return null; }
   return exp;
 }
 async function gmSave(exp, f) {
@@ -4880,6 +4994,9 @@ const A = {
   msPreset: (b) => msPreset(b),
   msGo: () => msGo(),
   msStop: (b) => { if (mailRun && mailRun.running) { mailRun.stop = true; b.disabled = true; b.textContent = 'עוצר אחרי המסמך הנוכחי…'; } },
+  delReceipts: () => delReceiptsSheet(),
+  drAll: (b) => drAll(b),
+  drGo: () => drGo(),
   recOrigin: (b) => { S.recOrigin = b.dataset.v; S.recFilter = 'all'; haptic(); render(); },
   pickMonth: (b) => pickMonth(b),
   buildExport: () => buildExport(),
@@ -5444,19 +5561,21 @@ async function tcImportMail(T) {
       await DB.put('kv', { key: 'mailPurgeDone', value: T.mailPurge });
     }
   }
-  if (!T.mail || !Array.isArray(T.mail.items)) return 0;
+  // קבלות מהמייל + קבלות שאור כבר שלח לרו״ח בצ׳אט (waItems — נשמרות בנפרד כדי שסריקת המייל לא תדרוס אותן)
+  const all = ((T.mail && Array.isArray(T.mail.items)) ? T.mail.items : []).concat(Array.isArray(T.waItems) ? T.waItems : []);
+  if (!all.length) return 0;
   const delDoc = await DB.get('kv', 'mailDeleted'); const deleted = new Set((delDoc && delDoc.value) || []);
   const seenDoc = await DB.get('kv', 'mailImported'); const seen = new Set((seenDoc && seenDoc.value) || []);
   let n = 0; const now = Date.now(); const added = [];
-  for (const it of T.mail.items) {
+  for (const it of all) {
     if (!it || !it.id || !it.date) continue;
     const mid = mailMsgId(it);
-    if (deleted.has(it.id) || (mid && deleted.has('msg:' + mid))) continue;
+    if (deleted.has(it.id) || (mid && (deleted.has('msg:' + mid) || deleted.has('bulk:' + mid)))) continue;
     seen.add(it.id);
     if (S.expenses.some((x) => x.id === it.id || (mid && mailMsgId(x) === mid) || (x.date === it.date && x.total && x.total === it.total && normName(x.supplier) === normName(it.supplier)))) continue;
-    const exp = { id: it.id, origin: it.origin === 'sms' ? 'sms' : 'email', scanDate: T.mail.date || C.todayStr(), supplier: it.supplier || '', total: it.total || 0, vat: it.vat || 0, taxInvoice: !!it.taxInvoice,
+    const exp = { id: it.id, origin: it.origin === 'sms' || it.origin === 'wa' ? it.origin : 'email', scanDate: (it.origin === 'wa' ? T.waChat && T.waChat.through : T.mail && T.mail.date) || C.todayStr(), supplier: it.supplier || '', total: it.total || 0, vat: it.vat || 0, taxInvoice: !!it.taxInvoice,
       categoryId: it.categoryId || '', date: it.date, project: '', allocation: false, cash: false, note: '', invoiceNo: it.invoiceNo || '', files: it.file && it.file.id ? [{ id: it.file.id, type: it.file.type || 'application/pdf', name: it.file.name || 'קבלה', size: 0, thumb: '', pages: 1, remote: true }] : [],
-      auto: { source: 'email', confidence: 1, needsReview: !!(it.auto && it.auto.needsReview), notes: (it.auto && it.auto.notes) || [], currency: 'ILS' }, fromMail: true, createdAt: now, updatedAt: now };
+      auto: { source: it.origin === 'wa' ? 'whatsapp' : 'email', confidence: 1, needsReview: !!(it.auto && it.auto.needsReview), notes: (it.auto && it.auto.notes) || [], currency: 'ILS' }, fromMail: true, createdAt: now, updatedAt: now };
     if (it.sentAt) exp.sentAt = it.sentAt;
     await DB.put('expenses', exp); S.expenses.push(exp); n++; added.push(exp);
   }
@@ -5466,7 +5585,7 @@ async function tcImportMail(T) {
 }
 // בפתיחה: משלים קבלות שחסרות מהקובץ שכבר שמור בטלפון (בלי להוריד כלום)
 async function tcHealMail() {
-  try { const n = await tcImportMail(tcData()); if (n) { recalc(); if (!sheets.length) render(); toast(n + ' קבלות מהמייל נכנסו לאפליקציה', 3600); } return n; } catch (e) { return 0; }
+  try { const n = await tcImportMail(tcData()); await applyBooked(tcData()); if (n) { recalc(); if (!sheets.length) render(); toast(n + ' קבלות מהמייל נכנסו לאפליקציה', 3600); } return n; } catch (e) { return 0; }
 }
 // "בדוק עכשיו": מוריד את הקובץ העדכני מיד (בלי לחכות), מחיל אותו גם אם אין גרסה חדשה, ומשלים קבלות חסרות
 async function tcRefreshNow() {
@@ -5507,6 +5626,7 @@ async function tcApply(T, quiet) {
   if (Object.keys(patch).length) await saveSettings(patch);
   const n = await applyVatFrom();
   const nm = await tcImportMail(T);
+  await applyBooked(T);
   recalc();
   if (quiet) { if (!sheets.length) render(); toast(nm ? nm + ' קבלות חדשות מהמייל נכנסו לאפליקציה' : 'הנתונים עודכנו · נכון ל־' + fmtDate(T.asOf), 3600); return; }
   closeAllSheets(); render();
@@ -5523,6 +5643,127 @@ function tcAssistantLines() {
   const done = tcState(T).done;
   for (const f of T.findings || []) L.push('ממצא [' + (TC_LV[f.level] || TC_LV.check).l + (done[f.id] ? ', טופל' : '') + ']: ' + f.title + ' — ' + f.body + (f.action ? ' מה לעשות: ' + f.action : ''));
   return L;
+}
+
+// ===================== בדיקה מול morning =====================
+// כל הכנסה שאור הכניס — האם יש במורנינג מסמך באותו סכום (עד שקל) וקרוב בתאריך.
+// רק התאמות. מסמכים במורנינג שאין להם הכנסה באפליקציה, או בסכום אחר — לא נוגעים בהם.
+const MM_KIND = { TIR: 'חשבונית מס קבלה', R: 'קבלה', TI: 'חשבונית מס' };
+let mmCache = null;
+function morningData() { const T = tcData(); return T && T.morning && Array.isArray(T.morning.items) && T.morning.items.length ? T.morning : null; }
+function daysApart(a, b) { return Math.abs(Math.round((new Date(a + 'T12:00:00') - new Date(b + 'T12:00:00')) / 864e5)); }
+function morningMatches() {
+  const M = morningData(); if (!M) return null;
+  if (mmCache && mmCache.inc === S.incomes && mmCache.n === S.incomes.length && mmCache.M === M && mmCache.sig === S.incomes.map((i) => i.id + i.gross + i.date).join()) return mmCache.r;
+  const docs = M.items.filter((d) => MM_KIND[d.k] && d.t > 0);
+  const pairs = [];
+  S.incomes.forEach((i) => {
+    docs.forEach((d, j) => {
+      const diff = Math.abs((i.gross || 0) - d.t); if (diff > 100) return;
+      const days = daysApart(i.date, d.d); if (days > 60) return;
+      pairs.push({ i: i.id, j, score: (d.k === 'TI' ? 1000 : 0) + diff * 5 + days });
+    });
+  });
+  pairs.sort((a, b) => a.score - b.score);
+  const usedI = new Set(), usedJ = new Set(), map = {};
+  for (const p of pairs) { if (usedI.has(p.i) || usedJ.has(p.j)) continue; usedI.add(p.i); usedJ.add(p.j); map[p.i] = { st: 'ok', doc: docs[p.j] }; }
+  let ok = 0, none = 0, later = 0;
+  S.incomes.forEach((i) => {
+    if (map[i.id]) { ok++; return; }
+    if (i.date > M.asOf) { map[i.id] = { st: 'later' }; later++; return; }
+    map[i.id] = { st: 'none' }; none++;
+  });
+  const r = { map, ok, none, later, n: S.incomes.length, asOf: M.asOf };
+  mmCache = { inc: S.incomes, n: S.incomes.length, M, sig: S.incomes.map((i) => i.id + i.gross + i.date).join(), r };
+  return r;
+}
+function morningMatchFor(inc) {
+  const R = morningMatches(); if (!R) return null; const m = R.map[inc.id]; if (!m) return null;
+  if (m.st === 'ok') return { st: 'ok', badge: '<span class="mm ok">✓ morning</span>', text: 'במורנינג: ' + MM_KIND[m.doc.k] + ' ' + esc(m.doc.n) + ' מ־' + fmtDate(m.doc.d) + (Math.abs(m.doc.t - inc.gross) > 0 ? ' (' + moneyText(m.doc.t) + ')' : '') };
+  if (m.st === 'later') return { st: 'later', badge: '<span class="mm wait">אחרי ' + fmtDate(R.asOf) + '</span>', text: 'הדוח של morning עד ' + fmtDate(R.asOf) };
+  return { st: 'none', badge: '<span class="mm no">לא נמצא ב־morning</span>', text: 'אין במורנינג מסמך באותו סכום ובאותה תקופה' };
+}
+function morningSummary() {
+  const R = morningMatches(); if (!R || !R.n) return null;
+  const all = R.ok === R.n - R.later;
+  return { all, short: R.ok + '/' + (R.n - R.later) + ' תואמות ל־morning' + (all ? ' ✓' : ''), long: R.ok + ' מתוך ' + (R.n - R.later) + ' ההכנסות מופיעות ב־morning באותו סכום' + (R.later ? ' (' + R.later + ' אחרי ' + fmtDate(R.asOf) + ')' : '') };
+}
+function morningCardHtml() {
+  const R = morningMatches();
+  if (!R) return '<section class="card mmcard"><h2 style="margin:0 0 4px">בדיקה מול morning</h2><p class="small muted" style="margin:0">' + (S.needCode ? 'מחכה לחיבור לעדכונים (הקוד BZ- במסך הבית).' : 'עוד לא הגיעו הנתונים של morning.') + '</p></section>';
+  const bad = S.incomes.filter((i) => R.map[i.id] && R.map[i.id].st === 'none').sort(sortByDateDesc);
+  const all = !bad.length;
+  return '<section class="card mmcard' + (all ? ' ok' : ' warn') + '"><div class="row"><h2 style="margin:0">בדיקה מול morning</h2><span class="mm ' + (all ? 'ok' : 'no') + '">' + R.ok + '/' + (R.n - R.later) + '</span></div>' +
+    '<p class="small muted" style="margin:4px 0 ' + (bad.length ? '8px' : '0') + '">' + (all ? 'כל ההכנסות שהכנסת מופיעות ב־morning באותו סכום. ' : bad.length + (bad.length === 1 ? ' הכנסה לא נמצאה' : ' הכנסות לא נמצאו') + ' ב־morning באותו סכום — כדאי לבדוק שהסכום נכון או שהופקה קבלה. ') + 'הדוח של morning עד ' + fmtDate(R.asOf) + '; מסמכים אחרים במורנינג לא נכנסים לחשבון.</p>' +
+    (bad.length ? '<div class="list">' + bad.slice(0, 6).map(incomeItem).join('') + '</div>' : '') + '</section>';
+}
+
+// ===================== מה כבר אצל הרו״ח (מהיומנים של מיכאל בצ׳אט) =====================
+// כל קבלה באפליקציה שמופיעה ביומן של מיכאל (אותו סכום, תאריך קרוב) — מסומנת "נשלח לרו״ח" כדי שלא תישלח שוב.
+function bookedMatch(e, items) {
+  const t = e.total || 0; if (!t) return null;
+  const inv = String(e.invoiceNo || '').replace(/\D/g, '');
+  let best = null;
+  for (const b of items) {
+    const home = e.categoryId === 'electric' || e.categoryId === 'arnona';
+    if (Math.abs(b.t - t) > 2 && !(home && Math.abs(b.t - Math.round(t * 0.2)) <= 2)) continue;
+    const days = daysApart(e.date, b.d);
+    const refHit = inv.length >= 4 && b.r && (b.r.includes(inv) || inv.includes(b.r));
+    if (days > 6 && !refHit) continue;
+    const sc = (refHit ? 0 : 50) + days;
+    if (!best || sc < best.sc) best = { b, sc };
+  }
+  return best && best.b;
+}
+async function applyBooked(T) {
+  if (!T) return 0; let n = 0;
+  // מה שאור כבר שלח בצ׳אט "סריקת מסמכים" (מהייצוא של הצ׳אט) — מסומן כנשלח, עם התאריך ששלח
+  const sm = T.sentMarks || {};
+  for (const e of S.expenses) { if (sm[e.id] && !e.sentAt) { e.sentAt = sm[e.id]; e.sentVia = 'wa'; await DB.put('expenses', e); n++; } }
+  if (!T.accBooked || !Array.isArray(T.accBooked.items)) return n;
+  const items = T.accBooked.items; const used = new Set();
+  for (const e of S.expenses) {
+    if (e.accBooked) { used.add(e.accBooked.k); continue; }
+    const b = bookedMatch(e, items.filter((x) => !used.has(x.d + x.t + x.r))); if (!b) continue;
+    used.add(b.d + b.t + b.r);
+    e.accBooked = { p: b.p, k: b.d + b.t + b.r };
+    if (!e.sentAt) e.sentAt = b.d;
+    await DB.put('expenses', e); n++;
+  }
+  return n;
+}
+function bookedThrough() { const T = tcData(); return T && T.accBooked ? T.accBooked.through : ''; }
+
+// ===================== מחיקת קבלות שהתוכנה מצאה =====================
+function foundReceipts() { return S.expenses.filter((e) => e.fromMail || expOrigin(e) !== 'scan').sort(sortByDateDesc); }
+function delReceiptsSheet() {
+  const list = foundReceipts();
+  if (!list.length) { toast('אין קבלות שהתוכנה מצאה'); return; }
+  const body = '<p class="small muted" style="margin:0 0 10px">כל הקבלות שהסריקה מצאה מסומנות. מורידים סימון ממה שרוצים להשאיר.</p>' +
+    '<div class="dr-top"><button class="link small" data-a="drAll" data-v="1">לסמן הכול</button><button class="link small" data-a="drAll" data-v="0">לנקות</button></div>' +
+    '<div class="dr-list">' + list.map((e) => '<label class="dr-it"><input type="checkbox" checked value="' + esc(e.id) + '"><span class="dr-t"><b>' + esc(e.supplier || 'קבלה') + '</b><small>' + fmtDate(e.date) + (e.sentAt ? ' · אצל הרו״ח' : '') + '</small></span><span class="num">' + money(e.total, 0) + '</span></label>').join('') + '</div>' +
+    '<button class="btn block danger dr-go" data-a="drGo">' + I.trash + '<span id="drN">מחק ' + list.length + ' קבלות</span></button>';
+  openSheet({ title: 'מחיקת קבלות', body, full: true, left: { label: 'ביטול' } });
+  const el = sheetEl(); if (el) el.addEventListener('change', drCount);
+}
+function drSel() { const el = sheetEl(); return el ? Array.from(el.querySelectorAll('.dr-it input:checked')).map((x) => x.value) : []; }
+function drCount() { const n = drSel().length; const s = document.getElementById('drN'); if (s) s.textContent = n ? 'מחק ' + n + (n === 1 ? ' קבלה' : ' קבלות') : 'לא נבחרו קבלות'; const b = sheetEl() && sheetEl().querySelector('.dr-go'); if (b) b.disabled = !n; }
+function drAll(b) { const el = sheetEl(); if (!el) return; el.querySelectorAll('.dr-it input').forEach((x) => { x.checked = b.dataset.v === '1'; }); drCount(); }
+async function drGo() {
+  const ids = drSel(); if (!ids.length) return;
+  const ok = await confirmBox('למחוק ' + ids.length + (ids.length === 1 ? ' קבלה?' : ' קבלות?'), 'הקבלות והקבצים שלהן יימחקו מהאפליקציה, ואי אפשר לשחזר אותן. אם תסרוק שוב את המייל, מה שמתאים לטבלה של מיכאל יכול להיכנס מחדש.', 'מחק', true);
+  if (!ok) return;
+  const delDoc = await DB.get('kv', 'mailDeleted'); const del = new Set((delDoc && delDoc.value) || []);
+  for (const id of ids) {
+    const e = S.expenses.find((x) => x.id === id); if (!e) continue;
+    // לא יחזרו מהעדכון ברקע; סריקה ידנית של המייל כן יכולה להחזיר אותן
+    del.add(e.id); const mid = mailMsgId(e); if (mid) del.add('bulk:' + mid);
+    for (const f of e.files || []) { try { await DB.del('files', f.id); } catch (er) { /* */ } }
+    try { await DB.del('expenses', id); } catch (er) { /* */ }
+  }
+  await DB.put('kv', { key: 'mailDeleted', value: Array.from(del) });
+  S.expenses = S.expenses.filter((x) => !ids.includes(x.id));
+  recalc(); closeAllSheets(); render(); haptic(); toast(ids.length + (ids.length === 1 ? ' קבלה נמחקה' : ' קבלות נמחקו'), 3200);
 }
 
 // ===================== start =====================
