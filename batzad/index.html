@@ -783,6 +783,15 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .gm-dec{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .gm-dec span{min-width:0;flex:1}
 
+/* ---- ההיגיון של המספר ---- */
+.logic{margin:10px 0 2px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05)}
+.lg-r{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;border-top:1px solid rgba(255,255,255,.07)}
+.lg-r:first-child{border-top:0}
+.lg-r span{min-width:0;flex:1;font-size:14px}
+.lg-r small{display:block;color:var(--mute);font-size:12px;margin-top:1px}
+.lg-r b{white-space:nowrap;font-size:14.5px}
+.lg-r.tot span{font-weight:700}.lg-r.tot b{font-size:16px}
+
 </style>
 </head>
 <body>
@@ -1254,7 +1263,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.19-1031';
+const VERSION = '2026.12.19-1110';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -1769,7 +1778,8 @@ function viewHome() {
   h += '<section class="card vault" aria-label="הפיקדון">' +
     '<div class="lbl">צריך להיות בפיקדון עכשיו ' + qm('deposit') + '</div>' +
     '<button class="big num tgt-edit" data-a="editTarget" aria-label="לשנות את הסכום שצריך להיות בפיקדון">' + money(c.target, 0) + '<span class="balfix">' + I.edit + 'לשנות</span></button>' +
-    '<div class="small muted">' + (c.manual ? 'הסכום שהזנת בעצמך. לפי החישוב יוצא ' + moneyText(c.auto, 0) + '.' : c.fromTc ? 'לפי morning: מע״מ ' + esc(c.vatLabel) + ' + מס הכנסה על ' + c.year + ', פחות מה ששילמת.' : 'מע״מ ומס הכנסה על ' + c.n + (c.n === 1 ? ' ההכנסה' : ' ההכנסות') + ' שהכנסת לאפליקציה ב־' + c.yr + (c.paidMine ? ', פחות ' + moneyText(c.paidMine, 0) + ' ששילמת ורשמת באפליקציה' : '') + '. בלי morning ובלי שום מקור אחר.') + '</div>' +
+    '<div class="small muted">' + (c.manual ? 'הסכום שהזנת בעצמך. לפי החישוב יוצא ' + moneyText(c.auto, 0) + '.' : c.fromTc ? 'לפי morning: מע״מ ' + esc(c.vatLabel) + ' + מס הכנסה על ' + c.year + ', פחות מה ששילמת.' : 'רק לפי ' + c.n + (c.n === 1 ? ' ההכנסה' : ' ההכנסות') + ' שהכנסת לאפליקציה ב־' + c.yr + '.') + '</div>' +
+    (!c.fromTc && !c.manual && c.t ? logicHtml(c) : '') +
 
     '<button class="link small calc-link" data-a="calcInfo">איך זה מחושב ‹</button>' + say +
     (c.target > 0 && !c.manual ? '<div class="vsplit">' + glRingHtml(parts) + '</div>' : '') +
@@ -1805,7 +1815,8 @@ function todoCardHtml() {
   const needN = S.expenses.filter((e) => e.auto && e.auto.needsReview).length;
   if (needN) it('warn', I.receipt, needN + ' קבלות מחכות לסכום', 'הסריקה לא מצאה בהן סכום', 'data-a="goReview"');
   if (!(c.advRate > 0) && S.incomes.length) it('info', I.info, 'להזין את אחוז המקדמות', 'מיכאל קבע לך אחוז. בלעדיו החישוב משוער', 'data-a="settingsTax"');
-  const T = tcData(); let more = 0;
+  // ממצאי בדיקת המס מבוססים על morning — מוצגים כאן רק כשבוחרים לחשב לפי morning
+  const T = calcFromMorning() ? tcData() : null; let more = 0;
   if (T) {
     const open = tcOpen(T).filter((f) => f.level === 'urgent' || f.level === 'important');
     const room = Math.max(2, 5 - items.length);
@@ -1890,13 +1901,39 @@ function incomeItem(inc) {
   return '<button class="item" data-a="openIncome" data-id="' + esc(inc.id) + '"><span class="ic" style="background:' + col + '22;color:' + col + '">' + esc(nm.trim().charAt(0) || '₪') + '</span><span class="mid"><span class="t">' + esc(nm) + '</span><span class="s">' + fmtDate(inc.date) + (inc.project ? ' · ' + esc(inc.project) : '') + (inc.invoiceNo ? ' · חשבונית ' + esc(inc.invoiceNo) : '') + '</span></span><span class="end"><span class="a num">' + money(inc.gross) + '</span><span class="s num">' + incAsideText(inc) + '</span></span></button>';
 }
 
-// כמה לשים בצד מהכנסה אחת: המע״מ שבה + מס הכנסה לפי השיעור הממוצע של השנה
+// ===== החישוב: רק ההכנסות שאור הכניס לאפליקציה בשנה =====
+// מע״מ: החלק של המע״מ בכל הכנסה מאז הרישום כעוסק מורשה (לפני זה — פטור).
+// מס הכנסה: מדרגות המס של השנה על סך ההכנסות לפני מע״מ, פחות נקודות הזיכוי. בלי ניכוי הוצאות ובלי ביטוח לאומי.
+// כל הכנסה נושאת חלק יחסי מהמס.
+function appTax(yr) {
+  yr = yr || +C.todayStr().slice(0, 4);
+  const list = S.incomes.filter((i) => +i.date.slice(0, 4) === yr);
+  let vat = 0, base = 0, gross = 0;
+  list.forEach((i) => { const v = C.incomeVatView(i, S.calc.vatFrom); vat += v.vat || 0; base += v.net || 0; gross += i.gross || 0; });
+  const cps = S.calc.creditPoints; const R = C.ratesFor(yr);
+  const bracketTax = Math.round(C.incomeTaxAnnual(base / 100, yr, 0) * 100);
+  const credits = Math.round(cps * R.creditPointYear * 100);
+  const tax = Math.max(0, bracketTax - credits);
+  return { yr, n: list.length, vat, base, gross, bracketTax, credits, cps, tax, rate: base ? tax / base : 0 };
+}
 function incAside(inc) {
-  const v = C.incomeVatView(inc, S.calc.vatFrom); const y = S.calc.years[+inc.date.slice(0, 4)];
-  const tax = y && y.est ? Math.round(v.net * y.est.effTax) : 0;
-  return { vat: v.vat || 0, tax, exempt: !!v.exempt };
+  const v = C.incomeVatView(inc, S.calc.vatFrom); const t = appTax(+inc.date.slice(0, 4));
+  return { vat: v.vat || 0, tax: Math.round((v.net || 0) * t.rate), exempt: !!v.exempt };
 }
 function incAsideText(inc) { const a = incAside(inc); return 'בצד ' + money(a.vat + a.tax, 0) + (a.exempt ? ' · פטור' : ''); }
+
+// "ההיגיון של המספר" — כל שורה בחישוב, במילים
+function logicHtml(c) {
+  const t = c.t; const vf = S.calc.vatFrom;
+  const row = (k, v, h, cls) => '<div class="lg-r' + (cls ? ' tot' : '') + '"><span>' + k + (h ? '<small>' + h + '</small>' : '') + '</span><b class="num">' + v + '</b></div>';
+  return '<div class="logic">' +
+    row('הכנסות שהכנסת', money(t.gross, 0), t.n + (t.n === 1 ? ' הכנסה' : ' הכנסות') + ' · ' + money(t.base, 0) + ' לפני מע״מ') +
+    row('מע״מ', money(t.vat, 0), vf ? '18% שכלול בכל הכנסה מ־' + fmtDate(vf) + ' (לפני זה — עוסק פטור)' : '18% שכלול בכל הכנסה') +
+    row('מס הכנסה', money(t.tax, 0), 'מדרגות ' + t.yr + ' על ' + money(t.base, 0) + ' = ' + money(t.bracketTax, 0) + ', פחות ' + t.cps + ' נקודות זיכוי (' + money(t.credits, 0) + ')' + (t.tax === 0 && t.bracketTax > 0 ? ' — הנקודות מכסות את כל המס' : '')) +
+    (c.paidMine ? row('פחות מה ששילמת', '−' + money(c.paidMine, 0), 'תשלומים שרשמת באפליקציה') : '') +
+    row('צריך בפיקדון', money(c.target, 0), '', 'tot') +
+    '<p class="tiny muted" style="margin:6px 0 0">בלי ביטוח לאומי (הוראת קבע), בלי morning, בלי ניכוי הוצאות. הדוח השנתי של הרו״ח הוא הקובע.</p></div>';
+}
 
 // ---------- incomes ----------
 function viewIncomes() {
@@ -2033,14 +2070,15 @@ function nextMonthlyScan() { const t = C.todayStr(), m = t.slice(0, 8); if (t <=
 // כמה צריך להיות בפיקדון: אם יש נתונים מ־morning (בדיקת המס) — לפיהם, כי שם כל ההכנסות של השנה.
 // אחרת — לפי ההכנסות שנרשמו באפליקציה. ביטוח לאומי לא בפיקדון (הוראת קבע).
 // מאיפה מחושב הסכום בפיקדון: מההכנסות שרשומות באפליקציה (ברירת מחדל), או מהדוח של morning אם בוחרים בהגדרות
-function calcFromMorning() { return S.settings.calcFrom === 'morning' && !!tcData(); }
+// אור ביקש: הסכום בפיקדון תמיד לפי ההכנסות שהוא מכניס לאפליקציה — אף פעם לא לפי morning
+function calcFromMorning() { return false; }
 // הסכום שצריך בפיקדון — לפי מה שאור ביקש: מע״מ + מס הכנסה רק על ההכנסות שהוא הכניס לאפליקציה השנה.
 // לא morning, לא הדוחות של הרו״ח. יורדים רק תשלומים שאור עצמו רשם באפליקציה (לא אלה שיובאו מהדוחות).
 function payMine(p) { return !/^rep_/.test(p.id || '') && p.source !== 'report'; }
 function depIncomesOnly() {
-  const c = S.calc; const ya = yearAside();
-  const target = Math.max(0, ya.vat + ya.tax - ya.paidMine);
-  return { target, gap: target - c.balance, vatPart: ya.vat, taxPart: ya.tax, fromTc: false, onlyInc: true, paidMine: ya.paidMine, n: ya.n, yr: ya.yr };
+  const c = S.calc; const t = appTax(); const ya = yearAside();
+  const target = Math.max(0, t.vat + t.tax - ya.paidMine);
+  return { target, gap: target - c.balance, vatPart: t.vat, taxPart: t.tax, fromTc: false, onlyInc: true, paidMine: ya.paidMine, n: t.n, yr: t.yr, t };
 }
 function depAuto() {
   const c = S.calc; const T = tcData();
@@ -2199,7 +2237,8 @@ function vatBackData() {
 }
 let vatBackSeen = null;
 function vatBackCardHtml() {
-  if (!S.expenses.length) return '';
+  // "הפיקדון ירד בזכות הקבלות" שייך לחישוב הישן; כשהחישוב רק לפי ההכנסות — לא מציגים
+  if (!S.expenses.length || !calcFromMorning()) return '';
   const d = vatBackData(); const r0 = d.rows[0];
   const first = vatBackSeen == null;
   const inV = r0 ? r0.inVat : 0;
@@ -2370,8 +2409,7 @@ function calcInfoSheet() {
   const c = S.calc;
   const yr = +C.todayStr().slice(0, 4);
   const Y = c.years[yr];
-  const d = depIncomesOnly();
-  const est = (Y && Y.est) || {};
+  const d = depIncomesOnly(); const t = d.t;
   const list = S.incomes.filter((i) => +i.date.slice(0, 4) === yr).slice().sort((a, b) => (a.date < b.date ? 1 : -1));
   let h = '';
   if (calcFromMorning()) h += '<div class="banner">' + I.info + '<div class="bt"><b>כרגע הבית מחושב לפי morning</b>למטה — החישוב רק לפי ההכנסות שהכנסת. אפשר להחליף בהגדרות ← מס הכנסה ומקדמות.</div></div>';
@@ -2379,7 +2417,7 @@ function calcInfoSheet() {
   // ---- הסיכום ----
   h += '<section class="card"><div class="lbl">רק לפי ההכנסות שהכנסת לאפליקציה ב־' + yr + '</div><div class="big num tc-big cx-big">' + money(d.target, 0) + '</div>' +
     cxRow('<span class="dot d-vat"></span> מע״מ בהכנסות', money(d.vatPart, 0), { hint: c.vatFrom ? 'רק על הכנסות מ־' + fmtDate(c.vatFrom) + ' (לפני זה — עוסק פטור)' : '' }) +
-    cxRow('<span class="dot d-tax"></span> מס הכנסה על ההכנסות', money(d.taxPart, 0), { hint: 'שיעור ממוצע ' + pct((est.effTax || 0) * 100) + ' מההכנסה לפני מע״מ' }) +
+    cxRow('<span class="dot d-tax"></span> מס הכנסה על ההכנסות', money(d.taxPart, 0), { hint: 'מדרגות ' + yr + ', אחרי ' + t.cps + ' נקודות זיכוי' }) +
     (d.paidMine ? cxRow('פחות תשלומים שרשמת באפליקציה', '−' + money(d.paidMine, 0)) : '') +
     cxRow('צריך להיות בפיקדון', money(d.target, 0), { cls: 'tot' }) +
     '</section>';
@@ -2393,16 +2431,13 @@ function calcInfoSheet() {
   });
   h += '</section>';
 
-  // ---- איך נקבע שיעור המס ----
-  if (Y) {
-    h += '<section class="card"><h2 style="margin:0 0 4px">איך נקבע שיעור המס</h2><p class="small muted" style="margin:0 0 8px">לפי מדרגות 2026, על הרווח מההכנסות שבאפליקציה.</p>' +
-      cxRow('הכנסות לפני מע״מ', money(Y.turnover, 0)) +
-      cxRow('פחות הוצאות מוכרות', '−' + money(Y.itExp, 0), { hint: 'הקבלות שבאפליקציה' }) +
-      cxRow('רווח עד היום', money(Y.profit, 0), { cls: 'tot' }) +
-      cxRow('רווח שנתי משוער', money(Y.projected, 0), { hint: Y.projSource === 'expected' ? 'לפי ההערכה שהזנת' : 'לפי הקצב עד עכשיו' }) +
-      cxRow('מס שנתי משוער', money(Math.round((est.tax || 0) * 100), 0), { hint: 'אחרי ' + c.creditPoints + ' נקודות זיכוי · שיעור ממוצע ' + pct((est.effTax || 0) * 100) }) +
-      '</section>';
-  }
+  // ---- איך חושב מס ההכנסה ----
+  h += '<section class="card"><h2 style="margin:0 0 4px">איך חושב מס ההכנסה</h2><p class="small muted" style="margin:0 0 8px">מדרגות המס של ' + yr + ' על סך ההכנסות שבאפליקציה, לפני מע״מ. בלי ניכוי הוצאות.</p>' +
+    cxRow('הכנסות לפני מע״מ', money(t.base, 0)) +
+    cxRow('מס לפי המדרגות', money(t.bracketTax, 0), { hint: '10% עד 84,120 ₪, 14% עד 120,720 ₪, 20% עד 228,000 ₪ וכו׳' }) +
+    cxRow('פחות נקודות זיכוי', '−' + money(t.credits, 0), { hint: t.cps + ' נקודות × 2,904 ₪' }) +
+    cxRow('מס הכנסה', money(t.tax, 0), { cls: 'tot', hint: t.tax === 0 && t.bracketTax > 0 ? 'נקודות הזיכוי מכסות את כל המס על הסכום הזה' : 'כל הכנסה נושאת חלק יחסי' }) +
+    '</section>';
   h += '<p class="tiny muted" style="margin:4px 8px 12px">ביטוח לאומי לא נכלל — יורד בהוראת קבע מהעו״ש. תשלומים שיובאו מהדוחות של הרו״ח לא יורדים מהסכום הזה. הדוח השנתי של הרו״ח הוא הקובע.</p>';
   openSheet({ title: 'איך זה מחושב', body: h, full: true, left: { label: 'סגור' } });
 }
@@ -3693,7 +3728,7 @@ async function feedMarkSent(b) {
 // קוראת ממנה ספק / תאריך / סכום / מע״מ, ומכניסה אותה עם הקובץ עצמו. שום דבר לא נשלח ולא משתנה במייל.
 // החיבור: התחברות עם Google (OAuth, הרשאה gmail.readonly בלבד). הטוקן תקף שעה, נשמר רק בטלפון.
 const GMAIL = {
-  clientId: '', // מזהה החיבור מ־Google Cloud (לא סוד). ריק = עוד לא חובר
+  clientId: '214882236856-coi0sr7961qrc975207u5g5glu8egdn4.apps.googleusercontent.com', // מזהה החיבור מ־Google Cloud (פרויקט batzad, לא סוד)
   scope: 'https://www.googleapis.com/auth/gmail.readonly',
   api: 'https://gmail.googleapis.com/gmail/v1/users/me/',
   maxMsgs: 400
@@ -3803,7 +3838,8 @@ function gmailScanSheet(from, to) {
     const body = '<div class="mscan" style="text-align:center"><div class="mhero" aria-hidden="true">' + I.mail + '</div>' +
       '<h2 style="margin:6px 0">חיבור ל־Gmail</h2><p class="muted" style="margin:0 0 14px">כדי לסרוק, האפליקציה צריכה הרשאה לקרוא את המייל שלך (קריאה בלבד — לא שולחת, לא מוחקת ולא משנה כלום). בפעם הראשונה גוגל יבקש ממך לאשר, ואחר כך כל לחיצה סורקת ישר.</p>' +
       '<button class="btn block" data-a="gmConnect" data-from="' + from + '" data-to="' + to + '">' + I.mail + 'התחבר עם Google וסרוק</button>' +
-      '<p class="tiny muted" style="margin:10px 0 0">ההרשאה נשמרת רק בטלפון הזה, לשעה. אפשר לבטל בכל רגע בהגדרות החשבון של גוגל.</p></div>';
+      '<p class="tiny muted" style="margin:10px 0 0">ההרשאה נשמרת רק בטלפון הזה, לשעה. אפשר לבטל בכל רגע בהגדרות החשבון של גוגל.</p>' +
+      '<button class="btn sec block" style="margin-top:14px" data-a="mailPull">' + I.download + 'להביא את תוצאות הסריקה האחרונה של Claude</button></div>';
     openSheet({ title: 'סריקת המייל', body, left: { label: 'ביטול' } });
     return;
   }
@@ -4237,7 +4273,7 @@ function viewSettings() {
   return bannersHtml() +
     '<section class="card"><div class="row"><div>' + LOGO_SVG(56) + '</div><div style="flex:1"><b style="font-size:20px">בצד - עסק אור בכר</b><div class="small muted">גרסה ' + esc(VERSION) + (isStandalone() ? ' · מותקנת ✓' : '') + '</div></div><button class="btn sm" data-a="install">' + I.download + (isStandalone() ? 'מותקנת' : 'הורדה לאייפון') + '</button></div></section>' +
     '<section class="card" style="padding:6px 16px"><div class="list">' +
-    item('settingsTax', 'מס הכנסה ומקדמות', (s.calcFrom === 'morning' ? 'החישוב לפי morning' : 'החישוב לפי ההכנסות') + ' · ' + (c.advRate ? 'מקדמות ' + pct(c.advRate) : 'לא הוגדר אחוז מקדמות'), I.pay) +
+    item('settingsTax', 'מס הכנסה ומקדמות', (c.advRate ? 'מקדמות ' + pct(c.advRate) : 'לא הוגדר אחוז מקדמות'), I.pay) +
     item('settingsBl', 'ביטוח לאומי', s.blInDeposit ? 'נשמר גם בפיקדון' : 'בהוראת קבע מהעו״ש — לא מהפיקדון', I.vault) +
     item('taxCheck', 'בדיקת מס שנתית', S.tax ? 'נכון ל־' + fmtDate(S.tax.asOf) + ' · ' + ((S.tax.findings || []).length) + ' ממצאים' : 'טעינת קוד מ־Claude', I.spark) +
     item('settingsVat', 'מע״מ ודיווח', 'עוסק מורשה' + (s.vatFrom ? ' מ־' + fmtDate(s.vatFrom) : '') + ' · 18% · דיווח ' + (c.freq === 'monthly' ? 'חודשי' : 'דו־חודשי'), I.receipt) +
@@ -4258,12 +4294,7 @@ function viewSettings() {
 
 function settingsTax() {
   const s = S.settings, y = new Date().getFullYear(), Y = S.calc.years[y];
-  const cf = s.calcFrom === 'morning' ? 'morning' : 'incomes';
-  const body = '<div class="field"><span class="flabel">הסכום בפיקדון מחושב לפי</span><div class="seg" role="group" aria-label="מקור החישוב" id="stCalcFrom" data-v="' + cf + '">' +
-    '<button data-a="pickCalcFrom" data-v="incomes" aria-pressed="' + (cf === 'incomes') + '">ההכנסות שרשמתי</button>' +
-    '<button data-a="pickCalcFrom" data-v="morning" aria-pressed="' + (cf === 'morning') + '">הדוח מ־morning</button></div>' +
-    '<div class="hint">ההכנסות: האפליקציה מחשבת מע״מ ומס הכנסה מכל הכנסה שרשמת כאן. morning: לפי הדוח השנתי שנטען בבדיקת המס' + (tcData() ? '' : ' (עוד לא נטען)') + '.</div></div>' +
-    '<div class="field"><label for="stAdv">אחוז מקדמות מס הכנסה (%)</label><input class="input num" id="stAdv" inputmode="decimal" placeholder="לא חובה" value="' + esc(s.advanceRate) + '"><div class="hint">האחוז שקבע לך פקיד השומה — בפנקס המקדמות, באזור האישי באתר רשות המסים, או אצל הרו״ח.' + (Y && Y.recommendedAdvRate ? ' לפי הנתונים שלך, אחוז שמתאים לרווח: <b>' + pct(Y.recommendedAdvRate) + '</b>.' : '') + '</div><button class="btn sec block" data-a="advCalc" data-target="stAdv">' + I.info + 'לא יודע — תחשב לי</button></div>' +
+  const body = '<div class="field"><label for="stAdv">אחוז מקדמות מס הכנסה (%)</label><input class="input num" id="stAdv" inputmode="decimal" placeholder="לא חובה" value="' + esc(s.advanceRate) + '"><div class="hint">האחוז שקבע לך פקיד השומה — בפנקס המקדמות, באזור האישי באתר רשות המסים, או אצל הרו״ח.' + (Y && Y.recommendedAdvRate ? ' לפי הנתונים שלך, אחוז שמתאים לרווח: <b>' + pct(Y.recommendedAdvRate) + '</b>.' : '') + '</div><button class="btn sec block" data-a="advCalc" data-target="stAdv">' + I.info + 'לא יודע — תחשב לי</button></div>' +
     '<div class="field"><label for="stCp">נקודות זיכוי</label><input class="input num" id="stCp" inputmode="decimal" value="' + esc(s.creditPoints) + '"><div class="hint">גבר תושב: 2.25. ילדים, תואר אקדמי, שירות צבאי ועוד מוסיפים נקודות — כדאי לוודא מול הרו״ח. כל נקודה = 2,904 ₪ בשנה.</div></div>' +
     '<div class="field"><label for="stPrior">רווח ' + y + ' שלא הוזן באפליקציה (₪)</label>' + moneyInput('stPrior', (s.priorProfit || {})[y] || '', '0') + '<div class="hint">אם התחלת להשתמש באמצע השנה: הרווח מתחילת השנה עד אז. משפר את חישוב המדרגה.</div></div>' +
     '<div class="field"><label for="stExp">רווח שנתי משוער לפני מס (₪)</label>' + moneyInput('stExp', s.expectedProfitAll || '', 'לא חובה') + '<div class="hint">הכנסות פחות הוצאות בשנה. קובע את מדרגת המס. החישוב לוקח תמיד את הגבוה מבין ההערכה לבין הקצב בפועל — כדי שלא יחסר.</div></div>' +
@@ -4279,8 +4310,7 @@ async function saveTax() {
   markErr('stAdv', bad.adv); markErr('stCp', bad.cp); markErr('stPrior', bad.prior); markErr('stExp', bad.exp);
   if (bad.adv || bad.cp || bad.prior || bad.exp) { toast('יש ערך לא תקין'); return; }
   const pp = Object.assign({}, S.settings.priorProfit); pp[y] = prior / 100;
-  const cfEl = $('#stCalcFrom', el); const calcFrom = cfEl && cfEl.dataset.v === 'morning' ? 'morning' : 'incomes';
-  await saveSettings({ calcFrom, advanceRate: advN === '' ? '' : advN, advanceRateSource: advN !== '' && el._advCalc === advN ? 'calc' : (advN === '' ? '' : (advN === S.settings.advanceRate ? S.settings.advanceRateSource || 'manual' : 'manual')), creditPoints: cpN, priorProfit: pp, expectedProfitAll: exp ? exp / 100 : '' });
+  await saveSettings({ calcFrom: 'incomes', advanceRate: advN === '' ? '' : advN, advanceRateSource: advN !== '' && el._advCalc === advN ? 'calc' : (advN === '' ? '' : (advN === S.settings.advanceRate ? S.settings.advanceRateSource || 'manual' : 'manual')), creditPoints: cpN, priorProfit: pp, expectedProfitAll: exp ? exp / 100 : '' });
   closeSheet(); render(); toast('נשמר');
 }
 function settingsBl() {
@@ -4831,6 +4861,7 @@ const A = {
   resetSettings: () => resetSettings(),
   gmConnect: (b) => { closeAllSheets(); gmAuth({ from: b.dataset.from, to: b.dataset.to }); },
   gmAddDecide: (b) => gmAddDecide(b),
+  mailPull: () => { closeSheet(); setTimeout(() => mailMoveSheet(), 380); },
   pickCalcFrom: (b) => { const el = sheetEl(); if (!el) return; const g = $('#stCalcFrom', el); g.dataset.v = b.dataset.v; $$('[data-a="pickCalcFrom"]', el).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); haptic(); },
   calcInfo: () => calcInfoSheet(),
   install: () => installSheet(),
