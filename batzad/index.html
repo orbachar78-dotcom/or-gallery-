@@ -1095,6 +1095,16 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
     }
     return new RegExp('(' + alts.join('|') + ')', 'i');
   }
+  // כמו kw, אבל רק מילה שלמה (מותרת אות שימוש אחת: ו/ב/ל/מ/ה/ש) — כדי ש"יס" לא יימצא בתוך "כרטיס" ו"פז" בתוך "תשפז"
+  const LET = 'A-Za-z\u05D0-\u05EA0-9';
+  function kwb(words) {
+    const alts = [];
+    for (const w of words) {
+      const n = norm(w);
+      for (const v of [n, rev(n)]) alts.push(v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/"/g, '["\']?').replace(/ /g, '\\s*'));
+    }
+    return new RegExp('(?:^|[^' + LET + '])[ובלמהש]?(' + alts.join('|') + ')(?=[ובלמהש]?(?:[^' + LET + ']|$))', 'i');
+  }
   const K = {
     payable: kw(['סה"כ לתשלום', 'סך הכל לתשלום', 'סכום לתשלום', 'לתשלום', 'סה"כ כולל מע"מ', 'סה"כ כולל', 'סכום כולל', 'Total due', 'Amount due', 'Grand total', 'Total paid', 'Amount paid']),
     total: kw(['סה"כ', 'סך הכל', 'סך הכול', 'Total', 'סכום']),
@@ -1116,7 +1126,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
     [['כביש 6', 'כביש חוצה ישראל', 'דרך ארץ', 'Kvish 6'], 'כביש 6', 'car'],
     [['סלקום', 'Cellcom'], 'סלקום', 'mobile'], [['פלאפון', 'Pelephone'], 'פלאפון', 'mobile'], [['פרטנר', 'Partner'], 'פרטנר', 'mobile'],
     [['גולן טלקום', 'Golan'], 'גולן טלקום', 'mobile'], [['הוט מובייל', 'Hot Mobile'], 'הוט מובייל', 'mobile'], [['רמי לוי תקשורת'], 'רמי לוי תקשורת', 'mobile'], [['012', 'We4G', 'וויקום'], 'וויקום', 'mobile'],
-    [['בזק', 'Bezeq'], 'בזק', 'internet'], [['הוט', 'HOT'], 'הוט', 'internet'], [['yes', 'יס'], 'yes', 'internet'],
+    [['בזק', 'Bezeq'], 'בזק', 'internet'], [['הוט', 'HOT'], 'הוט', 'internet'], [['yes', 'די בי אס'], 'yes', 'internet'],
     [['חברת החשמל', 'חשמל לישראל', 'Israel Electric', 'IEC'], 'חברת החשמל', 'electric'], [['אלקטרה פאוור', 'סלקום אנרגיה', 'פזגז', 'אמישראגז', 'סופרגז'], 'חשמל/גז', 'electric'],
     [['Anthropic', 'Claude'], 'Claude', 'computer'], [['OpenAI', 'ChatGPT'], 'OpenAI', 'computer'], [['Google', 'גוגל'], 'Google', 'computer'],
     [['Apple', 'iCloud', 'אפל'], 'Apple', 'computer'], [['Adobe'], 'Adobe', 'computer'], [['Microsoft'], 'Microsoft', 'computer'], [['Dropbox'], 'Dropbox', 'computer'],
@@ -1131,26 +1141,32 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
     [['עלי אקספרס', 'AliExpress', 'Amazon', 'אמזון', 'eBay'], 'קנייה אונליין', 'equip']
   ];
   const CONTENT_CAT = [
-    [kw(['בנזין', 'סולר', 'דלק', 'ליטר', 'Fuel', 'Petrol', 'Diesel']), 'car'],
-    [kw(['חניה', 'חנייה', 'Parking']), 'parking'],
-    [kw(['טלפון נייד', 'סלולר', 'חבילת גלישה', 'Mobile']), 'mobile'],
-    [kw(['אינטרנט', 'סיבים', 'Internet', 'Fiber']), 'internet'],
-    [kw(['קוט"ש', 'צריכת חשמל', 'חשמל']), 'electric'],
-    [kw(['ביטוח']), 'bizins'],
-    [kw(['רחפן', 'Drone', 'מצלמה', 'Camera', 'עדשה', 'Lens', 'סוללה', 'Battery', 'מחשב', 'Laptop']), 'equip'],
-    [kw(['מנוי', 'Subscription', 'Plan', 'Pro']), 'computer'],
-    [kw(['הנהלת חשבונות', 'ראיית חשבון', 'רואה חשבון']), 'bookkeeping'],
-    [kw(['פרסום', 'קידום', 'Ads', 'Advertising']), 'ads'],
-    [kw(['הדפסה', 'דפוס', 'Print']), 'prints']
+    [kwb(['בנזין', 'סולר', 'דלק', 'ליטר', 'Fuel', 'Petrol', 'Diesel', 'טעינת רכב', 'רכב חשמלי', 'עמדת טעינה', 'טעינה', 'EV charging', 'קוט"ש טעינה']), 'car'],
+    [kwb(['חניה', 'חנייה', 'Parking']), 'parking'],
+    [kwb(['טלפון נייד', 'סלולר', 'חבילת גלישה', 'Mobile']), 'mobile'],
+    [kwb(['אינטרנט', 'סיבים', 'Internet', 'Fiber']), 'internet'],
+    [kwb(['קוט"ש', 'צריכת חשמל', 'חשמל']), 'electric'],
+    [kwb(['ביטוח']), 'bizins'],
+    [kwb(['רחפן', 'Drone', 'מצלמה', 'Camera', 'עדשה', 'Lens', 'סוללה', 'Battery', 'מחשב', 'Laptop']), 'equip'],
+    [kwb(['מנוי', 'Subscription', 'Plan', 'Pro']), 'computer'],
+    [kwb(['הנהלת חשבונות', 'ראיית חשבון', 'רואה חשבון']), 'bookkeeping'],
+    [kwb(['פרסום', 'קידום', 'Ads', 'Advertising']), 'ads'],
+    [kwb(['הדפסה', 'דפוס', 'Print']), 'prints']
   ];
 
   const AMT = /(?:^|[^\d.,])(-?\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|-?\d+\.\d{1,2}|-?\d{1,7})(?![\d])/g;
+  // תאריכים (26.11.2026), שעות (14:26) ויחידות (kW 58.32, 40.12 ליטר, 18%) הם לא סכומי כסף
+  const UNIT_B = /(kwh?|kw\s*\(dc\)|kw\s*\(ac\)|ליטר|ליטרים|ל'|ק"ג|ק'ג|kg|km|ק"מ|%)\s*$/i;
+  const UNIT_A = /^\s*(kwh?|ליטר|ליטרים|ק"ג|kg|km|ק"מ|%)/i;
   function amountsIn(line) {
+    line = String(line).replace(/\d{1,2}[./-]\d{1,2}[./-]\d{2,4}/g, ' ').replace(/\d{4}[./-]\d{1,2}[./-]\d{1,2}/g, ' ').replace(/\b\d{1,2}:\d{2}(:\d{2})?\b/g, ' ');
     const out = []; let m; AMT.lastIndex = 0;
     while ((m = AMT.exec(line))) {
       const raw = m[1]; const v = parseFloat(raw.replace(/,/g, ''));
       if (!Number.isFinite(v)) continue;
       const hasDec = /\.\d{1,2}$/.test(raw) || /,\d{3}/.test(raw);
+      const st = m.index + m[0].length - raw.length;
+      if (UNIT_B.test(line.slice(Math.max(0, st - 12), st)) || UNIT_A.test(line.slice(st + raw.length, st + raw.length + 8))) continue;
       out.push({ v: Math.abs(v), hasDec, raw });
     }
     return out;
@@ -1190,6 +1206,18 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
     return out;
   }
 
+  function triple(lines) {
+    const seen = new Set(), am = [];
+    lines.forEach((l) => amountsIn(l).forEach((x) => { if (x.hasDec && x.v > 0 && !seen.has(x.v)) { seen.add(x.v); am.push(x.v); } }));
+    if (am.length > 60) return null;
+    let best = null;
+    for (const net of am) for (const vat of am) {
+      if (vat >= net) continue; const k = vat / net; if (k < 0.165 || k > 0.185) continue;
+      const tot = Math.round((net + vat) * 100) / 100;
+      if (am.some((v) => Math.abs(v - tot) < 0.011) && (!best || tot > best.total)) best = { total: tot, vat, net };
+    }
+    return best;
+  }
   function parse(text, opts) {
     opts = opts || {};
     const today = opts.today || new Date().toISOString().slice(0, 10);
@@ -1199,7 +1227,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
     const r = { supplier: '', date: '', total: null, vat: null, taxInvoice: false, allocation: false, invoiceNo: '', categoryId: '', currency: 'ILS', confidence: 0, notes: [] };
     // supplier + category
     for (const [names, label, cat] of SUPPLIERS) {
-      if (names.some((n) => { const re = n.length <= 3 && /^[A-Za-z0-9]+$/.test(n) ? new RegExp('\\b' + n + '\\b') : kw([n]); return re.test(all); })) { r.supplier = label; r.categoryId = cat; break; }
+      if (kwb(names).test(all)) { r.supplier = label; r.categoryId = cat; break; }
     }
     if (!r.supplier) {
       const cand = lines.slice(0, 8).find((l) => /[\u0590-\u05FFA-Za-z]{2}/.test(l) && l.length <= 40 && !K.invNo.test(l) && !K.date.test(l) && !K.total.test(l) && !/^\d/.test(l) && !/(עוסק|ח\.?פ|טל|www|@|כתובת|רחוב)/.test(l));
@@ -1211,9 +1239,15 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
     // total
     let tc = lineCandidates(lines, K.payable, K.beforeVat).filter((x) => x.v > 0);
     if (!tc.length) tc = lineCandidates(lines, K.total, K.beforeVat).filter((x) => x.v > 0 && !(x.v === 18 && !x.hasDec));
+    const intOnly = tc.length && !tc.some((x) => x.hasDec);
+    if (!intOnly) tc = tc.filter((x) => x.hasDec);
     let total = null;
     if (tc.length) total = Math.max.apply(null, tc.map((x) => x.v));
-    else {
+    // בדיקה נוספת: שלושה סכומים בקבלה שמסתדרים — לפני מע״מ + מע״מ (17%–18%) = סה״כ.
+    // משמשת כשלא נמצא סכום ליד "סה״כ", או כשמה שנמצא שם הוא רק מספר עגול (שנה, 4 ספרות של כרטיס)
+    const trip = triple(lines);
+    if (trip && (total == null || (intOnly && Math.abs(total - trip.total) > 0.011))) total = trip.total;
+    if (total == null) {
       const allAm = lines.reduce((a, l) => a.concat(amountsIn(l).filter((x) => x.hasDec)), []);
       if (allAm.length) { total = Math.max.apply(null, allAm.map((x) => x.v)); r.notes.push('הסכום זוהה כמספר הגבוה בקבלה — כדאי לוודא'); }
     }
@@ -1222,6 +1256,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
     r.taxInvoice = K.taxInvoice.test(all) || K.vat.test(all);
     const exempt = K.exempt.test(all) && !K.taxInvoice.test(all);
     if (exempt) { r.taxInvoice = false; r.vat = 0; }
+    else if (trip && r.total != null && Math.abs(r.total - trip.total) < 0.011) { r.vat = trip.vat; r.taxInvoice = true; }
     else if (r.total != null) {
       const expected = r.total * 18 / 118;
       const vc = lineCandidates(lines, K.vat, K.beforeVat).filter((x) => !(Math.abs(x.v - 18) < 0.001 && !x.hasDec) && x.v < r.total);
@@ -1237,7 +1272,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
     const ai = lines.findIndex((l) => K.alloc.test(l));
     if (ai >= 0 && /\d{9}/.test(lines[ai] + ' ' + (lines[ai + 1] || ''))) r.allocation = true;
     // invoice number
-    for (const l of lines) { if (!K.invNo.test(l)) continue; const m = l.match(/(\d{3,12})/); if (m && !/\d{1,2}[./-]\d{1,2}[./-]\d{2,4}/.test(m[1])) { r.invoiceNo = m[1]; break; } }
+    for (const l of lines) { if (!K.invNo.test(l)) continue; const m = (l.replace(/\d{1,2}[./-]\d{1,2}[./-]\d{2,4}/g, ' ').match(/\d{3,12}/g) || []).find((x) => !/^(19|20)\d{2}$/.test(x)); if (m) { r.invoiceNo = m; break; } }
     // date — מעדיפים תאריך ליד המילה "תאריך"
     const ds = findDates(t, today);
     if (ds.length) {
@@ -1263,7 +1298,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.19-1110';
+const VERSION = '2026.12.19-1122';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -3792,7 +3827,7 @@ function gmQueries(from, to) {
 // כללים של אור: מה לא נכנס בכלל
 const GM_SKIP = [
   [/shopify/i, 'חנות השופיפיי — עסק נפרד'],
-  [/מכבי|כללית|מאוחדת|לאומית|maccabi|clalit|meuhedet|leumit/i, 'קופת חולים — פרטי'],
+  [/(?:^|[^א-ת])(מכבי|כללית|מאוחדת|לאומית)(?![א-ת])|\b(maccabi|clalit|meuhedet|leumit)\b/i, 'קופת חולים — פרטי'],
   [/steam|playstation|xbox|nintendo|epic ?games|netflix|spotify|disney/i, 'פרטי'],
   [/הצעת מחיר|quotation|proforma|פרופורמה/i, 'הצעת מחיר — לא חשבונית'],
   [/דף חשבון|statement of account|תזכורת לתשלום|payment reminder/i, 'לא חשבונית']
@@ -3800,9 +3835,9 @@ const GM_SKIP = [
 // סוג הוצאה לפי השולח (משלים את הזיהוי מהמסמך)
 const GM_CAT = [
   [/iec\.co\.il|חברת החשמל|חברת חשמל/i, 'electric'], [/בני ברק|bnei-?brak|ארנונה/i, 'arnona'],
-  [/כביש 6|6cn|חוצה צפון|derech|paz|yellow|פז |sonol|סונול|delek|דלק|dor-?alon|דור אלון|ten |hertz|הרץ|קשר רנט|evedge|אי\.?וי\.?אדג|on-?ev|טעינה|charging/i, 'car'],
+  [/כביש 6|6cn|חוצה צפון|derech|paz|yellow|פז |sonol|סונול|delek|דלק|dor-?alon|דור אלון|ten |hertz|הרץ|קשר רנט|kesher rent|evedge|אי\.?וי\.?אדג|on-?ev|טעינה|טעינת|רכב חשמלי|לוגנו|logano|charging/i, 'car'],
   [/מוסך|צמיג|garage|tires?\b/i, 'carfix'], [/pango|פנגו|סנטרל פארק|central ?park|cellopark|סלופארק|חניה|parking/i, 'parking'],
-  [/cellcom|סלקום|pelephone|פלאפון|partner|פרטנר|golan|גולן|הוט מובייל|012 ?mobile|we4g|רמי לוי תקשורת/i, 'mobile'], [/bezeq|בזק|hot\.net|הוט|012\.net|019/i, 'internet'],
+  [/cellcom|סלקום|pelephone|פלאפון|partner|פרטנר|golan|גולן|הוט מובייל|012 ?mobile|we4g|רמי לוי תקשורת/i, 'mobile'], [/bezeq|בזק|hot\.net|(?:^|[^א-ת])הוט(?![א-ת])|012\.net|(?:^|\D)019(?!\d)/i, 'internet'],
   [/anthropic|claude|openai|chatgpt|adobe|microsoft|dropbox|apple|icloud|polycam|canva|google (one|workspace|cloud)|figma|notion/i, 'computer'],
   [/dji/i, 'equip'], [/greeninvoice|morning|חשבונית ירוקה|ezcount|icount/i, 'bookkeeping'], [/hostinger|godaddy|netlify|wix|github|cloudflare/i, 'webhost']
 ];
@@ -3820,7 +3855,19 @@ function gmWalk(part, out) {
   (part.parts || []).forEach((p) => gmWalk(p, out));
   return out;
 }
-function gmFromName(from) { const m = String(from || '').match(/^\s*"?([^"<]+?)"?\s*</); const n = m ? m[1] : String(from || '').split('@')[0]; return n.replace(/\b(no-?reply|noreply|do-?not-?reply|billing|invoices?|receipts?)\b/gi, '').replace(/[|·•]+/g, ' ').trim().slice(0, 40); }
+function gmFromName(from) {
+  const f = String(from || ''); const lt = f.lastIndexOf('<');
+  let n = lt > 0 ? f.slice(0, lt) : f.split('@')[0];
+  n = n.trim().replace(/^"|"$/g, '').replace(/\\"/g, '"');
+  n = n.replace(/\s*(ע\.?מ|ח\.?פ|ע\.?ר)\.?\s*:?\s*\d{6,10}/g, '').replace(/\d{7,}/g, '');
+  return n.replace(/\b(no-?reply|noreply|do-?not-?reply|billing|invoices?|receipts?)\b/gi, '').replace(/[|·•]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+}
+// שולחים שהם רק מערכת סליקה / הפקת חשבוניות — שם העסק האמיתי כתוב בנושא
+const GM_PROC = /^(grow|paypal|tranzila|cardcom|icount|ezcount|morning|green ?invoice|invoice4u|payplus|meshulam|משולם|חשבונית ירוקה|sumit|רווחית|rivhit|easy ?card|pelecard|z-?credit|hyp|יפעת|support|service|info|שירות לקוחות)$/i;
+function gmSupplierFromSubject(subj) {
+  const m = String(subj || '').match(/(?:\sב[-־]\s?|\sמ[-־]\s?|מאת\s|from\s)([^|,\n]{3,60}?)(?:\s+[-–]\s*|\s*$)/i);
+  return m ? m[1].replace(/\s+/g, ' ').trim().slice(0, 40) : '';
+}
 function gmAddr(from) { const m = String(from || '').match(/<([^>]+)>/); return (m ? m[1] : String(from || '')).trim().toLowerCase(); }
 function ymdFromMs(ms) { const d = new Date(+ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 async function gmKnownIds() {
@@ -3955,9 +4002,13 @@ async function gmCheckMessage(msg, m, tok, run, onNow) {
 // הכללים: האם להכניס, באיזה סוג, ומה לבדוק
 async function gmDecide(r, source, meta, ctx, f, msg, n, isSms, out) {
   if (!r) return null;
-  const sup = (r.supplier && r.supplier !== 'קבלה' ? r.supplier : '') || meta.fromName || 'ספק';
+  // מי שלח את המייל הוא הספק — זה יותר אמין ממה שנקרא מתוך ה־PDF
+  const proc = !meta.fromName || GM_PROC.test(meta.fromName.trim()) || meta.from === MAIL.me;
+  const parsedSup = r.supplier && r.supplier !== 'קבלה' ? r.supplier : '';
+  const sup = (proc ? (gmSupplierFromSubject(meta.subject) || parsedSup) : meta.fromName) || parsedSup || meta.fromName || 'ספק';
   const allText = sup + ' ' + ctx;
-  const cat = r.categoryId && r.categoryId !== 'other' ? r.categoryId : gmCategory(allText);
+  const senderCat = meta.from === MAIL.me ? '' : gmCategory(sup + ' ' + meta.fromName + ' ' + meta.from + ' ' + meta.subject);
+  const cat = senderCat || (r.categoryId && r.categoryId !== 'other' ? r.categoryId : gmCategory(allText));
   const foreign = r.currency && r.currency !== 'ILS';
   if (!(r.total > 0) && !foreign) return null;
   bump2(mailRun, 'found');
@@ -4917,7 +4968,7 @@ async function init() {
   window.__batzad = S; window.__batzadOcr = ocrBlob; window.__batzadDB = DB;
   window.__batzadUI = { render, setTab, closeAllSheets, tcCalc, tcAutoRefresh };
   window.__batzadMarkDel = markMailDeleted;
-  window.__batzadDbg = { tcRefreshNow, tcImport, tcData, tcApply };
+  window.__batzadDbg = { tcRefreshNow, tcImport, tcData, tcApply, recognizeFile, processFile };
   await DB.init();
   try { await loadState(); } catch (e) { reportError(e); S.settings = Object.assign({}, DEFAULT_SETTINGS); S.clients = defaultClients(); S.categories = defaultCategories(); recalc(); }
   render();
@@ -4926,6 +4977,7 @@ async function init() {
   setTimeout(() => { tcHealMail().then(() => tcAutoRefresh()); }, 1800);
   // חזרה מההתחברות לגוגל → ממשיכים ישר לסריקה
   const gmBack = gmHandleRedirect();
+  if (gmBack && !gmBack.error) { S.tab = 'receipts'; S.recOrigin = 'acc'; render(); }
   if (gmBack) setTimeout(() => { if (gmBack.error) toast(gmBack.error, 4200); else gmailScanSheet(gmBack.from, gmBack.to); }, 900);
   document.addEventListener('visibilitychange', async () => {
     if (document.hidden) return;
