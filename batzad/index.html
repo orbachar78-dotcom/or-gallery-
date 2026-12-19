@@ -274,10 +274,29 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:4px 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media (min-width:700px){#app{max-width:560px;margin:0 auto}.tabbar{max-width:560px;margin:0 auto;border-radius:24px 24px 0 0}.sheet{max-width:560px;margin:0 auto}}
 
-#splash{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;gap:18px;background:#0A0B0D;transition:opacity .45s ease}
-.splash-name{color:#fff;font-size:20px;font-weight:800;letter-spacing:-.01em;animation:pop .7s .15s cubic-bezier(.2,.9,.3,1.3) both}
-#splash.out{opacity:0;pointer-events:none}
-#splash svg{width:132px;height:132px;border-radius:30px}
+/* פתיחה מכובדת: כספת שנסגרת, השם, קו דק, שם העסק */
+#splash{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;gap:0;background:radial-gradient(120% 80% at 50% 38%,#121a2b 0%,#07090e 58%,#030406 100%);transition:opacity .6s ease,transform .6s ease;overflow:hidden}
+#splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
+.sp-glow{position:absolute;left:50%;top:38%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(circle,rgba(107,146,255,.22),rgba(107,146,255,0) 62%);animation:spGlow 2.4s ease-out both}
+.sp-grid{position:absolute;inset:-20%;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(circle at 50% 40%,#000 0,transparent 55%);-webkit-mask-image:radial-gradient(circle at 50% 40%,#000 0,transparent 55%);animation:spFade 1.6s ease-out both}
+.sp-mark{position:relative;width:176px;height:176px;display:grid;place-items:center;margin-bottom:26px}
+.sp-ring{position:absolute;inset:0;width:176px;height:176px;overflow:visible}
+.sp-ring circle{fill:none;stroke-linecap:round}
+.sp-ring .r1{stroke:rgba(201,214,255,.55);stroke-width:1.2;stroke-dasharray:578;stroke-dashoffset:578;animation:spDraw 1.3s .1s cubic-bezier(.6,.1,.2,1) forwards}
+.sp-ring .r2{stroke:rgba(107,146,255,.35);stroke-width:.8;stroke-dasharray:3 7;transform-origin:100px 100px;animation:spSpin 2.4s cubic-bezier(.3,.7,.2,1) both}
+.sp-ring .ticks line{stroke:rgba(255,255,255,.7);stroke-width:1.6;stroke-linecap:round;opacity:0;animation:spFade .5s .9s ease-out forwards}
+#splash .logo-anim{width:104px;height:104px;border-radius:26px;box-shadow:0 18px 50px -12px rgba(80,120,255,.55),0 0 0 1px rgba(255,255,255,.08);animation:spLogo .9s .25s cubic-bezier(.2,.9,.25,1.15) both}
+.sp-name{color:#fff;font-size:38px;font-weight:800;letter-spacing:.02em;line-height:1;animation:spUp .7s .7s cubic-bezier(.2,.8,.2,1) both}
+.sp-line{width:0;height:1px;margin:16px 0 14px;background:linear-gradient(90deg,transparent,rgba(214,186,120,.95),transparent);animation:spLine .9s 1s cubic-bezier(.6,.1,.2,1) forwards}
+.sp-biz{color:rgba(255,255,255,.86);font-size:15px;font-weight:600;letter-spacing:.01em;animation:spUp .7s 1.1s cubic-bezier(.2,.8,.2,1) both}
+.sp-tag{margin-top:8px;color:rgba(214,186,120,.85);font-size:11.5px;font-weight:600;letter-spacing:.32em;animation:spUp .7s 1.25s cubic-bezier(.2,.8,.2,1) both}
+@keyframes spDraw{to{stroke-dashoffset:0}}
+@keyframes spSpin{from{transform:rotate(-120deg);opacity:0}to{transform:rotate(0);opacity:1}}
+@keyframes spLogo{from{transform:scale(.6) translateY(8px);opacity:0;filter:blur(6px)}to{transform:none;opacity:1;filter:none}}
+@keyframes spUp{from{transform:translateY(10px);opacity:0;letter-spacing:.12em}to{transform:none;opacity:1}}
+@keyframes spLine{to{width:180px}}
+@keyframes spFade{from{opacity:0}to{opacity:1}}
+@keyframes spGlow{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 @keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
 
 /* ---------- scan ---------- */
@@ -821,11 +840,22 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .tsrow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px 12px;border-radius:12px;border:0;background:var(--card2,rgba(127,127,127,.08));color:inherit;font:inherit;text-align:start;cursor:pointer}
 .tsrow span{display:grid;gap:1px;min-width:0}
 .tsrow small{color:var(--muted);font-size:12px}
+.mm.warn{background:rgba(255,166,0,.16);color:#c77800}
+.mmrow{padding:10px 12px;border-radius:14px;background:var(--card2,rgba(127,127,127,.08));margin-top:8px}
+.mmh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.mmh small{color:var(--muted)}
+.mmrow .btns{display:flex;gap:8px;flex-wrap:wrap}
 
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><svg class="logo-anim" viewBox="0 0 512 512"><defs><radialGradient id="dBg" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#232B3F"/><stop offset=".6" stop-color="#0E1118"/><stop offset="1" stop-color="#05060A"/></radialGradient><linearGradient id="dAura" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B86FF"/><stop offset=".33" stop-color="#FF7A4D"/><stop offset=".66" stop-color="#2FD08E"/><stop offset="1" stop-color="#A98BFF"/></linearGradient><linearGradient id="dArm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F6FA"/><stop offset="1" stop-color="#8E97A6"/></linearGradient><radialGradient id="dCoin" cx="38%" cy="32%" r="80%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#DDE2EA"/><stop offset="1" stop-color="#9AA3B2"/></radialGradient><filter id="dGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter><filter id="dSh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="10"/><feOffset dy="14"/><feComponentTransfer><feFuncA type="linear" slope=".55"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="512" height="512" fill="url(#dBg)"/><g class="aura"><circle cx="256" cy="256" r="214" fill="none" stroke="url(#dAura)" stroke-width="10" opacity=".55" filter="url(#dGlow)"/><circle cx="256" cy="256" r="214" fill="none" stroke="url(#dAura)" stroke-width="3" opacity=".9" stroke-dasharray="2 14" stroke-linecap="round"/></g><g class="pulse"><circle cx="256" cy="256" r="150" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/></g><g class="drone" filter="url(#dSh)"><line x1="256" y1="256" x2="134" y2="134" stroke="url(#dArm)" stroke-width="30" stroke-linecap="round"/><line x1="256" y1="256" x2="378" y2="134" stroke="url(#dArm)" stroke-width="30" stroke-linecap="round"/><line x1="256" y1="256" x2="134" y2="378" stroke="url(#dArm)" stroke-width="30" stroke-linecap="round"/><line x1="256" y1="256" x2="378" y2="378" stroke="url(#dArm)" stroke-width="30" stroke-linecap="round"/><g class="rotor rotor-tl"><circle cx="134" cy="134" r="80" fill="#FF7A4D" fill-opacity=".16"/><circle cx="134" cy="134" r="80" fill="none" stroke="#FF7A4D" stroke-width="9"/><circle cx="134" cy="134" r="69" fill="none" stroke="#FFB08F" stroke-opacity=".7" stroke-width="2"/><g class="prop" style="transform-origin:134px 134px"><rect x="72" y="127" width="124" height="14" rx="7" fill="#fff" fill-opacity=".92"/><rect x="72" y="127" width="124" height="14" rx="7" fill="#fff" fill-opacity=".35" transform="rotate(90 134 134)"/></g><circle cx="134" cy="134" r="13" fill="#FF7A4D"/><circle cx="134" cy="134" r="5" fill="#fff"/></g><g class="rotor rotor-tr"><circle cx="378" cy="134" r="80" fill="#5B86FF" fill-opacity=".16"/><circle cx="378" cy="134" r="80" fill="none" stroke="#5B86FF" stroke-width="9"/><circle cx="378" cy="134" r="69" fill="none" stroke="#A9C1FF" stroke-opacity=".7" stroke-width="2"/><g class="prop" style="transform-origin:378px 134px"><rect x="316" y="127" width="124" height="14" rx="7" fill="#fff" fill-opacity=".92"/><rect x="316" y="127" width="124" height="14" rx="7" fill="#fff" fill-opacity=".35" transform="rotate(90 378 134)"/></g><circle cx="378" cy="134" r="13" fill="#5B86FF"/><circle cx="378" cy="134" r="5" fill="#fff"/></g><g class="rotor rotor-bl"><circle cx="134" cy="378" r="80" fill="#2FD08E" fill-opacity=".16"/><circle cx="134" cy="378" r="80" fill="none" stroke="#2FD08E" stroke-width="9"/><circle cx="134" cy="378" r="69" fill="none" stroke="#9AF0C9" stroke-opacity=".7" stroke-width="2"/><g class="prop" style="transform-origin:134px 378px"><rect x="72" y="371" width="124" height="14" rx="7" fill="#fff" fill-opacity=".92"/><rect x="72" y="371" width="124" height="14" rx="7" fill="#fff" fill-opacity=".35" transform="rotate(90 134 378)"/></g><circle cx="134" cy="378" r="13" fill="#2FD08E"/><circle cx="134" cy="378" r="5" fill="#fff"/></g><g class="rotor rotor-br"><circle cx="378" cy="378" r="80" fill="#A98BFF" fill-opacity=".16"/><circle cx="378" cy="378" r="80" fill="none" stroke="#A98BFF" stroke-width="9"/><circle cx="378" cy="378" r="69" fill="none" stroke="#D9CCFF" stroke-opacity=".7" stroke-width="2"/><g class="prop" style="transform-origin:378px 378px"><rect x="316" y="371" width="124" height="14" rx="7" fill="#fff" fill-opacity=".92"/><rect x="316" y="371" width="124" height="14" rx="7" fill="#fff" fill-opacity=".35" transform="rotate(90 378 378)"/></g><circle cx="378" cy="378" r="13" fill="#A98BFF"/><circle cx="378" cy="378" r="5" fill="#fff"/></g><circle cx="256" cy="256" r="74" fill="#3A404A"/><circle cx="256" cy="250" r="72" fill="url(#dCoin)"/><circle cx="256" cy="250" r="72" fill="none" stroke="#6E7785" stroke-opacity=".45" stroke-width="6" stroke-dasharray="2 5"/><circle cx="256" cy="250" r="58" fill="none" stroke="#0E1116" stroke-opacity=".12" stroke-width="2"/><g transform="translate(210 210) scale(0.78)" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#fff" stroke-opacity=".9" stroke-width="13" transform="translate(1.5 2)"><path d="M12 96 V30 Q12 10 32 10 H52 Q72 10 72 30 V72"/><path d="M104 4 V70 Q104 90 84 90 H64 Q44 90 44 70 V28"/></g><g stroke="#4F5866" stroke-width="13"><path d="M12 96 V30 Q12 10 32 10 H52 Q72 10 72 30 V72"/><path d="M104 4 V70 Q104 90 84 90 H64 Q44 90 44 70 V28"/></g></g><circle class="led" cx="256" cy="186" r="6" fill="#2FD08E"/></g></svg><div class="splash-name">בצד - עסק אור בכר</div></div>
+<div id="splash" aria-hidden="true"><div class="sp-glow"></div><div class="sp-grid"></div>
+<div class="sp-mark"><svg class="sp-ring" viewBox="0 0 200 200"><circle class="r1" cx="100" cy="100" r="92"/><circle class="r2" cx="100" cy="100" r="80"/><g class="ticks">
+<line x1="100" y1="4" x2="100" y2="14"/><line x1="196" y1="100" x2="186" y2="100"/><line x1="100" y1="196" x2="100" y2="186"/><line x1="4" y1="100" x2="14" y2="100"/></g></svg>
+<svg class="logo-anim" viewBox="0 0 512 512"><defs><radialGradient id="dBg" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#232B3F"/><stop offset=".6" stop-color="#0E1118"/><stop offset="1" stop-color="#05060A"/></radialGradient><linearGradient id="dAura" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B86FF"/><stop offset=".33" stop-color="#FF7A4D"/><stop offset=".66" stop-color="#2FD08E"/><stop offset="1" stop-color="#A98BFF"/></linearGradient><linearGradient id="dArm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F6FA"/><stop offset="1" stop-color="#8E97A6"/></linearGradient><radialGradient id="dCoin" cx="38%" cy="32%" r="80%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#DDE2EA"/><stop offset="1" stop-color="#9AA3B2"/></radialGradient><filter id="dGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter><filter id="dSh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="10"/><feOffset dy="14"/><feComponentTransfer><feFuncA type="linear" slope=".55"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="512" height="512" fill="url(#dBg)"/><g class="aura"><circle cx="256" cy="256" r="214" fill="none" stroke="url(#dAura)" stroke-width="10" opacity=".55" filter="url(#dGlow)"/><circle cx="256" cy="256" r="214" fill="none" stroke="url(#dAura)" stroke-width="3" opacity=".9" stroke-dasharray="2 14" stroke-linecap="round"/></g><g class="pulse"><circle cx="256" cy="256" r="150" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/></g><g class="drone" filter="url(#dSh)"><line x1="256" y1="256" x2="134" y2="134" stroke="url(#dArm)" stroke-width="30" stroke-linecap="round"/><line x1="256" y1="256" x2="378" y2="134" stroke="url(#dArm)" stroke-width="30" stroke-linecap="round"/><line x1="256" y1="256" x2="134" y2="378" stroke="url(#dArm)" stroke-width="30" stroke-linecap="round"/><line x1="256" y1="256" x2="378" y2="378" stroke="url(#dArm)" stroke-width="30" stroke-linecap="round"/><g class="rotor rotor-tl"><circle cx="134" cy="134" r="80" fill="#FF7A4D" fill-opacity=".16"/><circle cx="134" cy="134" r="80" fill="none" stroke="#FF7A4D" stroke-width="9"/><circle cx="134" cy="134" r="69" fill="none" stroke="#FFB08F" stroke-opacity=".7" stroke-width="2"/><g class="prop" style="transform-origin:134px 134px"><rect x="72" y="127" width="124" height="14" rx="7" fill="#fff" fill-opacity=".92"/><rect x="72" y="127" width="124" height="14" rx="7" fill="#fff" fill-opacity=".35" transform="rotate(90 134 134)"/></g><circle cx="134" cy="134" r="13" fill="#FF7A4D"/><circle cx="134" cy="134" r="5" fill="#fff"/></g><g class="rotor rotor-tr"><circle cx="378" cy="134" r="80" fill="#5B86FF" fill-opacity=".16"/><circle cx="378" cy="134" r="80" fill="none" stroke="#5B86FF" stroke-width="9"/><circle cx="378" cy="134" r="69" fill="none" stroke="#A9C1FF" stroke-opacity=".7" stroke-width="2"/><g class="prop" style="transform-origin:378px 134px"><rect x="316" y="127" width="124" height="14" rx="7" fill="#fff" fill-opacity=".92"/><rect x="316" y="127" width="124" height="14" rx="7" fill="#fff" fill-opacity=".35" transform="rotate(90 378 134)"/></g><circle cx="378" cy="134" r="13" fill="#5B86FF"/><circle cx="378" cy="134" r="5" fill="#fff"/></g><g class="rotor rotor-bl"><circle cx="134" cy="378" r="80" fill="#2FD08E" fill-opacity=".16"/><circle cx="134" cy="378" r="80" fill="none" stroke="#2FD08E" stroke-width="9"/><circle cx="134" cy="378" r="69" fill="none" stroke="#9AF0C9" stroke-opacity=".7" stroke-width="2"/><g class="prop" style="transform-origin:134px 378px"><rect x="72" y="371" width="124" height="14" rx="7" fill="#fff" fill-opacity=".92"/><rect x="72" y="371" width="124" height="14" rx="7" fill="#fff" fill-opacity=".35" transform="rotate(90 134 378)"/></g><circle cx="134" cy="378" r="13" fill="#2FD08E"/><circle cx="134" cy="378" r="5" fill="#fff"/></g><g class="rotor rotor-br"><circle cx="378" cy="378" r="80" fill="#A98BFF" fill-opacity=".16"/><circle cx="378" cy="378" r="80" fill="none" stroke="#A98BFF" stroke-width="9"/><circle cx="378" cy="378" r="69" fill="none" stroke="#D9CCFF" stroke-opacity=".7" stroke-width="2"/><g class="prop" style="transform-origin:378px 378px"><rect x="316" y="371" width="124" height="14" rx="7" fill="#fff" fill-opacity=".92"/><rect x="316" y="371" width="124" height="14" rx="7" fill="#fff" fill-opacity=".35" transform="rotate(90 378 378)"/></g><circle cx="378" cy="378" r="13" fill="#A98BFF"/><circle cx="378" cy="378" r="5" fill="#fff"/></g><circle cx="256" cy="256" r="74" fill="#3A404A"/><circle cx="256" cy="250" r="72" fill="url(#dCoin)"/><circle cx="256" cy="250" r="72" fill="none" stroke="#6E7785" stroke-opacity=".45" stroke-width="6" stroke-dasharray="2 5"/><circle cx="256" cy="250" r="58" fill="none" stroke="#0E1116" stroke-opacity=".12" stroke-width="2"/><g transform="translate(210 210) scale(0.78)" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#fff" stroke-opacity=".9" stroke-width="13" transform="translate(1.5 2)"><path d="M12 96 V30 Q12 10 32 10 H52 Q72 10 72 30 V72"/><path d="M104 4 V70 Q104 90 84 90 H64 Q44 90 44 70 V28"/></g><g stroke="#4F5866" stroke-width="13"><path d="M12 96 V30 Q12 10 32 10 H52 Q72 10 72 30 V72"/><path d="M104 4 V70 Q104 90 84 90 H64 Q44 90 44 70 V28"/></g></g><circle class="led" cx="256" cy="186" r="6" fill="#2FD08E"/></g></svg></div>
+<div class="sp-name">בצד</div><div class="sp-line"></div>
+<div class="sp-biz">אור פתרונות דיגיטליים וצילום</div>
+<div class="sp-tag">מע״מ · מס הכנסה · פיקדון</div></div>
 <div id="app" aria-live="off"></div>
 <nav class="tabbar" id="tabbar" aria-label="ניווט ראשי"></nav>
 <noscript><p style="padding:40px;color:#fff">צריך להפעיל JavaScript.</p></noscript>
@@ -901,6 +931,8 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
   // opts.vatFrom: התאריך שממנו העסק עוסק מורשה. לפניו (עוסק פטור) אין קיזוז מע״מ תשומות.
   function expenseCalc(e, cat, opts) {
     const R = ratesFor(+e.date.slice(0, 4));
+    // סכום שמחכה לבדיקה (לא ודאי / חסר) — לא נכנס לחישוב עד שאור מאשר
+    if (e.auto && e.auto.needsReview) return { net: 0, vatOnInvoice: 0, inputVat: 0, cost: 0, itRec: 0, reason: 'מחכה לבדיקת סכום' };
     const vatPct = cat ? cat.vat : 0, itPct = cat ? cat.it : 0;
     const vatOnInvoice = e.taxInvoice ? Math.max(0, Math.min(e.vat || 0, e.total)) : 0;
     const net = e.total - vatOnInvoice;
@@ -1149,26 +1181,29 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
     ils: /(₪|ש"ח|ILS|NIS|שקל)/i
   };
   // ספקים מוכרים → [שם תצוגה, קטגוריה]
+  // ספק אמיתי → [שמות, שם תצוגה, קטגוריה]. קבוצה עם שם תצוגה '' היא מילות מפתח כלליות: נותנת רק קטגוריה, לא שם ספק.
+  // ראשונה: הוצאות פרטיות שהרו״ח לא מכיר (כושר, ספא, מספרה) — כדי ש"קפה" בחדר כושר לא יהפוך את זה לארוחה
   const SUPPLIERS = [
+    [['אימון כושר', 'חדר כושר', 'מכון כושר', 'כושר', 'פילאטיס', 'יוגה', 'קרוספיט', 'CrossFit', 'Gym', 'Fitness', 'הולמס פלייס', 'Holmes Place', 'גו אקטיב', 'Go Active', 'ספורטן', 'בריכה', 'ספא', 'מספרה', 'קוסמטיקה', 'מניקור', 'פדיקור'], '', 'personal'],
     [['פז', 'Paz', 'פזומט', 'יילו', 'Yellow'], 'פז', 'car'], [['סונול', 'Sonol'], 'סונול', 'car'], [['דלק', 'Delek', 'מנטה'], 'דלק', 'car'],
     [['דור אלון', 'Dor Alon', 'אלונית'], 'דור אלון', 'car'], [['תן דלק', 'Ten'], 'תן', 'car'], [['סדש'], 'סד״ש', 'car'],
-    [['פנגו', 'Pango'], 'פנגו', 'parking'], [['סלופארק', 'Cellopark'], 'סלופארק', 'parking'], [['אחוזות החוף', 'חניון'], 'חניה', 'parking'],
+    [['פנגו', 'Pango'], 'פנגו', 'parking'], [['סלופארק', 'Cellopark'], 'סלופארק', 'parking'], [['אחוזות החוף'], 'אחוזות החוף', 'parking'], [['חניון'], '', 'parking'],
     [['כביש 6', 'כביש חוצה ישראל', 'דרך ארץ', 'Kvish 6'], 'כביש 6', 'car'],
     [['סלקום', 'Cellcom'], 'סלקום', 'mobile'], [['פלאפון', 'Pelephone'], 'פלאפון', 'mobile'], [['פרטנר', 'Partner'], 'פרטנר', 'mobile'],
     [['גולן טלקום', 'Golan'], 'גולן טלקום', 'mobile'], [['הוט מובייל', 'Hot Mobile'], 'הוט מובייל', 'mobile'], [['רמי לוי תקשורת'], 'רמי לוי תקשורת', 'mobile'], [['012', 'We4G', 'וויקום'], 'וויקום', 'mobile'],
     [['בזק', 'Bezeq'], 'בזק', 'internet'], [['הוט', 'HOT'], 'הוט', 'internet'], [['yes', 'די בי אס'], 'yes', 'internet'],
-    [['חברת החשמל', 'חשמל לישראל', 'Israel Electric', 'IEC'], 'חברת החשמל', 'electric'], [['אלקטרה פאוור', 'סלקום אנרגיה', 'פזגז', 'אמישראגז', 'סופרגז'], 'חשמל/גז', 'electric'],
+    [['חברת החשמל', 'חשמל לישראל', 'Israel Electric', 'IEC'], 'חברת החשמל', 'electric'], [['אלקטרה פאוור', 'סלקום אנרגיה', 'פזגז', 'אמישראגז', 'סופרגז'], '', 'electric'],
     [['Anthropic', 'Claude'], 'Claude', 'computer'], [['OpenAI', 'ChatGPT'], 'OpenAI', 'computer'], [['Google', 'גוגל'], 'Google', 'computer'],
     [['Apple', 'iCloud', 'אפל'], 'Apple', 'computer'], [['Adobe'], 'Adobe', 'computer'], [['Microsoft'], 'Microsoft', 'computer'], [['Dropbox'], 'Dropbox', 'computer'],
     [['Spotify', 'ספוטיפיי'], 'Spotify', 'other'], [['Netflix', 'נטפליקס'], 'Netflix', 'other'],
     [['DJI', 'די ג\'י איי'], 'DJI', 'equip'], [['KSP', 'קיי אס פי'], 'KSP', 'equip'], [['Ivory', 'אייבורי'], 'Ivory', 'equip'], [['באג', 'Bug'], 'באג', 'equip'],
     [['מורנינג', 'Morning', 'Green Invoice', 'חשבונית ירוקה'], 'מורנינג', 'bookkeeping'], [['iCount', 'אייקאונט'], 'iCount', 'bookkeeping'],
-    [['ביטוח', 'הפניקס', 'מגדל', 'הראל', 'כלל ביטוח', 'מנורה', 'איילון', 'ביטוח ישיר', 'AIG'], 'ביטוח', 'bizins'],
-    [['מוסך', 'צמיגים', 'פנצ\'ריה', 'טסט'], 'מוסך', 'carfix'],
-    [['וולט', 'Wolt', 'תן ביס', '10bis', 'מסעדה', 'קפה'], 'אוכל', 'meals'],
-    [['גט טקסי', 'Gett', 'Yango', 'יאנגו', 'מונית'], 'מונית', 'taxi'],
-    [['דואר ישראל', 'שליחויות', 'Shipping', 'UPS', 'DHL', 'FedEx'], 'משלוחים', 'shipping'],
-    [['עלי אקספרס', 'AliExpress', 'Amazon', 'אמזון', 'eBay'], 'קנייה אונליין', 'equip']
+    [['ביטוח', 'הפניקס', 'מגדל', 'הראל', 'כלל ביטוח', 'מנורה', 'איילון', 'ביטוח ישיר', 'AIG'], '', 'bizins'],
+    [['מוסך', 'צמיגים', 'פנצ\'ריה', 'טסט'], '', 'carfix'],
+    [['וולט', 'Wolt'], 'וולט', 'meals'], [['תן ביס', '10bis'], 'תן ביס', 'meals'], [['מסעדה', 'קפה'], '', 'meals'],
+    [['גט טקסי', 'Gett'], 'גט', 'taxi'], [['Yango', 'יאנגו'], 'יאנגו', 'taxi'], [['מונית'], '', 'taxi'],
+    [['דואר ישראל'], 'דואר ישראל', 'shipping'], [['UPS', 'DHL', 'FedEx'], '', 'shipping'], [['שליחויות', 'Shipping'], '', 'shipping'],
+    [['עלי אקספרס', 'AliExpress'], 'AliExpress', 'equip'], [['Amazon', 'אמזון'], 'Amazon', 'equip'], [['eBay'], 'eBay', 'equip']
   ];
   const CONTENT_CAT = [
     [kwb(['בנזין', 'סולר', 'דלק', 'ליטר', 'Fuel', 'Petrol', 'Diesel', 'טעינת רכב', 'רכב חשמלי', 'עמדת טעינה', 'טעינה', 'EV charging', 'קוט"ש טעינה']), 'car'],
@@ -1257,9 +1292,10 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
     const r = { supplier: '', date: '', total: null, vat: null, taxInvoice: false, allocation: false, invoiceNo: '', categoryId: '', currency: 'ILS', confidence: 0, notes: [] };
     // supplier + category
     for (const [names, label, cat] of SUPPLIERS) {
-      if (kwb(names).test(all)) { r.supplier = label; r.categoryId = cat; break; }
+      if (kwb(names).test(all)) { if (label) r.supplier = label; r.categoryId = cat; break; }
     }
     if (!r.supplier) {
+      // שם העסק — מהשורות הראשונות של הקבלה (לא מילת קטגוריה)
       const cand = lines.slice(0, 8).find((l) => /[\u0590-\u05FFA-Za-z]{2}/.test(l) && l.length <= 40 && !K.invNo.test(l) && !K.date.test(l) && !K.total.test(l) && !/^\d/.test(l) && !/(עוסק|ח\.?פ|טל|www|@|כתובת|רחוב)/.test(l));
       if (cand) r.supplier = cand.replace(/[|:*#]+/g, ' ').trim().slice(0, 30);
     }
@@ -1282,6 +1318,13 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
       if (allAm.length) { total = Math.max.apply(null, allAm.map((x) => x.v)); r.notes.push('הסכום זוהה כמספר הגבוה בקבלה — כדאי לוודא'); }
     }
     if (total != null && total > 0 && total < 10000000) r.total = Math.round(total * 100) / 100;
+    // ודאות: הסכום בטוח רק אם לפני מע״מ + מע״מ = סה״כ, או שהוא מופיע עם אגורות לפחות פעמיים במסמך.
+    // מספר בלי אגורות (למשל כשה־PDF "בולע" ספרות ונקודות) — לא בטוח, ואז קוראים את התמונה של הדף.
+    if (r.total != null) {
+      const decs = lines.reduce((a, l) => a.concat(amountsIn(l).filter((x) => x.hasDec).map((x) => x.v)), []);
+      const times = decs.filter((v) => Math.abs(v - r.total) < 0.011).length;
+      r.sure = !!(trip && Math.abs(trip.total - r.total) < 0.011) || times >= 2;
+    } else r.sure = false;
     // VAT
     r.taxInvoice = K.taxInvoice.test(all) || K.vat.test(all);
     const exempt = K.exempt.test(all) && !K.taxInvoice.test(all);
@@ -1328,7 +1371,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.19-1605';
+const VERSION = '2026.12.19-1703';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -1399,13 +1442,14 @@ function defaultCategories() {
   const T = (id, name, it, vat, note, src, rule) => ({ id, name, it, vat, note: note || '', src: src || ACC, rule: rule || '' });
   return [
     T('car', 'דלק + הוצאות רכב', 45, 200 / 3, 'רכב פרטי: 45% למס לפי תקנות הוצאות רכב, ⅔ מע״מ', ACC + ' + ' + REG),
+    T('carrent', 'השכרת רכב', 45, 0, 'מיכאל לא מקזז מע״מ על השכרת רכב (כך ביומן 9-10: הרץ, מע״מ 0)', ACC + ' + היומנים'),
     T('carfix', 'תיקוני רכב', 45, 200 / 3, 'לפי התקנות ולא לפי השימוש בפועל', ACC + ' + ' + REG),
     T('parking', 'חניה', 100, 200 / 3, 'מע״מ בהתאם לשימוש (רכב פרטי ⅔)', ACC),
     T('mobile', 'טלפון נייד', 50, 66, 'מס: לא מוכר החלק הפרטי — 50% או 105 ₪ לחודש, הנמוך', ACC + ' + ' + REG, 'phone'),
     T('bizphone', 'טלפון בעסק', 100, 100),
     T('internet', 'אינטרנט', 100, 100),
-    T('electric', 'חשמל (בית עם פינת עבודה)', 20, 20, 'מיכאל מכיר 20% מחשבון החשמל של הבית — כך רשום ביומנים שלו', ACC + ' + היומנים'),
-    T('arnona', 'ארנונה (בית עם פינת עבודה)', 20, 0, 'מיכאל מכיר 20% מהארנונה של הבית, בלי מע״מ — כך רשום ביומנים שלו', ACC + ' + היומנים'),
+    T('electric', 'חשמל — 20% מוכר', 20, 20, 'מיכאל מכיר 20% מהחשבון ו־20% מהמע״מ שבו — כך רשום ביומנים שלו', ACC + ' + היומנים'),
+    T('arnona', 'ארנונה — 20% מוכר', 20, 0, 'מיכאל מכיר 20% מהארנונה, בלי מע״מ — כך רשום ביומנים שלו', ACC + ' + היומנים'),
     T('office', 'אחזקת משרד', 100, 100),
     T('officerent', 'שכירות משרד', 100, 100),
     T('storage', 'שכירות מחסן', 100, 100),
@@ -1426,7 +1470,7 @@ function defaultCategories() {
     T('legal', 'משפטיות', 100, 100),
     T('training', 'השתלמות מקצועית', 100, 100),
     T('books', 'ספרות מקצועית', 100, 100),
-    T('coaching', 'אימון עסקי', 100, 100),
+    T('coaching', 'אימון עסקי (ייעוץ לעסק — לא אימון כושר)', 100, 100),
     T('taxi', 'נסיעות במונית', 100, 100),
     T('goods', 'קניות סחורה', 100, 100),
     T('agents', 'עמלות לסוכנים', 100, 100),
@@ -1439,6 +1483,7 @@ function defaultCategories() {
     T('clothing', 'ביגוד מקצועי', 0, 0, 'תלוי באופי העסק — רק ביגוד עם שם העסק. ברירת מחדל: לא מוכר'),
     T('meals', 'ארוחות עסקיות', 0, 0, 'לא מוכר (למעט אירוח ספק/לקוח מחו״ל)'),
     T('healthins', 'ביטוח בריאות', 0, 0, 'לא מוכר'),
+    T('personal', 'פרטי — כושר, ספא, מספרה', 0, 0, 'לא מוכר — הוצאה פרטית, לא בטבלה של מיכאל. לא נכנס לחישוב ולא נשלח לרו״ח', 'פרטי'),
     T('other', 'אחר (לא מסווג)', 0, 0, 'לא נכלל בחישוב עד שתסווג', 'שמרני')
   ];
 }
@@ -1638,7 +1683,7 @@ async function unifyClients() {
 function mergeCategories(saved) {
   // עדכון חד־פעמי: חשמל וארנונה של הבית — 20% (כמו ביומנים של מיכאל), אם לא שונו ידנית
   const D = {}; defaultCategories().forEach((c) => { D[c.id] = c; });
-  saved = saved.map((c) => ((c.id === 'electric' && c.it === 100 && c.vat === 100) || (c.id === 'arnona' && c.it === 100 && c.vat === 0) ? Object.assign({}, c, { it: D[c.id].it, vat: D[c.id].vat, name: D[c.id].name, note: D[c.id].note }) : c));
+  saved = saved.map((c) => ((c.id === 'electric' && c.it === 100 && c.vat === 100) || (c.id === 'arnona' && c.it === 100 && c.vat === 0) || ((c.id === 'electric' || c.id === 'arnona') && /בית/.test(c.name + (c.note || ''))) ? Object.assign({}, c, { it: D[c.id].it, vat: D[c.id].vat, name: D[c.id].name, note: D[c.id].note }) : c));
   const ids = new Set(saved.map((c) => c.id));
   return saved.concat(defaultCategories().filter((c) => !ids.has(c.id)));
 }
@@ -1656,6 +1701,7 @@ async function removeRec(store, id) { S[store] = S[store].filter((x) => x.id !==
 function clientById(id) { return S.clients.find((c) => c.id === id); }
 function clientByName(n) { const k = normName(n); return k ? S.clients.find((c) => normName(c.name) === k) : null; }
 function catById(id) { return S.categories.find((c) => c.id === id); }
+function notRecognized(e) { const c = catById(e.categoryId); return !!c && c.id !== 'other' && !(c.it > 0) && !(c.vat > 0); }
 function clientName(inc) { if (inc.clientId === 'general') return inc.clientName || 'לקוח כללי'; const c = clientById(inc.clientId); return c ? c.name : (inc.clientName || 'לקוח'); }
 function clientColor(inc) { const c = clientById(inc.clientId); return c ? c.color : '#6A6E76'; }
 function allProjects() {
@@ -2110,7 +2156,7 @@ function expenseItem(e) {
   const cat = catById(e.categoryId);
   const f = (e.files || [])[0];
   const ic = f && f.thumb ? '<span class="ic"><img src="' + esc(f.thumb) + '" alt=""></span>' : '<span class="ic" style="background:var(--card2);color:var(--mute)">' + (f && f.type === 'application/pdf' ? I.pdf : I.receipt).replace('<svg', '<svg width="22" height="22"') + '</span>';
-  const pill = e.auto && e.auto.needsReview ? '<span class="pill warn">חסר סכום</span>' : e.auto && e.auto.check ? '<span class="pill warn">לבדיקה</span>' : c.inputVat > 0 ? '<span class="pill ok num">מע״מ ' + money(c.inputVat) + '</span>' : (c.reason ? '<span class="pill warn">' + esc(c.reason) + '</span>' : '<span class="s">ללא מע״מ לקיזוז</span>');
+  const pill = notRecognized(e) ? '<span class="pill warn">לא מוכר — לא נשלח</span>' : e.auto && e.auto.needsReview ? '<span class="pill warn">חסר סכום</span>' : e.auto && e.auto.check ? '<span class="pill warn">לבדיקה</span>' : c.inputVat > 0 ? '<span class="pill ok num">מע״מ ' + money(c.inputVat) + '</span>' : (c.reason ? '<span class="pill warn">' + esc(c.reason) + '</span>' : '<span class="s">ללא מע״מ לקיזוז</span>');
   const og = expOrigin(e); const ob = og === 'email' ? '<span class="obadge" title="מהמייל">' + I.mail + '</span>' : og === 'sms' ? '<span class="obadge" title="מ־SMS">' + I.sms + '</span>' : og === 'wa' ? '<span class="obadge wa" title="מהצ׳אט עם הרו״ח">' + I.wa + '</span>' : '';
   return '<button class="item" data-a="openExpense" data-id="' + esc(e.id) + '">' + ic.replace(/<\/span>$/, ob + '</span>') + '<span class="mid"><span class="t">' + esc(e.supplier || 'קבלה') + '</span><span class="s">' + esc(cat ? cat.name : 'לא מסווג') + ' · ' + fmtDate(e.date) + (e.accBooked ? ' · אצל הרו״ח (' + esc(e.accBooked.p) + ') ✓' : e.sentAt ? ' · נשלח ✓' : '') + '</span></span><span class="end"><span class="a num">' + (e.auto && e.auto.needsReview ? '—' : money(e.total)) + '</span>' + pill + '</span></button>';
 }
@@ -2157,7 +2203,7 @@ function scanDateOf(e) { if (e.scanDate && validDate(e.scanDate)) return e.scanD
 function daysUntil(d) { const t = C.todayStr(); return Math.round((new Date(d + 'T12:00:00') - new Date(t + 'T12:00:00')) / 864e5); }
 function toSendCardHtml() {
   const pool = foundReceipts(); if (!pool.length) return '';
-  const un = pool.filter((e) => !e.sentAt && e.total > 0);
+  const un = pool.filter((e) => !e.sentAt && e.total > 0 && !notRecognized(e));
   const nSent = pool.filter((e) => e.sentAt).length;
   if (!un.length) return '<section class="card tosend ok"><h2 style="margin:0 0 4px">הכול כבר אצל מיכאל ✓</h2><p class="small muted" style="margin:0">' + nSent + ' קבלות — כבר נשלחו בצ׳אט או רשומות ביומן שלו. אין כפילויות לשלוח.</p></section>';
   return '<section class="card tosend"><div class="row"><h2 style="margin:0">לשלוח לרו״ח (' + un.length + ')</h2><span class="mm ok">' + nSent + ' כבר אצלו</span></div>' +
@@ -3284,7 +3330,8 @@ async function recognizeFile(f, onStage) {
   if (!res && text.replace(/\s/g, '').length > 30) { res = Scan.parse(text, { today: C.todayStr() }); source = 'pdf'; }
   // בסריקת מייל ארוכה — OCR (איטי) רק לכמה מסמכים, כדי שהסריקה לא תיתקע
   const ocrOk = !(mailRun && mailRun.running) || ((mailRun.ocr = (mailRun.ocr || 0) + 1) <= 6);
-  if ((!res || res.total == null) && ocrOk) {
+  const unsure = res && source === 'pdf' && res.total != null && !res.sure;
+  if ((!res || res.total == null || unsure) && ocrOk) {
     try {
       st('מזהה טקסט בתמונה (OCR)…', 0.35);
       let blob;
@@ -3293,9 +3340,11 @@ async function recognizeFile(f, onStage) {
       const t2 = await ocrBlob(blob, (p) => st('מזהה טקסט בתמונה (OCR)… ' + Math.round(p * 100) + '%', 0.35 + 0.55 * p));
       const r2 = Scan.parse(t2, { today: C.todayStr() });
       if (!res || (r2.total != null && res.total == null)) { res = r2; source = 'ocr'; }
+      else if (unsure && r2.total != null && r2.sure) { res = Object.assign({}, res, { total: r2.total, vat: r2.vat != null ? r2.vat : res.vat, sure: true }); source = 'pdf+ocr'; }
     } catch (e) { if (!res) { res = Scan.parse('', { today: C.todayStr() }); source = 'none'; } }
   }
   try { if (doc && doc.destroy) doc.destroy(); } catch (e) { /* */ }
+  if (res && res.total != null && source !== 'ai' && !res.sure) res.notes = ['הסכום לא ודאי — לבדוק מול הקבלה'].concat(res.notes || []);
   st('', 1);
   return { r: res, source };
 }
@@ -3498,8 +3547,9 @@ function docPrompt(meta, text) {
     '2. האם אור הוא הלקוח (המסמך על שמו / שם העסק, או בלי שם לקוח בכלל)? מסמך על שם אדם או חברה אחרים — לא.\n' +
     '3. האם אור הוא מי שהפיק את המסמך (מסמך של "אור פתרונות דיגיטליים וצילום" ללקוח שלו)? אם כן — זו הכנסה, לא הוצאה.\n' +
     'הכללים של אור (הוא קבע אותם):\n' +
-    '- רכב: כל הוצאות הרכב נכנסות — דלק, טעינת רכב חשמלי (למשל אי.וי.אדג׳), כביש 6, חניות (Pango, סנטרל פארק וכו׳), השכרת רכב (הרץ / קשר) → car; טיפולים, מוסך, צמיגים → carfix; חניה → parking.\n' +
-    '- חשמל (חברת החשמל) וארנונה (עיריית בני ברק) של הבית — יש לו פינת עבודה בבית: נכנסים (electric / arnona), והרו״ח קובע איזה חלק מוכר.\n' +
+    '- רכב: כל הוצאות הרכב נכנסות — דלק, טעינת רכב חשמלי (למשל אי.וי.אדג׳), כביש 6, חניות (Pango, סנטרל פארק וכו׳), השכרת רכב (הרץ / קשר) → carrent (בלי קיזוז מע״מ); טיפולים, מוסך, צמיגים → carfix; חניה → parking.\n' +
+    '- חשמל (חברת החשמל) וארנונה (עיריית בני ברק): נכנסים (electric / arnona), בלי הערה. מיכאל מכיר 20% מהם.\n' +
+    '- כושר, ספא, מספרה, טיפוח → "reject" (פרטי, לא מוכר).\n' +
     '- חנות השופיפיי (מצלמות) היא עסק נפרד: חיובים של Shopify, ספקי סחורה לחנות ופרסום של החנות → "reject" עם הסיבה "חנות השופיפיי — עסק נפרד".\n' +
     '- קופת חולים, משחקים (למשל G2A) ושאר הוצאות פרטיות → "reject".\n' +
     '4. סוג ההוצאה לפי הטבלה. ארוחות עסקיות וביטוח בריאות לא מוכרים (למעט אירוח ספק/לקוח מחו״ל → foreignguest). ביגוד, נסיעה לחו״ל לא ברורה, או סוג שלא בטבלה → decision "ask". ציוד צילום/רחפנים/מחשב לעסק → equip. הוצאה פרטית מובהקת (חופשה, כרטיסים לאירועים, ריהוט לבית, מנוי סטרימינג, קניות אישיות) → "reject".\n' +
@@ -3938,13 +3988,14 @@ const GM_SKIP = [
   [/shopify/i, 'חנות השופיפיי — עסק נפרד'],
   [/(?:^|[^א-ת])(מכבי|כללית|מאוחדת|לאומית)(?![א-ת])|\b(maccabi|clalit|meuhedet|leumit)\b/i, 'קופת חולים — פרטי'],
   [/steam|playstation|xbox|nintendo|epic ?games|netflix|spotify|disney/i, 'פרטי'],
+  [/כושר|פילאטיס|יוגה|קרוספיט|crossfit|\bgym\b|fitness|holmes|הולמס|גו אקטיב|go ?active|ספורטן|ספא\b|מספרה|קוסמטיק|מניקור/i, 'פרטי — כושר/טיפוח, לא מוכר'],
   [/הצעת מחיר|quotation|proforma|פרופורמה/i, 'הצעת מחיר — לא חשבונית'],
   [/דף חשבון|statement of account|תזכורת לתשלום|payment reminder/i, 'לא חשבונית']
 ];
 // סוג הוצאה לפי השולח (משלים את הזיהוי מהמסמך)
 const GM_CAT = [
   [/iec\.co\.il|חברת החשמל|חברת חשמל/i, 'electric'], [/בני ברק|bnei-?brak|ארנונה/i, 'arnona'],
-  [/כביש 6|6cn|חוצה צפון|derech|paz|yellow|פז |sonol|סונול|delek|דלק|dor-?alon|דור אלון|ten |hertz|הרץ|קשר רנט|kesher rent|evedge|אי\.?וי\.?אדג|on-?ev|טעינה|טעינת|רכב חשמלי|לוגנו|logano|charging/i, 'car'],
+  [/hertz|הרץ|קשר רנט|kesher rent|השכרת רכב|rent a car/i, 'carrent'], [/כביש 6|6cn|חוצה צפון|derech|paz|yellow|פז |sonol|סונול|delek|דלק|dor-?alon|דור אלון|ten |evedge|אי\.?וי\.?אדג|on-?ev|טעינה|טעינת|רכב חשמלי|לוגנו|logano|charging/i, 'car'],
   [/מוסך|צמיג|garage|tires?\b/i, 'carfix'], [/pango|פנגו|סנטרל פארק|central ?park|cellopark|סלופארק|חניה|parking/i, 'parking'],
   [/cellcom|סלקום|pelephone|פלאפון|partner|פרטנר|golan|גולן|הוט מובייל|012 ?mobile|we4g|רמי לוי תקשורת/i, 'mobile'], [/bezeq|בזק|hot\.net|(?:^|[^א-ת])הוט(?![א-ת])|012\.net|(?:^|\D)019(?!\d)/i, 'internet'],
   [/anthropic|claude|openai|chatgpt|adobe|microsoft|dropbox|apple|icloud|polycam|canva|google (one|workspace|cloud)|figma|notion/i, 'computer'],
@@ -4010,8 +4061,11 @@ async function gmailScanRun(el, from, to, tok) {
   const phase = (t) => { const p = $('#msPhase', el); if (p) p.textContent = t; };
   const now = (t) => { const p = $('#msNow', el); if (p) p.textContent = t || ''; };
   const bar = (f) => { const b = $('#msBar', el); if (b) b.style.width = Math.round(Math.max(0, Math.min(1, f)) * 100) + '%'; };
-  const action = [], addedList = [], decide = [], notRec = []; let complete = true, err = '';
+  const action = [], addedList = [], decide = [], notRec = []; let complete = true, err = ''; let mmNew = 0;
   try {
+    // 0. מסמכים חדשים שהופקו במורנינג (נשלחים למייל של אור) — לבדיקת ההכנסות
+    phase('קורא מסמכים חדשים מ־morning…');
+    try { const M = morningData(); mmNew = await gmMorningSync(tok, M && M.asOf ? ymdAdd(M.asOf, -3) : from.slice(0, 4) + '-01-01'); } catch (e) { if (e.auth) throw e; }
     // 1. חיפוש: כל השאילתות, כל הדפים, בלי כפולים
     phase('מחפש במייל…');
     const known = await gmKnownIds();
@@ -4057,6 +4111,7 @@ async function gmailScanRun(el, from, to, tok) {
   if (err === 'auth') { out.innerHTML = '<p class="say warn">פג תוקף החיבור לגוגל.</p><button class="btn block" data-a="gmConnect" data-from="' + from + '" data-to="' + to + '">' + I.mail + 'התחבר שוב וסרוק</button>'; return; }
   out.innerHTML = (err ? '<p class="say warn">' + esc(err) + '. מה שנמצא עד עכשיו נשמר.</p>' : '') +
     mailSummaryHtml(addedList, action, run.st.rejected) +
+    (mmNew ? '<section class="card"><h3 style="margin:0 0 4px">morning</h3><p class="small muted" style="margin:0">' + mmNew + ' מסמכים חדשים שהפקת במורנינג נקראו מהמייל — הבדיקה של ההכנסות התעדכנה.</p></section>' : '') +
     (notRec.length ? '<section class="card"><h3 style="margin:0 0 6px">לא נכנסו — לא מוכרים לפי הטבלה של מיכאל (' + notRec.length + ')</h3><p class="small muted" style="margin:0">' + notRec.slice(0, 8).map(esc).join(' · ') + '</p></section>' : '') +
     (decide.length ? '<section class="card"><h3 style="margin:0 0 6px">לא בטוח אם להכניס (' + decide.length + ')</h3>' + decide.map((d, i) => '<div class="ms-ask gm-dec"><span>' + esc(d.label) + '</span><button class="btn sec sm" data-a="gmAddDecide" data-i="' + i + '">הכנס</button></div>').join('') + '</section>' : '') +
     (addedList.length ? '<button class="btn block" style="margin-top:12px" data-a="feed">' + I.receipt + 'לראות את הקבלות</button>' : '');
@@ -4072,6 +4127,8 @@ async function gmCheckMessage(msg, m, tok, run, onNow) {
   onNow && onNow(meta.fromName + ' · ' + subject.slice(0, 50));
   // חשבוניות שאור עצמו הפיק (morning) — הכנסות, לא הוצאות
   if (MORNING_SELF.test(subject)) return out;
+  // קבלה ש־Claude כבר קרא ובדק (בקובץ המוצפן) — נכנסת משם עם הסכום המאומת, לא מקריאה מחדש
+  const Tv = tcData(); if (Tv && Tv.mail && (Tv.mail.items || []).some((x) => x.id === 'em_' + msg.id)) { await tcImportMail(Tv); return out; }
   const parts = gmWalk(msg.payload);
   const body = (parts.plain.trim() || htmlToText(parts.html)).slice(0, 20000);
   const head = from + ' ' + subject;
@@ -4127,14 +4184,13 @@ async function gmDecide(r, source, meta, ctx, f, msg, n, isSms, out) {
   let vat = r.taxInvoice && !foreign ? ag(r.vat) : 0; if (vat >= total) vat = 0;
   const notes = (r.notes || []).slice();
   if (foreign) notes.unshift('חשבונית ב־' + r.currency + ' ' + r.total + ' — להקליד את הסכום בשקלים לפי החיוב בכרטיס');
-  if (cat === 'electric' || cat === 'arnona') notes.push('בית עם פינת עבודה — הרו״ח קובע את החלק המוכר');
   if (cat === 'equip') notes.push('רכוש קבוע — הרו״ח קובע פחת');
   const sfx = n > 1 ? '_' + n : '';
   const exp = {
     id: 'em_' + msg.id + sfx, origin: isSms ? 'sms' : 'email', scanDate: C.todayStr(), supplier: String(sup).slice(0, 40), total, vat, taxInvoice: !!r.taxInvoice && vat > 0,
     categoryId: cat || 'other', date: r.date && validDate(r.date) ? r.date : meta.date, project: '', allocation: !!r.allocation, cash: false, note: '', invoiceNo: r.invoiceNo || '',
     files: [{ id: 'fm_' + msg.id + sfx, type: f.type, name: f.name, size: f.size, thumb: f.thumb || '', pages: f.pages || 1 }],
-    auto: { source: 'gmail-' + source, confidence: r.confidence || 0.6, needsReview: !(total > 0), check: notes.length > 0 && total > 0, notes: notes.slice(0, 3), currency: r.currency || 'ILS' },
+    auto: { source: 'gmail-' + source, confidence: r.confidence || 0.6, needsReview: !(total > 0) || (source !== 'ai' && r.sure === false), check: notes.length > 0 && total > 0, notes: (source !== 'ai' && r.sure === false && total > 0 ? ['הסכום לא ודאי (' + moneyText(total) + ') — לבדוק מול הקבלה'] : []).concat(notes).slice(0, 3), currency: r.currency || 'ILS' },
     src: { msgId: msg.id, threadId: msg.threadId, from: meta.from, subject: String(meta.subject).slice(0, 140) },
     fromMail: true, createdAt: Date.now(), updatedAt: Date.now()
   };
@@ -4249,7 +4305,8 @@ function reportData(opts) {
   else if (opts.origin === 'scan') { exp = exp.filter((e) => expOrigin(e) === 'scan'); label += ' · קבלות שצילמתי'; }
   inc.sort((a, b) => (a.date < b.date ? -1 : 1)); exp.sort((a, b) => (a.date < b.date ? -1 : 1));
   const expAll = exp;
-  const expReceipts = opts.unsentOnly ? exp.filter((e) => !e.sentAt) : exp;
+  // מה שהרו״ח לא מכיר בכלל (פרטי, ארוחות, ביטוח בריאות) — לא נשלח אליו
+  const expReceipts = (opts.unsentOnly ? exp.filter((e) => !e.sentAt) : exp).filter((e) => !notRecognized(e));
   const t = { net: 0, outVat: 0, gross: 0, withheld: 0, expTotal: 0, vatOnInv: 0, inVat: 0, itRec: 0 };
   inc.forEach((i) => { t.net += i.net; t.outVat += i.vat; t.gross += i.gross; t.withheld += i.withheld || 0; });
   expAll.forEach((e) => { const c = S.calc.expCalc[e.id] || C.expenseCalc(e, catById(e.categoryId)); t.expTotal += e.total; t.vatOnInv += c.vatOnInvoice; t.inVat += c.inputVat; t.itRec += c.itRec; });
@@ -4918,7 +4975,7 @@ async function saveAdjust() {
 function targetSheet() {
   const a = depAuto(), m = depManual();
   const body = '<div class="amount"><label for="tgAmt" class="flabel">כמה צריך להיות בפיקדון?</label><div class="wrap"><input id="tgAmt" inputmode="decimal" autocomplete="off" placeholder="0" value="' + (m != null ? String(Math.round(m / 100)) : '') + '"><span class="cur" aria-hidden="true">₪</span></div></div>' +
-    '<p class="small muted" style="text-align:center;margin:-4px 0 12px">לפי החישוב יוצא ' + moneyText(a.target, 0) + '. מה שתכתוב כאן יופיע בבית במקום זה, עד שתחזיר לחישוב.</p>' +
+    '<p class="small muted" style="text-align:center;margin:-4px 0 12px">לפי החישוב יוצא ' + moneyText(a.target, 0) + '. מה שתכתוב כאן יופיע במסך הראשי במקום זה, עד שתחזיר לחישוב.</p>' +
     '<button class="btn block" data-a="saveTarget">שמור</button>' +
     (m != null ? '<button class="btn sec block" style="margin-top:10px" data-a="clearTarget">לחזור לחישוב (' + moneyText(a.target, 0) + ')</button>' : '');
   const el = openSheet({ title: 'הסכום בפיקדון', body, left: { label: 'ביטול' }, right: { label: 'שמור', a: 'saveTarget', strong: true } });
@@ -4995,6 +5052,8 @@ const A = {
   msGo: () => msGo(),
   msStop: (b) => { if (mailRun && mailRun.running) { mailRun.stop = true; b.disabled = true; b.textContent = 'עוצר אחרי המסמך הנוכחי…'; } },
   delReceipts: () => delReceiptsSheet(),
+  mmFix: (b) => mmFix(b),
+  mmLink: (b) => mmLink(b),
   drAll: (b) => drAll(b),
   drGo: () => drGo(),
   recOrigin: (b) => { S.recOrigin = b.dataset.v; S.recFilter = 'all'; haptic(); render(); },
@@ -5085,14 +5144,19 @@ async function init() {
   window.__batzad = S; window.__batzadOcr = ocrBlob; window.__batzadDB = DB;
   window.__batzadUI = { render, setTab, closeAllSheets, tcCalc, tcAutoRefresh };
   window.__batzadMarkDel = markMailDeleted;
-  window.__batzadDbg = { tcRefreshNow, tcImport, tcData, tcApply, recognizeFile, processFile };
+  window.__batzadDbg = { tcRefreshNow, tcImport, tcData, tcApply, recognizeFile, processFile, gmMorningSync, morningLiveAuto };
   await DB.init();
   try { await loadState(); } catch (e) { reportError(e); S.settings = Object.assign({}, DEFAULT_SETTINGS); S.clients = defaultClients(); S.categories = defaultCategories(); recalc(); }
+  await loadMorningLive();
   render();
-  const splash = $('#splash'); if (splash) { setTimeout(() => { splash.classList.add('out'); setTimeout(() => splash.remove(), 500); }, reduceMotion() ? 0 : 900); }
+  // הפתיחה: כ־2 שניות (אפשר לדלג בנגיעה), ובלי אנימציה למי שביקש פחות תנועה
+  const splash = $('#splash'); if (splash) { const end = () => { if (!splash.isConnected || splash.classList.contains('out')) return; splash.classList.add('out'); setTimeout(() => splash.remove(), 650); }; splash.addEventListener('click', end); splash.removeAttribute('aria-hidden'); splash.style.cursor = 'pointer'; setTimeout(end, reduceMotion() ? 0 : Math.max(300, 2100 - (performance.now() - (window.__t0 || 0)))); }
   if (!S.settings.onboarded) onboarding();
   setTimeout(() => { tcHealMail().then(() => tcAutoRefresh()); }, 1800);
   // חזרה מההתחברות לגוגל → ממשיכים ישר לסריקה
+  setTimeout(() => { fixGenericReceipts().catch(() => {}); }, 2500);
+  setTimeout(() => { morningLiveAuto(); }, 4000);
+  setTimeout(() => { revalidateAmounts().catch(() => {}); }, 3200);
   const gmBack = gmHandleRedirect();
   if (gmBack && !gmBack.error) { S.tab = 'receipts'; S.recOrigin = 'acc'; render(); }
   if (gmBack) setTimeout(() => { if (gmBack.error) toast(gmBack.error, 4200); else gmailScanSheet(gmBack.from, gmBack.to); }, 900);
@@ -5411,7 +5475,7 @@ function tcRenderNums(el, T) {
   const row = (k, v, cls, hint) => '<div class="row' + (cls ? ' ' + cls : '') + '"><span class="k">' + k + (hint ? '<span class="tiny muted" style="display:block">' + hint + '</span>' : '') + '</span><span class="v num">' + v + '</span></div>';
   const vo = T.vatOpen;
   const cmp = !calcFromMorning();
-  let h = (cmp ? '<p class="say" style="margin:0 0 10px">בבית הסכום מחושב רק לפי ההכנסות שהכנסת לאפליקציה: <b class="num">' + money(depAuto().target, 0) + '</b>. כאן — לפי morning, להשוואה בלבד.</p>' : '') +
+  let h = (cmp ? '<p class="say" style="margin:0 0 10px">במסך הראשי הסכום מחושב רק לפי מה שבאפליקציה: <b class="num">' + money(depAuto().target, 0) + '</b>. כאן — לפי morning, להשוואה בלבד.</p>' : '') +
     '<div class="lbl">' + (cmp ? 'לפי morning' : 'צריך בפיקדון') + ' בשביל ' + r.year + ' (מע״מ ומס הכנסה)</div><div class="big num tc-big">' + money(r.total, 0) + '</div>';
   if (vo) h += row('<span class="dot d-vat"></span> מע״מ ' + qm('vat'), money(r.vatLeft, 0), '', esc(vo.label) + ' · לשלם עד ' + fmtDate(vo.due) + ', ואז לסמן "שילמתי"');
   h += row('<span class="dot d-tax"></span> מס הכנסה ' + qm('tax'), money(r.taxLeft, 0), '', r.advPaid ? 'על כל השנה, אחרי ' + moneyText(r.advPaid, 0) + ' ששילמת במקדמות' : 'על כל השנה. שילמת מקדמות? כתוב למטה כמה');
@@ -5572,10 +5636,18 @@ async function tcImportMail(T) {
     const mid = mailMsgId(it);
     if (deleted.has(it.id) || (mid && (deleted.has('msg:' + mid) || deleted.has('bulk:' + mid)))) continue;
     seen.add(it.id);
+    const own = S.expenses.find((x) => (x.id === it.id || (mid && mailMsgId(x) === mid)) && x.auto && /^gmail-/.test(x.auto.source || ''));
+    if (own && it.total > 0 && (own.total !== it.total || (own.auto && own.auto.needsReview))) {
+      // הטלפון קרא את הקבלה לבד — הערכים ש־Claude בדק מול המסמך גוברים
+      Object.assign(own, { total: it.total, vat: it.vat || 0, taxInvoice: !!it.taxInvoice, categoryId: it.categoryId || own.categoryId, date: it.date, supplier: it.supplier || own.supplier, updatedAt: Date.now() });
+      own.auto = Object.assign({}, own.auto, { needsReview: false, check: false, notes: ['הסכום אומת מול הקבלה'], verified: true });
+      if (it.sentAt && !own.sentAt) own.sentAt = it.sentAt;
+      await DB.put('expenses', own); n++; continue;
+    }
     if (S.expenses.some((x) => x.id === it.id || (mid && mailMsgId(x) === mid) || (x.date === it.date && x.total && x.total === it.total && normName(x.supplier) === normName(it.supplier)))) continue;
     const exp = { id: it.id, origin: it.origin === 'sms' || it.origin === 'wa' ? it.origin : 'email', scanDate: (it.origin === 'wa' ? T.waChat && T.waChat.through : T.mail && T.mail.date) || C.todayStr(), supplier: it.supplier || '', total: it.total || 0, vat: it.vat || 0, taxInvoice: !!it.taxInvoice,
       categoryId: it.categoryId || '', date: it.date, project: '', allocation: false, cash: false, note: '', invoiceNo: it.invoiceNo || '', files: it.file && it.file.id ? [{ id: it.file.id, type: it.file.type || 'application/pdf', name: it.file.name || 'קבלה', size: 0, thumb: '', pages: 1, remote: true }] : [],
-      auto: { source: it.origin === 'wa' ? 'whatsapp' : 'email', confidence: 1, needsReview: !!(it.auto && it.auto.needsReview), notes: (it.auto && it.auto.notes) || [], currency: 'ILS' }, fromMail: true, createdAt: now, updatedAt: now };
+      auto: { source: it.origin === 'wa' ? 'whatsapp' : 'email', confidence: 1, needsReview: !!(it.auto && it.auto.needsReview), notes: ((it.auto && it.auto.notes) || []).filter((x) => !/בית/.test(x)), currency: 'ILS' }, fromMail: true, createdAt: now, updatedAt: now };
     if (it.sentAt) exp.sentAt = it.sentAt;
     await DB.put('expenses', exp); S.expenses.push(exp); n++; added.push(exp);
   }
@@ -5646,56 +5718,140 @@ function tcAssistantLines() {
 }
 
 // ===================== בדיקה מול morning =====================
-// כל הכנסה שאור הכניס — האם יש במורנינג מסמך באותו סכום (עד שקל) וקרוב בתאריך.
-// רק התאמות. מסמכים במורנינג שאין להם הכנסה באפליקציה, או בסכום אחר — לא נוגעים בהם.
+// כל הכנסה שאור הכניס — האם יש במורנינג מסמך תשלום באותו סכום (עד שקל) וקרוב בתאריך.
+// מקורות: הדוח של morning (בקובץ המוצפן) + מסמכים חדשים שמורנינג שולח למייל של אור (נקראים בסריקת Gmail — "בלייב").
+// מסמכים במורנינג שאין להם הכנסה באפליקציה — לא נוגעים בהם.
 const MM_KIND = { TIR: 'חשבונית מס קבלה', R: 'קבלה', TI: 'חשבונית מס' };
-let mmCache = null;
-function morningData() { const T = tcData(); return T && T.morning && Array.isArray(T.morning.items) && T.morning.items.length ? T.morning : null; }
+let mmCache = null; let mmLive = [];
+function morningData() {
+  const T = tcData(); const base = T && T.morning && Array.isArray(T.morning.items) ? T.morning : null;
+  if (!base && !mmLive.length) return null;
+  const seen = new Set(); const items = [];
+  for (const d of (base ? base.items : []).concat(mmLive)) { const k = d.k + ':' + d.n; if (seen.has(k)) continue; seen.add(k); items.push(d); }
+  const asOf = [base ? base.asOf : ''].concat(mmLive.map((d) => d.d)).sort().pop() || '';
+  return { items, asOf, live: mmLive.length };
+}
+async function loadMorningLive() { try { const r = await DB.get('kv', 'morningLive'); mmLive = (r && r.value) || []; } catch (e) { mmLive = []; } }
 function daysApart(a, b) { return Math.abs(Math.round((new Date(a + 'T12:00:00') - new Date(b + 'T12:00:00')) / 864e5)); }
+function mmSig() { return S.incomes.map((i) => i.id + ':' + i.gross + ':' + i.date + ':' + (i.mmDoc || '')).join('|') + '#' + mmLive.length + '#' + ((tcData() && tcData().rev) || ''); }
 function morningMatches() {
   const M = morningData(); if (!M) return null;
-  if (mmCache && mmCache.inc === S.incomes && mmCache.n === S.incomes.length && mmCache.M === M && mmCache.sig === S.incomes.map((i) => i.id + i.gross + i.date).join()) return mmCache.r;
+  const sig = mmSig(); if (mmCache && mmCache.sig === sig) return mmCache.r;
   const docs = M.items.filter((d) => MM_KIND[d.k] && d.t > 0);
+  const key = (d) => d.k + ':' + d.n;
+  const usedJ = new Set(), map = {};
+  // 0. שיוך ידני של אור
+  S.incomes.forEach((i) => { if (!i.mmDoc) return; const j = docs.findIndex((d) => key(d) === i.mmDoc); if (j >= 0 && !usedJ.has(j)) { usedJ.add(j); map[i.id] = { st: 'ok', doc: docs[j], manual: true }; } });
+  // 1. אותו סכום (עד שקל), עד 90 יום — קודם מסמכי תשלום (חשבונית מס קבלה / קבלה), אחר כך חשבונית מס
   const pairs = [];
-  S.incomes.forEach((i) => {
-    docs.forEach((d, j) => {
-      const diff = Math.abs((i.gross || 0) - d.t); if (diff > 100) return;
-      const days = daysApart(i.date, d.d); if (days > 60) return;
-      pairs.push({ i: i.id, j, score: (d.k === 'TI' ? 1000 : 0) + diff * 5 + days });
-    });
-  });
+  S.incomes.forEach((i) => { if (map[i.id]) return; docs.forEach((d, j) => {
+    if (usedJ.has(j)) return; const diff = Math.abs((i.gross || 0) - d.t); if (diff > 100) return;
+    const days = daysApart(i.date, d.d); if (days > 90) return;
+    pairs.push({ i: i.id, j, score: (d.k === 'TI' ? 1000 : 0) + diff * 5 + days });
+  }); });
   pairs.sort((a, b) => a.score - b.score);
-  const usedI = new Set(), usedJ = new Set(), map = {};
-  for (const p of pairs) { if (usedI.has(p.i) || usedJ.has(p.j)) continue; usedI.add(p.i); usedJ.add(p.j); map[p.i] = { st: 'ok', doc: docs[p.j] }; }
-  let ok = 0, none = 0, later = 0;
+  for (const p of pairs) { if (map[p.i] || usedJ.has(p.j)) continue; usedJ.add(p.j); map[p.i] = { st: 'ok', doc: docs[p.j] }; }
+  const free = () => docs.map((d, j) => ({ d, j })).filter((x) => !usedJ.has(x.j) && x.d.k !== 'TI');
+  // 2. תשלום אחד על כמה מסמכים (למשל שתי חשבוניות ששולמו יחד)
+  S.incomes.forEach((i) => {
+    if (map[i.id]) return; const near = free().filter((x) => daysApart(i.date, x.d.d) <= 45);
+    for (let a = 0; a < near.length && !map[i.id]; a++) for (let b = a + 1; b < near.length && !map[i.id]; b++) {
+      if (Math.abs(near[a].d.t + near[b].d.t - i.gross) <= 100) { usedJ.add(near[a].j); usedJ.add(near[b].j); map[i.id] = { st: 'ok', doc: near[a].d, docs: [near[a].d, near[b].d] }; break; }
+      for (let c = b + 1; c < near.length && !map[i.id]; c++) if (Math.abs(near[a].d.t + near[b].d.t + near[c].d.t - i.gross) <= 100) { [a, b, c].forEach((k) => usedJ.add(near[k].j)); map[i.id] = { st: 'ok', doc: near[a].d, docs: [near[a].d, near[b].d, near[c].d] }; }
+    }
+  });
+  // 3. מסמך אחד ששולם בשני תשלומים
+  const un = () => S.incomes.filter((i) => !map[i.id]);
+  free().forEach((x) => {
+    const c = un().filter((i) => daysApart(i.date, x.d.d) <= 45);
+    for (let a = 0; a < c.length; a++) for (let b = a + 1; b < c.length; b++) if (Math.abs(c[a].gross + c[b].gross - x.d.t) <= 100 && !map[c[a].id] && !map[c[b].id]) { usedJ.add(x.j); map[c[a].id] = { st: 'ok', doc: x.d, part: true }; map[c[b].id] = { st: 'ok', doc: x.d, part: true }; return; }
+  });
+  // 4. כמעט: הסכום הוקלד לפני מע״מ, או הפרש קטן — מציעים תיקון בלחיצה
+  let ok = 0, none = 0, later = 0, diff = 0;
   S.incomes.forEach((i) => {
     if (map[i.id]) { ok++; return; }
+    const cand = free().filter((x) => daysApart(i.date, x.d.d) <= 45).map((x) => {
+      const net = Math.abs(Math.round(x.d.t / 1.18) - i.gross) <= 100;
+      const gap = Math.abs(x.d.t - i.gross); const close = gap <= Math.max(5000, x.d.t * 0.05);
+      return { x, why: net ? 'net' : close ? 'gap' : '', sc: (net ? 0 : gap) + daysApart(i.date, x.d.d) * 10 };
+    }).filter((c) => c.why).sort((a, b) => a.sc - b.sc)[0];
+    if (cand) { map[i.id] = { st: 'diff', doc: cand.x.d, why: cand.why }; diff++; return; }
     if (i.date > M.asOf) { map[i.id] = { st: 'later' }; later++; return; }
     map[i.id] = { st: 'none' }; none++;
   });
-  const r = { map, ok, none, later, n: S.incomes.length, asOf: M.asOf };
-  mmCache = { inc: S.incomes, n: S.incomes.length, M, sig: S.incomes.map((i) => i.id + i.gross + i.date).join(), r };
+  const r = { map, ok, none, later, diff, n: S.incomes.length, asOf: M.asOf, live: M.live };
+  mmCache = { sig, r };
   return r;
 }
+function mmDocText(d) { return MM_KIND[d.k] + ' ' + esc(d.n) + ' · ' + moneyText(d.t) + ' · ' + fmtDate(d.d) + (d.c ? ' · ' + esc(d.c) : ''); }
 function morningMatchFor(inc) {
   const R = morningMatches(); if (!R) return null; const m = R.map[inc.id]; if (!m) return null;
-  if (m.st === 'ok') return { st: 'ok', badge: '<span class="mm ok">✓ morning</span>', text: 'במורנינג: ' + MM_KIND[m.doc.k] + ' ' + esc(m.doc.n) + ' מ־' + fmtDate(m.doc.d) + (Math.abs(m.doc.t - inc.gross) > 0 ? ' (' + moneyText(m.doc.t) + ')' : '') };
-  if (m.st === 'later') return { st: 'later', badge: '<span class="mm wait">אחרי ' + fmtDate(R.asOf) + '</span>', text: 'הדוח של morning עד ' + fmtDate(R.asOf) };
-  return { st: 'none', badge: '<span class="mm no">לא נמצא ב־morning</span>', text: 'אין במורנינג מסמך באותו סכום ובאותה תקופה' };
+  if (m.st === 'ok') return { st: 'ok', badge: '<span class="mm ok">✓ morning</span>', text: m.docs ? 'במורנינג: ' + m.docs.length + ' מסמכים ששולמו יחד (' + m.docs.map((d) => esc(d.n)).join(' + ') + ')' : (m.part ? 'במורנינג: ' + mmDocText(m.doc) + ' — שולם בכמה תשלומים' : 'במורנינג: ' + mmDocText(m.doc) + (m.manual ? ' (שייכת בעצמך)' : '')) };
+  if (m.st === 'diff') return { st: 'diff', badge: '<span class="mm warn">≈ morning</span>', text: m.why === 'net' ? 'הקלדת את הסכום לפני מע״מ. במורנינג: ' + mmDocText(m.doc) : 'במורנינג יש ' + mmDocText(m.doc) + ' — אצלך ' + moneyText(inc.gross) };
+  if (m.st === 'later') return { st: 'later', badge: '<span class="mm wait">אחרי ' + fmtDate(R.asOf) + '</span>', text: 'עוד לא נבדק — המסמכים של morning עד ' + fmtDate(R.asOf) + '. בסריקת המייל הבאה זה יתעדכן.' };
+  return { st: 'none', badge: '<span class="mm no">לא ב־morning</span>', text: 'אין במורנינג קבלה באותו סכום ובאותה תקופה. אם הכסף נכנס — צריך להפיק עליו קבלה במורנינג.' };
 }
 function morningSummary() {
   const R = morningMatches(); if (!R || !R.n) return null;
   const all = R.ok === R.n - R.later;
-  return { all, short: R.ok + '/' + (R.n - R.later) + ' תואמות ל־morning' + (all ? ' ✓' : ''), long: R.ok + ' מתוך ' + (R.n - R.later) + ' ההכנסות מופיעות ב־morning באותו סכום' + (R.later ? ' (' + R.later + ' אחרי ' + fmtDate(R.asOf) + ')' : '') };
+  return { all, short: R.ok + '/' + (R.n - R.later) + ' תואמות ל־morning' + (all ? ' ✓' : ''), long: R.ok + ' מתוך ' + (R.n - R.later) + ' ההכנסות מופיעות ב־morning' + (R.later ? ' (' + R.later + ' אחרי ' + fmtDate(R.asOf) + ')' : '') };
 }
 function morningCardHtml() {
   const R = morningMatches();
-  if (!R) return '<section class="card mmcard"><h2 style="margin:0 0 4px">בדיקה מול morning</h2><p class="small muted" style="margin:0">' + (S.needCode ? 'מחכה לחיבור לעדכונים (הקוד BZ- במסך הבית).' : 'עוד לא הגיעו הנתונים של morning.') + '</p></section>';
-  const bad = S.incomes.filter((i) => R.map[i.id] && R.map[i.id].st === 'none').sort(sortByDateDesc);
+  if (!R) return '<section class="card mmcard"><h2 style="margin:0 0 4px">בדיקה מול morning</h2><p class="small muted" style="margin:0">' + (S.needCode ? 'מחכה לחיבור לעדכונים (הקוד BZ- במסך הראשי), או לסריקת מייל אחת.' : 'עוד לא הגיעו הנתונים של morning. סריקת מייל אחת מביאה אותם.') + '</p></section>';
+  const bad = S.incomes.filter((i) => R.map[i.id] && (R.map[i.id].st === 'none' || R.map[i.id].st === 'diff')).sort(sortByDateDesc);
   const all = !bad.length;
+  const row = (i) => { const mt = morningMatchFor(i); const m = R.map[i.id];
+    return '<div class="mmrow"><div class="mmh"><b>' + esc(clientName(i)) + ' · ' + money(i.gross) + '</b><small>' + fmtDate(i.date) + '</small></div><p class="small" style="margin:4px 0 8px">' + mt.text + '</p>' +
+      (m.st === 'diff' ? '<div class="btns"><button class="btn sm" data-a="mmFix" data-id="' + esc(i.id) + '">לתקן ל־' + moneyText(m.doc.t) + '</button><button class="btn sm sec" data-a="mmLink" data-id="' + esc(i.id) + '">זה אותו מסמך</button></div>' : '') + '</div>'; };
   return '<section class="card mmcard' + (all ? ' ok' : ' warn') + '"><div class="row"><h2 style="margin:0">בדיקה מול morning</h2><span class="mm ' + (all ? 'ok' : 'no') + '">' + R.ok + '/' + (R.n - R.later) + '</span></div>' +
-    '<p class="small muted" style="margin:4px 0 ' + (bad.length ? '8px' : '0') + '">' + (all ? 'כל ההכנסות שהכנסת מופיעות ב־morning באותו סכום. ' : bad.length + (bad.length === 1 ? ' הכנסה לא נמצאה' : ' הכנסות לא נמצאו') + ' ב־morning באותו סכום — כדאי לבדוק שהסכום נכון או שהופקה קבלה. ') + 'הדוח של morning עד ' + fmtDate(R.asOf) + '; מסמכים אחרים במורנינג לא נכנסים לחשבון.</p>' +
-    (bad.length ? '<div class="list">' + bad.slice(0, 6).map(incomeItem).join('') + '</div>' : '') + '</section>';
+    '<p class="small muted" style="margin:4px 0 ' + (bad.length ? '10px' : '0') + '">' + (all ? 'כל ההכנסות שהכנסת מופיעות ב־morning. ' : bad.length + (bad.length === 1 ? ' הכנסה צריכה' : ' הכנסות צריכות') + ' בדיקה — לכל אחת כתוב למה. ') + 'מסמכי morning עד ' + fmtDate(R.asOf) + (R.live ? ' (כולל ' + R.live + ' שנקראו מהמייל)' : '') + '.</p>' +
+    bad.slice(0, 12).map(row).join('') + '</section>';
+}
+async function mmFix(b) {
+  const R = morningMatches(); const i = S.incomes.find((x) => x.id === b.dataset.id); const m = R && i && R.map[i.id]; if (!m || !m.doc) return;
+  const g = m.doc.t; const ex = !!i.vatExempt || (S.calc.vatFrom && i.date < S.calc.vatFrom);
+  Object.assign(i, ex ? { gross: g, net: g, vat: 0 } : C.splitIncome(g, 'gross', C.ratesFor(+i.date.slice(0, 4)).vat), { mmDoc: m.doc.k + ':' + m.doc.n, updatedAt: Date.now() });
+  await upsert('incomes', i); render(); haptic(); toast('תוקן ל־' + moneyText(g) + ' לפי morning');
+}
+async function mmLink(b) {
+  const R = morningMatches(); const i = S.incomes.find((x) => x.id === b.dataset.id); const m = R && i && R.map[i.id]; if (!m || !m.doc) return;
+  i.mmDoc = m.doc.k + ':' + m.doc.n; i.updatedAt = Date.now(); await upsert('incomes', i); render(); haptic(); toast('שויך ל' + MM_KIND[m.doc.k] + ' ' + m.doc.n);
+}
+
+// ===================== morning "בלייב" דרך המייל =====================
+// כל מסמך שמופק במורנינג נשלח לאור במייל (notify@morning.co, עם ה־PDF). בסריקת Gmail קוראים אותם ומעדכנים את הבדיקה.
+const MM_SUBJ = [[/חשבונית\s*מס\s*\/?\s*קבלה\s+(\d+)/, 'TIR'], [/חשבונית\s*זיכוי\s+(\d+)/, 'CR'], [/חשבונית\s*מס\s+(\d+)/, 'TI'], [/^\s*קבלה\s+(\d+)/, 'R']];
+function mmKindFromSubject(s) { for (const [re, k] of MM_SUBJ) { const m = String(s || '').match(re); if (m) return { k, n: m[1] }; } return null; }
+async function gmMorningSync(tok, from) {
+  const have = new Set(mmLive.map((d) => d.k + ':' + d.n)); const T = tcData(); ((T && T.morning && T.morning.items) || []).forEach((d) => have.add(d.k + ':' + d.n));
+  const q = 'from:notify@morning.co "אור פתרונות דיגיטליים וצילום" after:' + String(from).replace(/-/g, '/');
+  let ids = []; let page = '';
+  do { const r = await gmGet('messages?maxResults=100&q=' + encodeURIComponent(q) + (page ? '&pageToken=' + page : ''), tok); ids = ids.concat((r.messages || []).map((m) => m.id)); page = r.nextPageToken || ''; } while (page && ids.length < 400);
+  let added = 0;
+  for (const id of ids) {
+    const msg = await gmGet('messages/' + id + '?format=full', tok); const h = gmHeaders(msg); const kn = mmKindFromSubject(h.subject);
+    if (!kn || kn.k === 'CR' || have.has(kn.k + ':' + kn.n)) continue;
+    const parts = gmWalk(msg.payload); const a = parts.atts.find((x) => /pdf/i.test(x.type) || /\.pdf$/i.test(x.name)); if (!a) continue;
+    let r = null;
+    try { const bytes = a.data ? b64uToBytes(a.data) : b64uToBytes((await gmGet('messages/' + id + '/attachments/' + a.id, tok)).data); const t = await pdfText(bytes.buffer, 2); r = Scan.parse(t.text || '', { today: C.todayStr() }); } catch (e) { if (e.auth) throw e; continue; }
+    if (!r || !(r.total > 0)) continue;
+    const body = (parts.plain || htmlToText(parts.html)); const cm = body.match(/הפקת מסמך עבור\s+([^\n<]{2,60})/);
+    mmLive.push({ n: kn.n, k: kn.k, d: r.date || ymdFromMs(msg.internalDate), c: cm ? cm[1].replace(/&quot;/g, '"').trim().slice(0, 30) : '', t: Math.round(r.total * 100), v: kn.k === 'R' ? 0 : Math.round((r.vat || 0) * 100), src: 'mail' });
+    have.add(kn.k + ':' + kn.n); added++;
+  }
+  if (added) { await DB.put('kv', { key: 'morningLive', value: mmLive }); mmCache = null; }
+  await DB.put('kv', { key: 'morningLiveAt', value: Date.now() });
+  return added;
+}
+// כשיש חיבור פעיל ל־Gmail (שעה אחרי התחברות) — מעדכנים את מסמכי morning ברקע בכל פתיחה
+async function morningLiveAuto() {
+  try {
+    if (!gmailReady()) return; const tok = gmToken(); if (!tok) return;
+    const at = await DB.get('kv', 'morningLiveAt'); if (at && Date.now() - at.value < 20 * 60e3) return;
+    const M = morningData(); const from = M && M.asOf ? ymdAdd(M.asOf, -3) : C.todayStr().slice(0, 4) + '-01-01';
+    const n = await gmMorningSync(tok, from); if (n) { recalc(); if (!sheets.length) render(); toast(n + ' מסמכים חדשים מ־morning נקראו מהמייל', 3200); }
+  } catch (e) { /* בפעם הבאה */ }
 }
 
 // ===================== מה כבר אצל הרו״ח (מהיומנים של מיכאל בצ׳אט) =====================
@@ -5717,6 +5873,19 @@ function bookedMatch(e, items) {
 }
 async function applyBooked(T) {
   if (!T) return 0; let n = 0;
+  // תיקונים מהבדיקה של כל הקבלות (פעם אחת לכל בדיקה): סוג הוצאה, מע״מ, תאריך
+  if (T.fixes && T.fixes.id && T.fixes.items) {
+    const fd = await DB.get('kv', 'fixesDone'); const doneF = (fd && fd.value) || [];
+    if (!doneF.includes(T.fixes.id)) {
+      for (const e of S.expenses) { const f = T.fixes.items[e.id]; if (f) { Object.assign(e, f); e.updatedAt = Date.now(); await DB.put('expenses', e); n++; } }
+      await DB.put('kv', { key: 'fixesDone', value: doneF.concat(T.fixes.id) });
+    }
+  }
+  // הערות ישנות על "בית" — לא מציגים יותר
+  for (const e of S.expenses) {
+    const ns = (e.auto && e.auto.notes) || []; if (!ns.some((x) => /בית/.test(x))) continue;
+    e.auto.notes = ns.filter((x) => !/בית/.test(x)); if (!e.auto.notes.length) e.auto.check = false; await DB.put('expenses', e); n++;
+  }
   // מה שאור כבר שלח בצ׳אט "סריקת מסמכים" (מהייצוא של הצ׳אט) — מסומן כנשלח, עם התאריך ששלח
   const sm = T.sentMarks || {};
   for (const e of S.expenses) { if (sm[e.id] && !e.sentAt) { e.sentAt = sm[e.id]; e.sentVia = 'wa'; await DB.put('expenses', e); n++; } }
@@ -5764,6 +5933,54 @@ async function drGo() {
   await DB.put('kv', { key: 'mailDeleted', value: Array.from(del) });
   S.expenses = S.expenses.filter((x) => !ids.includes(x.id));
   recalc(); closeAllSheets(); render(); haptic(); toast(ids.length + (ids.length === 1 ? ' קבלה נמחקה' : ' קבלות נמחקו'), 3200);
+}
+
+// ===================== תיקון חד־פעמי: "אוכל" / "ביטוח" כשם ספק =====================
+// גרסאות קודמות שמו מילת קטגוריה כשם הספק. קוראים שוב את הקובץ ששמור בטלפון ומתקנים את השם — ואם זו הוצאה פרטית (כושר וכו׳) — מסמנים כלא מוכרת.
+const GENERIC_SUP = ['אוכל', 'ביטוח', 'מוסך', 'מונית', 'משלוחים', 'קנייה אונליין', 'חניה', 'חשמל/גז'];
+async function fixGenericReceipts() {
+  if (DB.mode === 'cloud') return 0;
+  const done = await DB.get('kv', 'fixGeneric1'); if (done && done.value) return 0;
+  let n = 0;
+  for (const e of S.expenses.filter((x) => GENERIC_SUP.includes(String(x.supplier || '').trim()))) {
+    try {
+      const meta = (e.files || [])[0]; const f = meta && (await DB.get('files', meta.id));
+      let r = null;
+      if (f && f.data) { const sc = await recognizeFile({ type: f.type || meta.type, data: f.data, name: f.name || meta.name }); r = sc && sc.r; }
+      const sup = r && r.supplier && !GENERIC_SUP.includes(r.supplier) && r.supplier !== 'קבלה' ? r.supplier : '';
+      e.supplier = sup || 'קבלה — לבדוק שם ספק';
+      if (r && r.categoryId === 'personal') e.categoryId = 'personal';
+      e.auto = Object.assign({}, e.auto || {}, { check: true, notes: ['שם הספק תוקן — לבדוק'].concat((e.auto && e.auto.notes) || []).slice(0, 3) });
+      await DB.put('expenses', e); n++;
+    } catch (er) { /* ננסה בפעם הבאה */ return n; }
+  }
+  await DB.put('kv', { key: 'fixGeneric1', value: Date.now() });
+  if (n) { recalc(); if (!sheets.length) render(); }
+  return n;
+}
+
+// ===================== בדיקה חוזרת חד־פעמית של סכומים שהטלפון קרא לבד מ־PDF =====================
+// ב־PDF מסוימים (למשל של חברת החשמל) הטקסט "בולע" ספרות ונקודות, ואז נקרא סכום שגוי (1,623.15 → 12,315).
+// קוראים שוב כל קבלה כזו: אם יש סכום ודאי — מתקנים; אם אין — מסמנים "לבדוק" והיא לא נכנסת לחישוב.
+async function revalidateAmounts() {
+  if (DB.mode === 'cloud') return 0;
+  const done = await DB.get('kv', 'revalid1'); if (done && done.value) return 0;
+  let n = 0;
+  const list = S.expenses.filter((e) => e.auto && /^(gmail-pdf|pdf|gmail-body)$/.test(e.auto.source || '') && !e.auto.fixed && !e.auto.verified);
+  for (const e of list) {
+    try {
+      const meta = (e.files || [])[0]; const f = meta && (await DB.get('files', meta.id)); if (!f || !f.data) continue;
+      const sc = await recognizeFile({ type: f.type || meta.type, data: f.data, name: f.name || meta.name }); const r = sc && sc.r;
+      const t = r && r.total != null ? Math.round(r.total * 100) : 0;
+      if (t > 0 && r.sure) {
+        if (t !== e.total) { e.auto = Object.assign({}, e.auto, { notes: ['הסכום תוקן ל־' + moneyText(t) + ' (היה ' + moneyText(e.total) + ')'].concat(e.auto.notes || []).slice(0, 3), check: true }); e.total = t; e.vat = r.vat != null && e.taxInvoice ? Math.round(r.vat * 100) : e.vat; n++; }
+      } else { e.auto = Object.assign({}, e.auto, { needsReview: true, notes: ['הסכום לא ודאי (' + moneyText(e.total) + ') — לבדוק מול הקבלה'].concat(e.auto.notes || []).slice(0, 3) }); n++; }
+      e.updatedAt = Date.now(); await DB.put('expenses', e);
+    } catch (er) { return n; }
+  }
+  await DB.put('kv', { key: 'revalid1', value: Date.now() });
+  if (n) { recalc(); if (!sheets.length) render(); toast(n + (n === 1 ? ' קבלה נבדקה מחדש' : ' קבלות נבדקו מחדש') + ' — סכומים לא ודאיים סומנו לבדיקה', 4200); }
+  return n;
 }
 
 // ===================== start =====================
