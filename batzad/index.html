@@ -1254,7 +1254,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.19-0955';
+const VERSION = '2026.12.19-1004';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -1761,13 +1761,13 @@ function viewHome() {
   }
   let say;
   if (c.gap > 0) say = '<p class="say warn">חסרים בפיקדון <b class="num">' + money(c.gap, 0) + '</b>. כדאי להעביר אותם מהעו״ש.</p><button class="btn block" data-a="transfer" data-dir="in">' + I.inn + 'העברתי לפיקדון</button>';
-  else if (c.gap < 0) say = '<p class="say ok">יש בפיקדון <b class="num">' + money(-c.gap, 0) + '</b> יותר ממה שצריך. אפשר להשאיר או למשוך.</p><button class="btn sec block" data-a="transfer" data-dir="out">' + I.out + 'משכתי עודף</button>';
+  else if (c.gap < 0) say = '<p class="say ok">בפיקדון יש ' + money(c.balance, 0) + ' — מכסה את הסכום הזה.</p>';
   else say = '<p class="say ok">' + (hasData ? 'הפיקדון מסודר. אין מה לעשות כרגע.' : 'עוד אין נתונים.') + '</p>';
   h += '<section class="card vault" aria-label="הפיקדון">' +
     '<div class="lbl">צריך להיות בפיקדון עכשיו ' + qm('deposit') + '</div>' +
     '<button class="big num tgt-edit" data-a="editTarget" aria-label="לשנות את הסכום שצריך להיות בפיקדון">' + money(c.target, 0) + '<span class="balfix">' + I.edit + 'לשנות</span></button>' +
-    '<div class="small muted">' + (c.manual ? 'הסכום שהזנת בעצמך. לפי החישוב יוצא ' + moneyText(c.auto, 0) + '.' : c.higher ? 'מע״מ ' + esc(c.vatLabel) + ' + מס הכנסה על ' + c.year + ', פחות מה ששילמת — לפי כל ההכנסות של השנה (morning). לפי ההכנסות שרשומות באפליקציה יוצא רק ' + moneyText(c.incTarget, 0) + ', כי רשומות בה ' + moneyText(c.incGross, 0) + ' מתוך ' + moneyText(c.moGross, 0) + ' הכנסות.' : c.fromTc ? 'לפי morning: מע״מ ' + esc(c.vatLabel) + ' + מס הכנסה על ' + c.year + ', פחות מה ששילמת.' : 'לפי ההכנסות שרשמת: מע״מ שעוד לא שולם + מס הכנסה, פחות מה ששילמת.') + '</div>' +
-    (!c.fromTc && !c.manual && S.incomes.length ? (() => { const ya = yearAside(); return ya.n ? '<div class="ya-line"><span>על ההכנסות של ' + ya.yr + ': מע״מ <b class="num">' + money(ya.vat, 0) + '</b> · מס הכנסה <b class="num">' + money(ya.tax, 0) + '</b></span><span>שילמת כבר לרשויות <b class="num">' + money(ya.paid, 0) + '</b></span></div>' : ''; })() : '') +
+    '<div class="small muted">' + (c.manual ? 'הסכום שהזנת בעצמך. לפי החישוב יוצא ' + moneyText(c.auto, 0) + '.' : c.fromTc ? 'לפי morning: מע״מ ' + esc(c.vatLabel) + ' + מס הכנסה על ' + c.year + ', פחות מה ששילמת.' : 'מע״מ ומס הכנסה על ' + c.n + (c.n === 1 ? ' ההכנסה' : ' ההכנסות') + ' שהכנסת לאפליקציה ב־' + c.yr + (c.paidMine ? ', פחות ' + moneyText(c.paidMine, 0) + ' ששילמת ורשמת באפליקציה' : '') + '. בלי morning ובלי שום מקור אחר.') + '</div>' +
+
     '<button class="link small calc-link" data-a="calcInfo">איך זה מחושב ‹</button>' + say +
     (c.target > 0 && !c.manual ? '<div class="vsplit">' + glRingHtml(parts) + '</div>' : '') +
     '<button class="balrow" data-a="adjustBalance"><span>יש בפיקדון עכשיו</span><b class="num">' + money(c.balance, 0) + '</b><span class="balfix">' + I.edit + 'לשנות</span></button>' +
@@ -2031,17 +2031,18 @@ function nextMonthlyScan() { const t = C.todayStr(), m = t.slice(0, 8); if (t <=
 // אחרת — לפי ההכנסות שנרשמו באפליקציה. ביטוח לאומי לא בפיקדון (הוראת קבע).
 // מאיפה מחושב הסכום בפיקדון: מההכנסות שרשומות באפליקציה (ברירת מחדל), או מהדוח של morning אם בוחרים בהגדרות
 function calcFromMorning() { return S.settings.calcFrom === 'morning' && !!tcData(); }
-// הסכום שצריך בפיקדון. ברירת מחדל: הגבוה מבין החישוב לפי ההכנסות שרשומות באפליקציה ובין החישוב לפי morning
-// (כל ההכנסות של השנה) — כדי שלא יצא 0 / "אפשר למשוך" כשבאפליקציה רשומות רק חלק מההכנסות.
+// הסכום שצריך בפיקדון — לפי מה שאור ביקש: מע״מ + מס הכנסה רק על ההכנסות שהוא הכניס לאפליקציה השנה.
+// לא morning, לא הדוחות של הרו״ח. יורדים רק תשלומים שאור עצמו רשם באפליקציה (לא אלה שיובאו מהדוחות).
+function payMine(p) { return !/^rep_/.test(p.id || '') && p.source !== 'report'; }
+function depIncomesOnly() {
+  const c = S.calc; const ya = yearAside();
+  const target = Math.max(0, ya.vat + ya.tax - ya.paidMine);
+  return { target, gap: target - c.balance, vatPart: ya.vat, taxPart: ya.tax, fromTc: false, onlyInc: true, paidMine: ya.paidMine, n: ya.n, yr: ya.yr };
+}
 function depAuto() {
-  const c = S.calc; const T = tcData(); const yr = +C.todayStr().slice(0, 4);
-  const inc = { target: c.target, gap: c.gap, vatPart: c.vatHold, taxPart: c.advHold + c.annualHold, fromTc: false };
-  if (!T || T.year !== yr) return inc;
-  const r = tcCalc(T);
-  const mo = { target: r.total, gap: r.total - c.balance, vatPart: r.vatLeft, taxPart: r.taxLeft, fromTc: true, year: r.year, vatLabel: (T.vatOpen && T.vatOpen.label) || '' };
-  if (calcFromMorning()) return mo;
-  if (r.total > c.target) return Object.assign(mo, { higher: true, incTarget: c.target, incGross: S.incomes.filter((i) => +i.date.slice(0, 4) === yr).reduce((t, i) => t + i.gross, 0), moGross: (T.income && T.income.withVat) || 0 });
-  return inc;
+  const c = S.calc; const T = tcData();
+  if (calcFromMorning() && T) { const r = tcCalc(T); return { target: r.total, gap: r.total - c.balance, vatPart: r.vatLeft, taxPart: r.taxLeft, fromTc: true, year: r.year, vatLabel: (T.vatOpen && T.vatOpen.label) || '' }; }
+  return depIncomesOnly();
 }
 // סכום שאור הזין בעצמו — גובר על החישוב עד שמחזירים לחישוב
 function depManual() { const v = S.settings.depManual; return typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null; }
@@ -2054,8 +2055,8 @@ function depTarget() {
 function yearAside() {
   const yr = +C.todayStr().slice(0, 4); let vat = 0, tax = 0, n = 0;
   S.incomes.forEach((i) => { if (+i.date.slice(0, 4) !== yr) return; const a = incAside(i); vat += a.vat; tax += a.tax; n++; });
-  const paid = S.payments.reduce((t, p) => { const y = p.periodKey ? +p.periodKey.slice(0, 4) : (p.year || +String(p.date || '').slice(0, 4)); return y === yr ? t + (p.vat || 0) + (p.advance || 0) + (p.annual || 0) : t; }, 0);
-  return { yr, vat, tax, n, paid };
+  const sumP = (f) => S.payments.reduce((t, p) => { const y = p.periodKey ? +p.periodKey.slice(0, 4) : (p.year || +String(p.date || '').slice(0, 4)); return y === yr && f(p) ? t + (p.vat || 0) + (p.advance || 0) + (p.annual || 0) : t; }, 0);
+  return { yr, vat, tax, n, paid: sumP(() => true), paidMine: sumP(payMine) };
 }
 // ---------- deposit ----------
 function viewDeposit() {
@@ -2355,71 +2356,51 @@ function glRingHtml(parts) {
     '<div class="rleg">' + parts.map((p) => '<div class="rl"><span><i class="dot d-' + p.k + '"></i>' + p.l + '</span><b class="num">' + money(p.v, 0) + '</b><span class="rb"><i style="width:' + Math.round(Math.max(0, p.v) / mx * 100) + '%;background:var(--' + p.k + ')"></i></span></div>').join('') + '</div>';
 }
 
-// ===================== "איך זה מחושב" — החישוב לפי ההכנסות שרשומות באפליקציה =====================
-// מע״מ: לכל תקופה דו־חודשית — מע״מ מההכנסות פחות מע״מ מהקבלות, פחות מה ששולם.
-// מס הכנסה: מקדמות לפי האחוז שקבע הרו״ח + השלמה לפי השיעור השנתי המשוער על הרווח עד היום.
-// ביטוח לאומי לא נכלל — יורד בהוראת קבע מהעו״ש.
+// ===================== "איך זה מחושב" — רק לפי ההכנסות שאור הכניס לאפליקציה =====================
+// לכל הכנסה: המע״מ שבה (אם אחרי הרישום כעוסק מורשה) + מס הכנסה לפי השיעור הממוצע המשוער של השנה.
+// לא morning, לא הדוחות של הרו״ח. ביטוח לאומי לא נכלל — יורד בהוראת קבע מהעו״ש.
 function cxRow(k, v, opt) {
   opt = opt || {};
   return '<div class="cx-r' + (opt.cls ? ' ' + opt.cls : '') + '"><span class="cx-k">' + k + (opt.hint ? '<small>' + opt.hint + '</small>' : '') + '</span><b class="num">' + v + '</b></div>';
 }
 function calcInfoSheet() {
-  const c = S.calc, s = S.settings;
+  const c = S.calc;
   const yr = +C.todayStr().slice(0, 4);
   const Y = c.years[yr];
-  const T = tcData();
+  const d = depIncomesOnly();
+  const est = (Y && Y.est) || {};
+  const list = S.incomes.filter((i) => +i.date.slice(0, 4) === yr).slice().sort((a, b) => (a.date < b.date ? 1 : -1));
   let h = '';
-  const da = depAuto();
-  if (da.higher) h += '<div class="banner">' + I.info + '<div class="bt"><b>בבית מוצג ' + moneyText(da.target, 0) + ' לפי כל ההכנסות של השנה</b>כי באפליקציה רשומות רק ' + moneyText(da.incGross, 0) + ' מתוך ' + moneyText(da.moGross, 0) + ' הכנסות. למטה — החישוב לפי מה שרשום באפליקציה.</div></div>';
-  else if (calcFromMorning()) h += '<div class="banner">' + I.info + '<div class="bt"><b>כרגע הבית מחושב לפי morning</b>למטה — החישוב לפי ההכנסות שרשמת, להשוואה. אפשר להחליף בהגדרות ← מס הכנסה ומקדמות.</div></div>';
+  if (calcFromMorning()) h += '<div class="banner">' + I.info + '<div class="bt"><b>כרגע הבית מחושב לפי morning</b>למטה — החישוב רק לפי ההכנסות שהכנסת. אפשר להחליף בהגדרות ← מס הכנסה ומקדמות.</div></div>';
 
   // ---- הסיכום ----
-  h += '<section class="card"><div class="lbl">לפי ההכנסות שרשמת — צריך בפיקדון</div><div class="big num tc-big cx-big">' + money(c.target, 0) + '</div>' +
-    cxRow('<span class="dot d-vat"></span> מע״מ שעוד לא שולם', money(c.vatHold, 0)) +
-    cxRow('<span class="dot d-tax"></span> מקדמות מס הכנסה שעוד לא שולמו', money(c.advHold, 0), { hint: c.advRate ? c.advRate + '% מההכנסות לפני מע״מ' : 'לא הוזן אחוז מקדמות' }) +
-    cxRow('<span class="dot d-tax"></span> השלמת מס הכנסה לשנה', money(c.annualHold, 0), { hint: 'מה שהמקדמות לא מכסות' }) +
-    (T ? '<p class="small muted" style="margin:10px 0 0">להשוואה: לפי morning ' + money(tcCalc(T).total, 0) + '.</p>' : '') +
+  h += '<section class="card"><div class="lbl">רק לפי ההכנסות שהכנסת לאפליקציה ב־' + yr + '</div><div class="big num tc-big cx-big">' + money(d.target, 0) + '</div>' +
+    cxRow('<span class="dot d-vat"></span> מע״מ בהכנסות', money(d.vatPart, 0), { hint: c.vatFrom ? 'רק על הכנסות מ־' + fmtDate(c.vatFrom) + ' (לפני זה — עוסק פטור)' : '' }) +
+    cxRow('<span class="dot d-tax"></span> מס הכנסה על ההכנסות', money(d.taxPart, 0), { hint: 'שיעור ממוצע ' + pct((est.effTax || 0) * 100) + ' מההכנסה לפני מע״מ' }) +
+    (d.paidMine ? cxRow('פחות תשלומים שרשמת באפליקציה', '−' + money(d.paidMine, 0)) : '') +
+    cxRow('צריך להיות בפיקדון', money(d.target, 0), { cls: 'tot' }) +
     '</section>';
 
-  // ---- מע״מ לפי תקופות ----
-  const vf = c.vatFrom || '';
-  const per = (c.list || []).filter((p) => p.year === yr && (p.incomes || p.expenses || p.isPaid)).slice().reverse();
-  h += '<section class="card"><h2 style="margin:0 0 4px">מע״מ — כל חודשיים</h2><p class="small muted" style="margin:0 0 8px">מע״מ מההכנסות פחות מע״מ מחשבוניות מס על הוצאות. משלמים עד ה־15 בחודש שאחרי.</p>';
-  if (!per.length) h += '<p class="muted" style="margin:0">עוד אין הכנסות ב־' + yr + '.</p>';
-  per.forEach((p) => {
-    const exemptAll = vf && p.end < vf;
-    const due = Math.max(0, p.vatDue);
-    let st;
-    if (exemptAll) st = '<span class="pill">עוסק פטור</span>';
-    else if (p.isPaid) st = p.vatRemaining > 0 ? '<span class="pill warn">שולם ' + moneyText(p.paidVat, 0) + ' · חסר ' + moneyText(p.vatRemaining, 0) + '</span>' : '<span class="pill ok">שולם ' + moneyText(p.paidVat, 0) + '</span>';
-    else if (!p.closed) st = '<span class="pill info">פתוחה עד ' + fmtDate(p.end) + '</span>';
-    else st = '<span class="pill ' + (p.overdue ? 'bad' : 'warn') + '">לשלם עד ' + fmtDate(p.due) + '</span>';
-    h += '<div class="cx-p"><div class="cx-ph"><b>' + esc(p.label) + '</b>' + st + '</div>' +
-      cxRow('הכנסות לפני מע״מ', money(p.turnover, 0), { hint: p.incomes + (p.incomes === 1 ? ' הכנסה' : ' הכנסות') + (p.exemptTurnover ? ' · ' + moneyText(p.exemptTurnover, 0) + ' פטור ממע״מ' : '') }) +
-      (exemptAll ? '' : cxRow('מע״מ על ההכנסות', money(p.outVat, 0)) + cxRow('פחות מע״מ בקבלות', p.inVat ? '−' + money(p.inVat, 0) : money(0, 0), { hint: p.expenses ? p.expenses + ' קבלות' : '' }) +
-        cxRow('מע״מ לתשלום', money(due, 0), { cls: 'tot' })) +
-      (p.advDue ? cxRow('מקדמת מס הכנסה ' + c.advRate + '%', money(p.advDue, 0), { hint: p.isPaid ? 'שולם ' + moneyText(p.paidAdv, 0) : '' }) : '') +
-      '</div>';
+  // ---- כל הכנסה ----
+  h += '<section class="card"><h2 style="margin:0 0 4px">כל הכנסה (' + list.length + ')</h2><p class="small muted" style="margin:0 0 6px">הסכום שנכנס לבנק, וכמה ממנו מע״מ ומס הכנסה.</p>';
+  if (!list.length) h += '<p class="muted" style="margin:0">עוד אין הכנסות ב־' + yr + '.</p>';
+  list.forEach((i) => {
+    const a = incAside(i);
+    h += cxRow(esc(clientName(i)) + ' · ' + fmtDate(i.date), money(a.vat + a.tax, 0), { hint: 'נכנס ' + moneyText(i.gross, 0) + ' · ' + (a.exempt ? 'פטור ממע״מ' : 'מע״מ ' + moneyText(a.vat, 0)) + ' · מס ' + moneyText(a.tax, 0) });
   });
   h += '</section>';
 
-  // ---- מס הכנסה ----
+  // ---- איך נקבע שיעור המס ----
   if (Y) {
-    const est = Y.est || {};
-    h += '<section class="card"><h2 style="margin:0 0 4px">מס הכנסה ' + yr + '</h2><p class="small muted" style="margin:0 0 8px">המס מחושב לפי מדרגות 2026 על הרווח: הכנסות לפני מע״מ פחות הוצאות מוכרות.</p>' +
+    h += '<section class="card"><h2 style="margin:0 0 4px">איך נקבע שיעור המס</h2><p class="small muted" style="margin:0 0 8px">לפי מדרגות 2026, על הרווח מההכנסות שבאפליקציה.</p>' +
       cxRow('הכנסות לפני מע״מ', money(Y.turnover, 0)) +
-      cxRow('פחות הוצאות מוכרות', '−' + money(Y.itExp, 0), { hint: 'רק הקבלות שבאפליקציה' }) +
+      cxRow('פחות הוצאות מוכרות', '−' + money(Y.itExp, 0), { hint: 'הקבלות שבאפליקציה' }) +
       cxRow('רווח עד היום', money(Y.profit, 0), { cls: 'tot' }) +
       cxRow('רווח שנתי משוער', money(Y.projected, 0), { hint: Y.projSource === 'expected' ? 'לפי ההערכה שהזנת' : 'לפי הקצב עד עכשיו' }) +
-      cxRow('מס שנתי משוער', money(Math.round((est.tax || 0) * 100), 0), { hint: 'שיעור ממוצע ' + pct((est.effTax || 0) * 100) + ' · אחרי ' + c.creditPoints + ' נקודות זיכוי' }) +
-      cxRow('מס על הרווח עד היום', money(Y.taxAccrued, 0), { cls: 'tot' }) +
-      (Y.withheld ? cxRow('פחות ניכוי במקור', '−' + money(Y.withheld, 0)) : '') +
-      cxRow('פחות מקדמות ששולמו', '−' + money(Y.advPaid, 0)) +
-      (Y.advOpen ? cxRow('פחות מקדמות שעוד צריך לשלם', '−' + money(Y.advOpen, 0), { hint: 'הן כבר בחלק של המקדמות למעלה' }) : '') +
-      cxRow('נשאר להשלמה בדוח השנתי', money(Y.annualTop, 0), { cls: 'tot' }) +
+      cxRow('מס שנתי משוער', money(Math.round((est.tax || 0) * 100), 0), { hint: 'אחרי ' + c.creditPoints + ' נקודות זיכוי · שיעור ממוצע ' + pct((est.effTax || 0) * 100) }) +
       '</section>';
   }
-  h += '<p class="tiny muted" style="margin:4px 8px 12px">ביטוח לאומי לא נכלל — יורד בהוראת קבע מהעו״ש. אם אצל הרו״ח יש יותר הוצאות ממה שבאפליקציה, המס בפועל יהיה נמוך יותר. הדוח השנתי של הרו״ח הוא הקובע.</p>';
+  h += '<p class="tiny muted" style="margin:4px 8px 12px">ביטוח לאומי לא נכלל — יורד בהוראת קבע מהעו״ש. תשלומים שיובאו מהדוחות של הרו״ח לא יורדים מהסכום הזה. הדוח השנתי של הרו״ח הוא הקובע.</p>';
   openSheet({ title: 'איך זה מחושב', body: h, full: true, left: { label: 'סגור' } });
 }
 
@@ -5225,8 +5206,8 @@ function tcRenderNums(el, T) {
   const r = tcCalc(T);
   const row = (k, v, cls, hint) => '<div class="row' + (cls ? ' ' + cls : '') + '"><span class="k">' + k + (hint ? '<span class="tiny muted" style="display:block">' + hint + '</span>' : '') + '</span><span class="v num">' + v + '</span></div>';
   const vo = T.vatOpen;
-  const cmp = !calcFromMorning() && !depAuto().higher;
-  let h = (cmp ? '<p class="say" style="margin:0 0 10px">בבית הסכום מחושב לפי ההכנסות שרשמת: <b class="num">' + money(S.calc.target, 0) + '</b>. כאן — לפי morning, להשוואה בלבד.</p>' : '') +
+  const cmp = !calcFromMorning();
+  let h = (cmp ? '<p class="say" style="margin:0 0 10px">בבית הסכום מחושב רק לפי ההכנסות שהכנסת לאפליקציה: <b class="num">' + money(depAuto().target, 0) + '</b>. כאן — לפי morning, להשוואה בלבד.</p>' : '') +
     '<div class="lbl">' + (cmp ? 'לפי morning' : 'צריך בפיקדון') + ' בשביל ' + r.year + ' (מע״מ ומס הכנסה)</div><div class="big num tc-big">' + money(r.total, 0) + '</div>';
   if (vo) h += row('<span class="dot d-vat"></span> מע״מ ' + qm('vat'), money(r.vatLeft, 0), '', esc(vo.label) + ' · לשלם עד ' + fmtDate(vo.due) + ', ואז לסמן "שילמתי"');
   h += row('<span class="dot d-tax"></span> מס הכנסה ' + qm('tax'), money(r.taxLeft, 0), '', r.advPaid ? 'על כל השנה, אחרי ' + moneyText(r.advPaid, 0) + ' ששילמת במקדמות' : 'על כל השנה. שילמת מקדמות? כתוב למטה כמה');
