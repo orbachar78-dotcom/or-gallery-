@@ -1254,7 +1254,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.19-1004';
+const VERSION = '2026.12.19-1031';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -1508,6 +1508,8 @@ async function loadState() {
   S.categories = Array.isArray(m.categories) ? mergeCategories(m.categories) : defaultCategories();
   S.lastScan = m.lastScan && typeof m.lastScan === 'object' ? m.lastScan : null;
   S.tax = m.taxcheck && typeof m.taxcheck === 'object' ? m.taxcheck : null;
+  // בטלפון בלי קוד לעדכונים אוטומטיים (נטען בגרסה ישנה) → מבקשים להדביק את הקוד פעם אחת
+  S.needCode = DB.mode !== 'cloud' && !m.tccode && !!S.tax && !S.tax.refresh;
   S.incomes = await DB.all('incomes');
   S.expenses = await DB.all('expenses');
   S.payments = await DB.all('payments');
@@ -1756,6 +1758,7 @@ function viewHome() {
   if (s.blInDeposit && !c.fromTc) parts.push({ k: 'bl', l: 'ביטוח לאומי ' + qm('bl'), v: S.calc.blHold });
   let h = bannersHtml();
   if (!tcData()) h += taxCheckCardHtml();
+  if (S.needCode) h += '<section class="card needcode"><h2 style="margin:0 0 6px">חסר חיבור לעדכונים</h2><p style="margin:0 0 12px">בגלל זה הקבלות מהמייל לא מגיעות לכאן. העתק את הקוד מהצ׳אט עם Claude (מתחיל ב־BZ-) ולחץ כאן — פעם אחת, ומאז הכול מתעדכן לבד.</p><button class="btn block" data-a="tcPaste">' + I.download + 'הדבק את הקוד</button></section>';
   if (!S.incomes.length && !c.fromTc) {
     h += '<section class="card"><h2>עוד אין הכנסות</h2><p style="margin:0 0 14px">הסכום בפיקדון מחושב מההכנסות שרושמים כאן. כל פעם שנכנס כסף מלקוח — לוחצים על ＋ ומקלידים את הסכום שנכנס לבנק. האפליקציה מחשבת מיד כמה מזה מע״מ וכמה מס הכנסה.</p><button class="btn block" data-a="newIncome">' + I.plus + 'הכנסה ראשונה</button></section>';
   }
@@ -4883,6 +4886,7 @@ async function init() {
   window.__batzad = S; window.__batzadOcr = ocrBlob; window.__batzadDB = DB;
   window.__batzadUI = { render, setTab, closeAllSheets, tcCalc, tcAutoRefresh };
   window.__batzadMarkDel = markMailDeleted;
+  window.__batzadDbg = { tcRefreshNow, tcImport, tcData, tcApply };
   await DB.init();
   try { await loadState(); } catch (e) { reportError(e); S.settings = Object.assign({}, DEFAULT_SETTINGS); S.clients = defaultClients(); S.categories = defaultCategories(); recalc(); }
   render();
@@ -5279,15 +5283,20 @@ async function tcImport(raw, quiet, force) {
     for (const u of urls) {
       try { const res = await fetch(u + '?t=' + Date.now(), { cache: 'no-store' }); if (res.ok) { buf = new Uint8Array(await res.arrayBuffer()); break; } } catch (e) { /* ננסה את הבא */ }
     }
-    if (!buf) { if (!quiet) toast('לא הצלחתי להוריד את הבדיקה. בדוק שיש אינטרנט ונסה שוב.'); return false; }
+    if (!buf) { try { DB.put('kv', { key: 'tcLastErr', value: { at: Date.now(), msg: 'download failed' } }); } catch (er) { /* */ } if (!quiet) toast('לא הצלחתי להוריד את הבדיקה. בדוק שיש אינטרנט ונסה שוב.'); return false; }
     const k = await crypto.subtle.importKey('raw', key, { name: 'AES-GCM' }, false, ['decrypt']);
     const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, k, buf.slice(12));
     const T = JSON.parse(new TextDecoder().decode(pt));
     await DB.put('kv', { key: 'tccode', value: 'BZ-' + code });
+    S.needCode = false;
     if (quiet && !force) { const P = tcData(); const key = (x) => [String(x.rev || ''), String(x.asOf || '')].sort().pop(); if (P && P.year === T.year && key(T) <= key(P)) return false; }
     await tcApply(T, quiet);
     return true;
-  } catch (e) { if (quiet) return false; console.error(e); toast('הקוד לא נפתח — ודא שהעתקת את כולו'); return false; }
+  } catch (e) {
+    // שומרים את הסיבה, כדי שאפשר יהיה לראות בטלפון למה העדכון לא נכנס
+    try { window.__tcLastErr = String((e && (e.stack || e.message)) || e); DB.put('kv', { key: 'tcLastErr', value: { at: Date.now(), msg: String((e && e.message) || e).slice(0, 200) } }); } catch (er) { /* */ }
+    if (quiet) return false; console.error(e); toast('הקוד לא נפתח — ודא שהעתקת את כולו'); return false;
+  }
 }
 // קבצי הקבלות מהמייל: מוצפנים באתר (tc/f/<id>.bin) באותו מפתח של הקוד, ונפתחים רק כאן
 async function tcCode() { const c = await DB.get('kv', 'tccode'); return (c && c.value) || (tcData() && tcData().refresh) || ''; }
