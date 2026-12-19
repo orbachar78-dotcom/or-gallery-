@@ -274,48 +274,10 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:4px 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media (min-width:700px){#app{max-width:560px;margin:0 auto}.tabbar{max-width:560px;margin:0 auto;border-radius:24px 24px 0 0}.sheet{max-width:560px;margin:0 auto}}
 
-/* ---- מסך הכניסה: "שיר במגירה" — סמיילי צהוב קורץ, מתכווץ ללוגו, והשם נכתב לידו ---- */
-#splash{position:fixed;inset:0;z-index:100;background:#fff;overflow:hidden;transition:opacity .45s ease;--ic:92px;--tw:200px;--gp:16px;--cx:calc((var(--ic) + var(--gp) + var(--tw)) / 2 - var(--ic) / 2);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#splash{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;gap:18px;background:#0A0B0D;transition:opacity .45s ease}
+.splash-name{color:#fff;font-size:20px;font-weight:800;letter-spacing:-.01em;animation:pop .7s .15s cubic-bezier(.2,.9,.3,1.3) both}
 #splash.out{opacity:0;pointer-events:none}
-.in-bg{position:absolute;inset:0;background:#FFC531;border-radius:0;clip-path:inset(0 0 0 0 round 0)}
-.in-face{position:absolute;left:50%;top:50%;width:190px;height:190px;transform:translate(-50%,-50%)}
-.in-face svg{width:100%;height:100%;overflow:visible}
-.in-eye{fill:#fff;transform-box:fill-box;transform-origin:center;transform:scale(0)}
-.in-smile{fill:none;stroke:#fff;stroke-width:17;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100}
-.in-note{position:absolute;left:calc(50% + var(--cx) - 10px);top:calc(50% - var(--ic) / 2 - 50px);width:34px;height:46px;color:#262626;opacity:0;transform-origin:50% 100%}
-.in-note svg{width:100%;height:100%}
-.in-note .sp{position:absolute;width:7px;height:7px;border-radius:50%;background:#FFC531;opacity:0}
-.in-note .s1{right:-12px;top:4px}.in-note .s2{left:-14px;top:14px;width:5px;height:5px}.in-note .s3{right:-4px;top:-12px;width:5px;height:5px;background:#262626}
-.in-text{position:absolute;right:calc(50% - var(--cx) + var(--ic) / 2 + var(--gp));top:50%;width:var(--tw);transform:translateY(-50%);text-align:right;direction:rtl}
-.in-name{font-size:35px;line-height:1.05;font-weight:800;letter-spacing:-.02em;color:#1d1d1f;opacity:0;white-space:nowrap}
-.in-tag{display:flex;align-items:center;gap:8px;margin-top:7px;color:#6b6b70;font-size:13.5px;font-weight:600;white-space:nowrap}
-.in-tag i{flex:1;height:1.5px;background:#1d1d1f;transform:scaleX(0);transform-origin:right center;min-width:22px}
-.in-tag span{opacity:0}
-.in-snd{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 34px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.92);color:#1d1d1f;font:inherit;font-size:15px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.12);animation:pop .4s ease both}
-.in-snd svg{width:20px;height:20px}
-.intro.run .in-eye.l{animation:inEyePop .42s .15s cubic-bezier(.3,1.6,.5,1) forwards}
-.intro.run .in-eye.r{animation:inEyePop .42s .25s cubic-bezier(.3,1.6,.5,1) forwards,inWink .36s .95s ease-in-out}
-.intro.run .in-smile{animation:inDraw .5s .35s cubic-bezier(.5,0,.2,1) forwards}
-.intro.run .in-bg{animation:inShrink .72s 1.4s cubic-bezier(.75,0,.2,1) forwards}
-.intro.run .in-face{animation:inFace .72s 1.4s cubic-bezier(.75,0,.2,1) forwards}
-.intro.run .in-note{animation:inNote .62s 2.05s cubic-bezier(.3,1.5,.5,1) forwards}
-.intro.run .in-note .sp{animation:inSpark .7s 2.25s ease-out forwards}
-.intro.run .in-note .s2{animation-delay:2.33s}.intro.run .in-note .s3{animation-delay:2.4s}
-.intro.run .in-name{animation:inName .55s 2.1s cubic-bezier(.2,.8,.2,1) forwards}
-.intro.run .in-tag i{animation:inLine .45s 2.45s cubic-bezier(.5,0,.2,1) forwards}
-.intro.run .in-tag span{animation:inFade .45s 2.62s ease forwards}
-@keyframes inEyePop{0%{transform:scale(0)}100%{transform:scale(1)}}
-@keyframes inWink{0%,100%{transform:scale(1)}45%,60%{transform:scale(1.08,.12)}}
-@keyframes inDraw{to{stroke-dashoffset:0}}
-@keyframes inShrink{to{clip-path:inset(calc(50% - var(--ic) / 2) calc(50% - var(--cx) - var(--ic) / 2) calc(50% - var(--ic) / 2) calc(50% + var(--cx) - var(--ic) / 2) round 26px)}}
-@keyframes inFace{to{transform:translate(calc(-50% + var(--cx)),-50%) scale(.5)}}
-@keyframes inNote{0%{opacity:0;transform:translateY(26px) scale(.4) rotate(-20deg)}100%{opacity:1;transform:none}}
-@keyframes inSpark{0%{opacity:0;transform:scale(.2)}40%{opacity:1;transform:scale(1.2)}100%{opacity:.85;transform:scale(1)}}
-@keyframes inName{0%{opacity:0;transform:translateX(26px);filter:blur(4px)}100%{opacity:1;transform:none;filter:none}}
-@keyframes inLine{to{transform:scaleX(1)}}
-@keyframes inFade{to{opacity:1}}
-@media (max-width:350px){#splash{--ic:78px;--tw:178px;--gp:12px}.in-name{font-size:30px}.in-tag{font-size:12px}}
-@media (prefers-reduced-motion:reduce){.intro .in-bg{clip-path:inset(calc(50% - var(--ic) / 2) calc(50% - var(--cx) - var(--ic) / 2) calc(50% - var(--ic) / 2) calc(50% + var(--cx) - var(--ic) / 2) round 26px)}.intro .in-face{transform:translate(calc(-50% + var(--cx)),-50%) scale(.5)}.intro .in-eye{transform:none}.intro .in-smile{stroke-dashoffset:0}.intro .in-note,.intro .in-name,.intro .in-tag span,.intro .in-note .sp{opacity:1;transform:none}.intro .in-tag i{transform:none}}
+#splash svg{width:132px;height:132px;border-radius:30px}
 @keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
 
 /* ---------- scan ---------- */
@@ -818,12 +780,13 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .vault .tgt-edit .balfix{font-size:15px;font-weight:650;letter-spacing:0}
 .ya-line{display:flex;flex-direction:column;gap:3px;margin:10px 0 0;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);font-size:13.5px;color:var(--ink2)}
 .ya-line b{color:var(--ink)}
+.gm-dec{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gm-dec span{min-width:0;flex:1}
 
 </style>
 </head>
 <body>
-<div id="splash" class="intro"><div class="in-bg" aria-hidden="true"></div><div class="in-note" aria-hidden="true"><svg viewBox="0 0 60 80"><path d="M24 62V12l28-7v46" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="15" cy="63" rx="11" ry="8.5" transform="rotate(-18 15 63)" fill="currentColor"/><ellipse cx="43" cy="53" rx="11" ry="8.5" transform="rotate(-18 43 53)" fill="currentColor"/><path d="M24 22l28-7" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg><i class="sp s1"></i><i class="sp s2"></i><i class="sp s3"></i></div><div class="in-face" aria-hidden="true"><svg viewBox="0 0 200 200"><ellipse class="in-eye l" cx="68" cy="82" rx="15" ry="18"/><ellipse class="in-eye r" cx="132" cy="82" rx="15" ry="18"/><path class="in-smile" d="M54 120 Q100 166 146 120" pathLength="100"/></svg></div><div class="in-text" role="img" aria-label="שיר במגירה — מצא את השיר האהוב עלייך"><div class="in-name" aria-hidden="true">שיר במגירה</div><div class="in-tag" aria-hidden="true"><i></i><span>מצא את השיר האהוב עלייך</span></div></div><button class="in-snd" type="button" aria-label="להפעיל צליל" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>צליל</span></button></div>
-<script>(function(){var s=document.getElementById('splash');if(s){s.classList.add('run');window.__introT0=performance.now();}})();</script>
+<div id="splash" aria-hidden="true"><svg class="logo-anim" viewBox="0 0 512 512"><defs><radialGradient id="dBg" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#232B3F"/><stop offset=".6" stop-color="#0E1118"/><stop offset="1" stop-color="#05060A"/></radialGradient><linearGradient id="dAura" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B86FF"/><stop offset=".33" stop-color="#FF7A4D"/><stop offset=".66" stop-color="#2FD08E"/><stop offset="1" stop-color="#A98BFF"/></linearGradient><linearGradient id="dArm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F6FA"/><stop offset="1" stop-color="#8E97A6"/></linearGradient><radialGradient id="dCoin" cx="38%" cy="32%" r="80%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#DDE2EA"/><stop offset="1" stop-color="#9AA3B2"/></radialGradient><filter id="dGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter><filter id="dSh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="10"/><feOffset dy="14"/><feComponentTransfer><feFuncA type="linear" slope=".55"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="512" height="512" fill="url(#dBg)"/><g class="aura"><circle cx="256" cy="256" r="214" fill="none" stroke="url(#dAura)" stroke-width="10" opacity=".55" filter="url(#dGlow)"/><circle cx="256" cy="256" r="214" fill="none" stroke="url(#dAura)" stroke-width="3" opacity=".9" stroke-dasharray="2 14" stroke-linecap="round"/></g><g class="pulse"><circle cx="256" cy="256" r="150" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/></g><g class="drone" filter="url(#dSh)"><line x1="256" y1="256" x2="134" y2="134" stroke="url(#dArm)" stroke-width="30" stroke-linecap="round"/><line x1="256" y1="256" x2="378" y2="134" stroke="url(#dArm)" stroke-width="30" stroke-linecap="round"/><line x1="256" y1="256" x2="134" y2="378" stroke="url(#dArm)" stroke-width="30" stroke-linecap="round"/><line x1="256" y1="256" x2="378" y2="378" stroke="url(#dArm)" stroke-width="30" stroke-linecap="round"/><g class="rotor rotor-tl"><circle cx="134" cy="134" r="80" fill="#FF7A4D" fill-opacity=".16"/><circle cx="134" cy="134" r="80" fill="none" stroke="#FF7A4D" stroke-width="9"/><circle cx="134" cy="134" r="69" fill="none" stroke="#FFB08F" stroke-opacity=".7" stroke-width="2"/><g class="prop" style="transform-origin:134px 134px"><rect x="72" y="127" width="124" height="14" rx="7" fill="#fff" fill-opacity=".92"/><rect x="72" y="127" width="124" height="14" rx="7" fill="#fff" fill-opacity=".35" transform="rotate(90 134 134)"/></g><circle cx="134" cy="134" r="13" fill="#FF7A4D"/><circle cx="134" cy="134" r="5" fill="#fff"/></g><g class="rotor rotor-tr"><circle cx="378" cy="134" r="80" fill="#5B86FF" fill-opacity=".16"/><circle cx="378" cy="134" r="80" fill="none" stroke="#5B86FF" stroke-width="9"/><circle cx="378" cy="134" r="69" fill="none" stroke="#A9C1FF" stroke-opacity=".7" stroke-width="2"/><g class="prop" style="transform-origin:378px 134px"><rect x="316" y="127" width="124" height="14" rx="7" fill="#fff" fill-opacity=".92"/><rect x="316" y="127" width="124" height="14" rx="7" fill="#fff" fill-opacity=".35" transform="rotate(90 378 134)"/></g><circle cx="378" cy="134" r="13" fill="#5B86FF"/><circle cx="378" cy="134" r="5" fill="#fff"/></g><g class="rotor rotor-bl"><circle cx="134" cy="378" r="80" fill="#2FD08E" fill-opacity=".16"/><circle cx="134" cy="378" r="80" fill="none" stroke="#2FD08E" stroke-width="9"/><circle cx="134" cy="378" r="69" fill="none" stroke="#9AF0C9" stroke-opacity=".7" stroke-width="2"/><g class="prop" style="transform-origin:134px 378px"><rect x="72" y="371" width="124" height="14" rx="7" fill="#fff" fill-opacity=".92"/><rect x="72" y="371" width="124" height="14" rx="7" fill="#fff" fill-opacity=".35" transform="rotate(90 134 378)"/></g><circle cx="134" cy="378" r="13" fill="#2FD08E"/><circle cx="134" cy="378" r="5" fill="#fff"/></g><g class="rotor rotor-br"><circle cx="378" cy="378" r="80" fill="#A98BFF" fill-opacity=".16"/><circle cx="378" cy="378" r="80" fill="none" stroke="#A98BFF" stroke-width="9"/><circle cx="378" cy="378" r="69" fill="none" stroke="#D9CCFF" stroke-opacity=".7" stroke-width="2"/><g class="prop" style="transform-origin:378px 378px"><rect x="316" y="371" width="124" height="14" rx="7" fill="#fff" fill-opacity=".92"/><rect x="316" y="371" width="124" height="14" rx="7" fill="#fff" fill-opacity=".35" transform="rotate(90 378 378)"/></g><circle cx="378" cy="378" r="13" fill="#A98BFF"/><circle cx="378" cy="378" r="5" fill="#fff"/></g><circle cx="256" cy="256" r="74" fill="#3A404A"/><circle cx="256" cy="250" r="72" fill="url(#dCoin)"/><circle cx="256" cy="250" r="72" fill="none" stroke="#6E7785" stroke-opacity=".45" stroke-width="6" stroke-dasharray="2 5"/><circle cx="256" cy="250" r="58" fill="none" stroke="#0E1116" stroke-opacity=".12" stroke-width="2"/><g transform="translate(210 210) scale(0.78)" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#fff" stroke-opacity=".9" stroke-width="13" transform="translate(1.5 2)"><path d="M12 96 V30 Q12 10 32 10 H52 Q72 10 72 30 V72"/><path d="M104 4 V70 Q104 90 84 90 H64 Q44 90 44 70 V28"/></g><g stroke="#4F5866" stroke-width="13"><path d="M12 96 V30 Q12 10 32 10 H52 Q72 10 72 30 V72"/><path d="M104 4 V70 Q104 90 84 90 H64 Q44 90 44 70 V28"/></g></g><circle class="led" cx="256" cy="186" r="6" fill="#2FD08E"/></g></svg><div class="splash-name">בצד - עסק אור בכר</div></div>
 <div id="app" aria-live="off"></div>
 <nav class="tabbar" id="tabbar" aria-label="ניווט ראשי"></nav>
 <noscript><p style="padding:40px;color:#fff">צריך להפעיל JavaScript.</p></noscript>
@@ -1291,7 +1254,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.18-2312';
+const VERSION = '2026.12.19-0943';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -3003,6 +2966,7 @@ async function deleteExpense(id) {
   const e = S.expenses.find((x) => x.id === id); if (!e) return;
   if (!(await confirmBox('למחוק את הקבלה?', esc(e.supplier || 'קבלה') + ' · ' + moneyText(e.total) + '. הקובץ יימחק גם הוא.', 'מחק', true))) return;
   for (const f of e.files || []) await DB.del('files', f.id);
+  if (e.fromMail || /^em_/.test(e.id)) await markMailDeleted(e);
   await removeRec('expenses', id); closeSheet(); render(); toast('הקבלה נמחקה');
 }
 
@@ -3147,7 +3111,9 @@ async function recognizeFile(f, onStage) {
     } catch (e) { res = null; }
   }
   if (!res && text.replace(/\s/g, '').length > 30) { res = Scan.parse(text, { today: C.todayStr() }); source = 'pdf'; }
-  if (!res || res.total == null) {
+  // בסריקת מייל ארוכה — OCR (איטי) רק לכמה מסמכים, כדי שהסריקה לא תיתקע
+  const ocrOk = !(mailRun && mailRun.running) || ((mailRun.ocr = (mailRun.ocr || 0) + 1) <= 6);
+  if ((!res || res.total == null) && ocrOk) {
     try {
       st('מזהה טקסט בתמונה (OCR)…', 0.35);
       let blob;
@@ -3395,14 +3361,23 @@ async function mailToJpeg(meta, body) {
 
 // ---------- בטלפון (האפליקציה מהאתר): העברה לגרסה שבתוך Claude, שם הסריקה רצה ----------
 const CLAUDE_APP_URL = 'https://claude.ai/artifact/DnTwoXhPJiZ78C1Avj2aVC';
-function mailMoveSheet() {
+// בטלפון בלי חיבור ישיר ל־Gmail: מביא מיד את התוצאות העדכניות של הסריקה ש־Claude מריץ, ומשלים קבלות חסרות
+async function mailMoveSheet() {
   const nI = S.incomes.length, nE = S.expenses.length;
+  const wait = openSheet({ title: 'סריקת המייל', body: '<div class="mscan" style="text-align:center;padding:30px 0"><span class="ssdots"><i></i><i></i><i></i></span><p class="muted">מביא את התוצאות העדכניות של הסריקה…</p></div>', full: true, left: { label: 'סגור' } });
+  let rr = { ok: false, n: 0 }; try { rr = await tcRefreshNow(); } catch (e) { /* */ }
+  if (!wait.isConnected) return;
+  closeSheet();
   const T = tcData(); const M = T && T.mail;
+  const from = mailDefaultFrom();
+  const mine = S.expenses.filter((e) => (e.fromMail || e.origin === 'email' || e.origin === 'sms') && e.date >= from);
   let last = '';
   if (M && M.items && M.items.length) {
-    last = '<div class="ms-last"><div class="small muted">הסריקה האחרונה · ' + fmtDate(M.date) + '</div></div>' +
-      mailSummaryHtml(M.items, M.action || [], M.rejected || 0);
+    last = '<div class="ms-last"><div class="small muted">הסריקה האחרונה · ' + fmtDate(M.date) + ' · ' + M.items.length + ' קבלות נמצאו · ' + mine.length + ' באפליקציה מ־' + fmtDate(from) + (rr.n ? ' · ' + rr.n + ' נכנסו עכשיו' : '') + '</div></div>' +
+      mailSummaryHtml(mine.length ? mine : M.items, M.action || [], M.rejected || 0) +
+      (mine.length ? '<button class="btn sec block" style="margin-top:12px" data-a="feed">' + I.receipt + 'לראות את הקבלות</button>' : '');
   } else last = '<p class="small muted" style="text-align:center;margin:4px 0 0">אחרי הסריקה הבאה יופיע כאן כל מה שנמצא.</p>';
+  last = (gmailReady() ? '' : '<div class="banner" style="margin:0 0 12px">' + I.info + '<div class="bt"><b>סריקה ישירה מהטלפון</b>כדי שהכפתור יחפש ב־Gmail ברגע הלחיצה, צריך לחבר את Gmail לאפליקציה פעם אחת (קריאה בלבד). עד אז הסריקה רצה אצל Claude ב־1 וב־15 לחודש.</div></div>') + last;
   const body = '<div class="mscan">' +
     '<div class="mhero" aria-hidden="true"><div class="mgate"><span class="mlaser"></span></div><div class="menv big">' + I.mail + '</div></div>' +
     '<p style="text-align:center;margin:0 4px 6px;font-weight:650">המייל נסרק לבד ב־1 וב־15 לכל חודש, והקבלות נכנסות לכאן.</p>' +
@@ -3416,7 +3391,7 @@ function mailMoveSheet() {
 
 // ---------- המסך ----------
 function mailScanSheet(from, to) {
-  if (!mailAvailable()) { mailMoveSheet(); return; }
+  if (!mailAvailable()) { if (gmailReady()) gmailScanSheet(from, to); else mailMoveSheet(); return; }
   if (mailRun && mailRun.running) { toast('הסריקה כבר רצה'); return; }
   from = from || mailDefaultFrom(); to = to || C.todayStr();
   const body = '<div class="mscan" id="mscan"></div>';
@@ -3445,9 +3420,9 @@ function mailDatesSheet() {
     '<div class="ms-dates"><div class="field"><label for="msFrom">מתאריך</label><input class="input" type="date" id="msFrom" value="' + d.from + '" max="' + t + '"></div>' +
     '<div class="field"><label for="msTo">עד תאריך</label><input class="input" type="date" id="msTo" value="' + d.to + '" max="' + t + '"></div></div>' +
     '<div class="err" id="msDateErr" role="alert"></div>' +
-    (mailAvailable() ? '<p class="small muted" style="margin:0 0 12px">קבלות שכבר נכנסו לא ייכנסו פעמיים. במייל — קריאה בלבד.</p>'
+    (mailAvailable() || gmailReady() ? '<p class="small muted" style="margin:0 0 12px">קבלות שכבר נכנסו לא ייכנסו פעמיים. במייל — קריאה בלבד.</p>'
       : '<p class="small muted" style="margin:0 0 12px">הסריקה עצמה רצה אצל Claude (ב־1 וב־15 לחודש, חודשיים אחורה). כאן תראה מה כבר נמצא בתאריכים שבחרת.</p>') +
-    '<button class="btn block" data-a="msGo">' + I.mail + (mailAvailable() ? 'סרוק את התאריכים האלה' : 'הצג מה נמצא בתאריכים האלה') + '</button>';
+    '<button class="btn block" data-a="msGo">' + I.mail + (mailAvailable() || gmailReady() ? 'סרוק את התאריכים האלה' : 'הצג מה נמצא בתאריכים האלה') + '</button>';
   const el = openSheet({ title: 'בחירת תאריכים', body, left: { label: 'ביטול' } });
   ['msFrom', 'msTo'].forEach((id) => $('#' + id, el).addEventListener('change', () => { msDateInput(el); $('#msDateErr', el).textContent = ''; }));
 }
@@ -3461,8 +3436,8 @@ function msGo() {
   const err = !validDate(from) || !validDate(to) ? 'צריך לבחור שני תאריכים' : from > to ? 'תאריך ההתחלה אחרי תאריך הסוף' : to > t ? 'אי אפשר לסרוק תאריך עתידי' : from < (+t.slice(0, 4) - 3) + '-01-01' ? 'אפשר לסרוק עד 3 שנים אחורה' : '';
   $('#msDateErr', el).textContent = err; if (err) return;
   closeSheet();
-  if (mailAvailable()) { setTimeout(() => mailScanSheet(from, to), 380); return; }
-  setTimeout(() => mailRangeSheet(from, to), 380);
+  if (mailAvailable() || gmailReady()) { setTimeout(() => mailScanSheet(from, to), 380); return; }
+  setTimeout(async () => { try { await tcRefreshNow(); } catch (e) { /* */ } mailRangeSheet(from, to); }, 380);
 }
 // בטלפון: מה כבר נמצא במייל בטווח שנבחר
 function mailRangeSheet(from, to) {
@@ -3718,6 +3693,277 @@ async function feedMarkSent(b) {
   const art = b.closest('.fd-c');
   if (mode === 'unsent' && e.sentAt && art) { art.style.transition = 'opacity .3s, transform .3s'; art.style.opacity = '0'; art.style.transform = 'translateX(-30px)'; setTimeout(() => { art.remove(); }, 320); toast('סומן שנשלח'); }
   else { closeSheet(); setTimeout(() => feedSheet(mode), 380); }
+}
+
+// ===================== סריקת Gmail ישירות מהטלפון =====================
+// כמו בסרטון של Doxbox: לוחצים "סרוק" → האפליקציה מחפשת ב־Gmail של אור (קריאה בלבד), פותחת כל חשבונית,
+// קוראת ממנה ספק / תאריך / סכום / מע״מ, ומכניסה אותה עם הקובץ עצמו. שום דבר לא נשלח ולא משתנה במייל.
+// החיבור: התחברות עם Google (OAuth, הרשאה gmail.readonly בלבד). הטוקן תקף שעה, נשמר רק בטלפון.
+const GMAIL = {
+  clientId: '', // מזהה החיבור מ־Google Cloud (לא סוד). ריק = עוד לא חובר
+  scope: 'https://www.googleapis.com/auth/gmail.readonly',
+  api: 'https://gmail.googleapis.com/gmail/v1/users/me/',
+  maxMsgs: 400
+};
+function gmailReady() { return !!GMAIL.clientId && DB.mode !== 'cloud'; }
+function gmToken() { try { const t = JSON.parse(localStorage.getItem('bz_gm') || 'null'); return t && t.exp > Date.now() + 90e3 ? t.tok : ''; } catch (e) { return ''; } }
+function gmRedirectUri() { return location.origin + location.pathname; }
+// מעבר לדף ההתחברות של גוגל. אחרי האישור גוגל מחזיר לאפליקציה, והסריקה ממשיכה מעצמה.
+function gmAuth(pending) {
+  const st = uid();
+  try { localStorage.setItem('bz_gm_state', st); localStorage.setItem('bz_gm_pending', JSON.stringify(pending || {})); } catch (e) { /* */ }
+  const p = new URLSearchParams({ client_id: GMAIL.clientId, redirect_uri: gmRedirectUri(), response_type: 'token', scope: GMAIL.scope, include_granted_scopes: 'true', login_hint: MAIL.me, state: st });
+  if (!localStorage.getItem('bz_gm_ok')) p.set('prompt', 'consent');
+  location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + p.toString();
+}
+// כשגוגל מחזיר לאפליקציה: הטוקן מגיע בכתובת (#access_token=...). שומרים, מנקים את הכתובת וממשיכים לסרוק.
+function gmHandleRedirect() {
+  const h = location.hash || ''; if (!/access_token=|error=/.test(h)) return null;
+  const q = new URLSearchParams(h.slice(1));
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* */ }
+  const st = localStorage.getItem('bz_gm_state'); localStorage.removeItem('bz_gm_state');
+  let pend = null; try { pend = JSON.parse(localStorage.getItem('bz_gm_pending') || 'null'); } catch (e) { /* */ }
+  localStorage.removeItem('bz_gm_pending');
+  if (q.get('error')) return { error: q.get('error') === 'access_denied' ? 'לא אישרת גישה למייל, אז הסריקה לא רצה.' : 'גוגל לא אישר את החיבור (' + q.get('error') + ').' };
+  if (!st || q.get('state') !== st) return { error: 'החיבור לגוגל לא הושלם. נסה שוב.' };
+  localStorage.setItem('bz_gm', JSON.stringify({ tok: q.get('access_token'), exp: Date.now() + (Number(q.get('expires_in')) || 3600) * 1000 }));
+  localStorage.setItem('bz_gm_ok', '1');
+  return Object.assign({ ok: true }, pend || {});
+}
+
+async function gmGet(path, tok, tries) {
+  tries = tries || 0;
+  let res;
+  try { res = await fetch(GMAIL.api + path, { headers: { Authorization: 'Bearer ' + tok } }); } catch (e) { if (tries < 2) { await sleep(1500); return gmGet(path, tok, tries + 1); } throw new Error('net'); }
+  if (res.status === 401) { localStorage.removeItem('bz_gm'); const e = new Error('auth'); e.auth = true; throw e; }
+  if ((res.status === 429 || res.status >= 500) && tries < 3) { await sleep(1200 * (tries + 1)); return gmGet(path, tok, tries + 1); }
+  if (!res.ok) throw new Error('gmail ' + res.status);
+  return res.json();
+}
+function b64uToBytes(s) { return b64ToBytes(String(s || '').replace(/-/g, '+').replace(/_/g, '/')); }
+function b64uToText(s) { try { return new TextDecoder().decode(b64uToBytes(s)); } catch (e) { return ''; } }
+function htmlToText(h) {
+  return String(h || '').replace(/<(script|style|head)[\s\S]*?<\/\1>/gi, ' ').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|tr|li|h\d|table)>/gi, '\n').replace(/<\/t[dh]>/gi, '  ')
+    .replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n))
+    .replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
+}
+
+// ---------- מה מחפשים ----------
+const GM_SUPPLIERS_Q = ['iec.co.il', 'חברת החשמל', 'paz', 'yellow', 'sonol', 'סונול', 'delek', 'דלק', 'dor-alon', 'דור אלון', '"כביש 6"', '6cn', 'pango', 'פנגו', '"סנטרל פארק"', 'cellopark', 'hertz', '"קשר רנט"', 'evedge', '"אי.וי.אדג"', 'on-ev', 'cellcom', 'סלקום', 'pelephone', 'partner', 'golan', 'bezeq', 'בזק', 'hot.net.il',
+  'anthropic', 'adobe', 'microsoft', 'dropbox', 'dji', 'apple', 'polycam', 'ezcount', 'icount', 'greeninvoice', 'morning', 'lazyinvoice', 'rivhit', 'invoice4u', 'tranzila', 'cardcom', 'payplus', 'meshulam', 'sumit', 'stripe', 'paypal', 'paddle', 'bnei-brak', '"בני ברק"'];
+function gmQueries(from, to) {
+  const w = ' after:' + from.replace(/-/g, '/') + ' before:' + ymdAdd(to, 1).replace(/-/g, '/');
+  return [
+    { q: '(חשבונית OR קבלה OR "חשבונית מס" OR "חשבונית מס קבלה" OR "חשבונית זיכוי" OR invoice OR receipt OR "tax invoice" OR "payment receipt" OR "your receipt" OR "אישור תשלום" OR "לצפייה בחשבונית" OR "להורדת החשבונית") -in:sent' + w, k: 'kw' },
+    { q: 'has:attachment (filename:pdf OR חשבונית OR קבלה OR invoice OR receipt) -in:sent -in:chats' + w, k: 'att' },
+    { q: 'category:purchases' + w, k: 'buy' },
+    { q: '(' + GM_SUPPLIERS_Q.join(' OR ') + ') -in:sent' + w, k: 'sup' },
+    { q: 'from:' + MAIL.me + ' to:' + MAIL.me + ' (SMS OR חשבונית OR קבלה OR תשלום)' + w, k: 'sms' }
+  ];
+}
+// כללים של אור: מה לא נכנס בכלל
+const GM_SKIP = [
+  [/shopify/i, 'חנות השופיפיי — עסק נפרד'],
+  [/מכבי|כללית|מאוחדת|לאומית|maccabi|clalit|meuhedet|leumit/i, 'קופת חולים — פרטי'],
+  [/steam|playstation|xbox|nintendo|epic ?games|netflix|spotify|disney/i, 'פרטי'],
+  [/הצעת מחיר|quotation|proforma|פרופורמה/i, 'הצעת מחיר — לא חשבונית'],
+  [/דף חשבון|statement of account|תזכורת לתשלום|payment reminder/i, 'לא חשבונית']
+];
+// סוג הוצאה לפי השולח (משלים את הזיהוי מהמסמך)
+const GM_CAT = [
+  [/iec\.co\.il|חברת החשמל|חברת חשמל/i, 'electric'], [/בני ברק|bnei-?brak|ארנונה/i, 'arnona'],
+  [/כביש 6|6cn|חוצה צפון|derech|paz|yellow|פז |sonol|סונול|delek|דלק|dor-?alon|דור אלון|ten |hertz|הרץ|קשר רנט|evedge|אי\.?וי\.?אדג|on-?ev|טעינה|charging/i, 'car'],
+  [/מוסך|צמיג|garage|tires?\b/i, 'carfix'], [/pango|פנגו|סנטרל פארק|central ?park|cellopark|סלופארק|חניה|parking/i, 'parking'],
+  [/cellcom|סלקום|pelephone|פלאפון|partner|פרטנר|golan|גולן|הוט מובייל|012 ?mobile|we4g|רמי לוי תקשורת/i, 'mobile'], [/bezeq|בזק|hot\.net|הוט|012\.net|019/i, 'internet'],
+  [/anthropic|claude|openai|chatgpt|adobe|microsoft|dropbox|apple|icloud|polycam|canva|google (one|workspace|cloud)|figma|notion/i, 'computer'],
+  [/dji/i, 'equip'], [/greeninvoice|morning|חשבונית ירוקה|ezcount|icount/i, 'bookkeeping'], [/hostinger|godaddy|netlify|wix|github|cloudflare/i, 'webhost']
+];
+function gmCategory(text) { for (const [re, c] of GM_CAT) if (re.test(text)) return c; return ''; }
+const GM_DOC = /חשבונית|קבלה|invoice|receipt|אישור תשלום|tax|חיוב/i;
+
+function gmHeaders(m) { const o = {}; ((m.payload && m.payload.headers) || []).forEach((h) => { o[h.name.toLowerCase()] = h.value; }); return o; }
+function gmWalk(part, out) {
+  out = out || { atts: [], plain: '', html: '' };
+  if (!part) return out;
+  const mt = (part.mimeType || '').toLowerCase();
+  if (part.filename && part.body && (part.body.attachmentId || part.body.data)) out.atts.push({ name: part.filename, type: mt, id: part.body.attachmentId || '', data: part.body.data || '', size: part.body.size || 0 });
+  else if (mt === 'text/plain' && part.body && part.body.data) out.plain += b64uToText(part.body.data) + '\n';
+  else if (mt === 'text/html' && part.body && part.body.data) out.html += b64uToText(part.body.data) + '\n';
+  (part.parts || []).forEach((p) => gmWalk(p, out));
+  return out;
+}
+function gmFromName(from) { const m = String(from || '').match(/^\s*"?([^"<]+?)"?\s*</); const n = m ? m[1] : String(from || '').split('@')[0]; return n.replace(/\b(no-?reply|noreply|do-?not-?reply|billing|invoices?|receipts?)\b/gi, '').replace(/[|·•]+/g, ' ').trim().slice(0, 40); }
+function gmAddr(from) { const m = String(from || '').match(/<([^>]+)>/); return (m ? m[1] : String(from || '')).trim().toLowerCase(); }
+function ymdFromMs(ms) { const d = new Date(+ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+async function gmKnownIds() {
+  const del = await DB.get('kv', 'mailDeleted'); const s = new Set(((del && del.value) || []).filter((k) => k.startsWith('msg:')).map((k) => k.slice(4)));
+  S.expenses.forEach((e) => { const id = mailMsgId(e); if (id) s.add(id); });
+  return s;
+}
+
+// ---------- המסך ----------
+function gmailScanSheet(from, to) {
+  if (mailRun && mailRun.running) { toast('הסריקה כבר רצה'); return; }
+  from = from || mailDefaultFrom(); to = to || C.todayStr();
+  const tok = gmToken();
+  if (!tok) {
+    const body = '<div class="mscan" style="text-align:center"><div class="mhero" aria-hidden="true">' + I.mail + '</div>' +
+      '<h2 style="margin:6px 0">חיבור ל־Gmail</h2><p class="muted" style="margin:0 0 14px">כדי לסרוק, האפליקציה צריכה הרשאה לקרוא את המייל שלך (קריאה בלבד — לא שולחת, לא מוחקת ולא משנה כלום). בפעם הראשונה גוגל יבקש ממך לאשר, ואחר כך כל לחיצה סורקת ישר.</p>' +
+      '<button class="btn block" data-a="gmConnect" data-from="' + from + '" data-to="' + to + '">' + I.mail + 'התחבר עם Google וסרוק</button>' +
+      '<p class="tiny muted" style="margin:10px 0 0">ההרשאה נשמרת רק בטלפון הזה, לשעה. אפשר לבטל בכל רגע בהגדרות החשבון של גוגל.</p></div>';
+    openSheet({ title: 'סריקת המייל', body, left: { label: 'ביטול' } });
+    return;
+  }
+  const el = openSheet({ title: 'סריקת המייל', body: '<div class="mscan" id="mscan"></div>', full: true, left: { label: 'סגור' }, onClose: () => { if (mailRun && mailRun.running) mailRun.stop = true; } });
+  el.dataset.from = from; el.dataset.to = to;
+  haptic(); gmailScanRun(el, from, to, tok);
+}
+
+async function gmailScanRun(el, from, to, tok) {
+  const run = mailRun = { running: true, stop: false, st: { checked: 0, found: 0, added: 0, rejected: 0 } };
+  const wrap = $('#mscan', el); wrap.innerHTML = mailRunHtml(from, to);
+  const phase = (t) => { const p = $('#msPhase', el); if (p) p.textContent = t; };
+  const now = (t) => { const p = $('#msNow', el); if (p) p.textContent = t || ''; };
+  const bar = (f) => { const b = $('#msBar', el); if (b) b.style.width = Math.round(Math.max(0, Math.min(1, f)) * 100) + '%'; };
+  const action = [], addedList = [], decide = []; let complete = true, err = '';
+  try {
+    // 1. חיפוש: כל השאילתות, כל הדפים, בלי כפולים
+    phase('מחפש במייל…');
+    const known = await gmKnownIds();
+    const ids = new Map(); const qs = gmQueries(from, to);
+    for (let qi = 0; qi < qs.length && !run.stop; qi++) {
+      let page = '';
+      do {
+        const r = await gmGet('messages?maxResults=100&q=' + encodeURIComponent(qs[qi].q) + (page ? '&pageToken=' + page : ''), tok);
+        (r.messages || []).forEach((m) => { if (!ids.has(m.id)) ids.set(m.id, { id: m.id, threadId: m.threadId, k: qs[qi].k }); });
+        page = r.nextPageToken || '';
+        if (ids.size >= GMAIL.maxMsgs) { complete = false; page = ''; }
+      } while (page && !run.stop);
+      bar(0.08 + 0.12 * (qi + 1) / qs.length); now(ids.size + ' מיילים מתאימים');
+    }
+    const todo = Array.from(ids.values()).filter((m) => !known.has(m.id));
+    const skippedKnown = ids.size - todo.length;
+    phase(todo.length ? 'בודק ' + todo.length + ' מיילים…' : 'אין מיילים חדשים לבדוק');
+    // 2. בדיקה של כל מייל — 3 במקביל
+    let done = 0;
+    const work = async (m) => {
+      if (run.stop) return;
+      try {
+        const msg = await gmGet('messages/' + m.id + '?format=full', tok);
+        const res = await gmCheckMessage(msg, m, tok, run, (t) => now(t));
+        if (res) { res.added.forEach((e) => addedList.push(e)); res.action.forEach((a) => action.push(a)); res.decide.forEach((d) => decide.push(d)); }
+      } catch (e) { if (e.auth) throw e; complete = false; }
+      done++; bump2(run, 'checked'); bar(0.2 + 0.8 * done / Math.max(1, todo.length));
+    };
+    const q = todo.slice(); const lanes = [];
+    for (let i = 0; i < 3; i++) lanes.push((async () => { while (q.length && !run.stop) await work(q.shift()); })());
+    await Promise.all(lanes);
+    if (run.stop) complete = false;
+    phase(run.stop ? 'הסריקה נעצרה' : 'הסריקה הסתיימה'); now(skippedKnown ? skippedKnown + ' מיילים כבר היו באפליקציה' : ''); bar(1);
+  } catch (e) {
+    err = e.auth ? 'auth' : (e.message === 'net' ? 'אין חיבור לאינטרנט' : 'Gmail לא ענה (' + (e.message || '') + ')');
+    complete = false;
+  }
+  run.running = false;
+  const btn = $('#msStopBtn', el); if (btn) btn.remove();
+  await DB.put('kv', { key: 'lastScan', value: { date: C.todayStr(), from, to, complete, checked: run.st.checked, found: run.st.found, added: run.st.added, rejected: run.st.rejected, action: action.slice(0, 12), via: 'phone' } });
+  recalc(); render();
+  const out = $('#msDone', el); if (!out) return;
+  if (err === 'auth') { out.innerHTML = '<p class="say warn">פג תוקף החיבור לגוגל.</p><button class="btn block" data-a="gmConnect" data-from="' + from + '" data-to="' + to + '">' + I.mail + 'התחבר שוב וסרוק</button>'; return; }
+  out.innerHTML = (err ? '<p class="say warn">' + esc(err) + '. מה שנמצא עד עכשיו נשמר.</p>' : '') +
+    mailSummaryHtml(addedList, action, run.st.rejected) +
+    (decide.length ? '<section class="card"><h3 style="margin:0 0 6px">לא בטוח אם להכניס (' + decide.length + ')</h3>' + decide.map((d, i) => '<div class="ms-ask gm-dec"><span>' + esc(d.label) + '</span><button class="btn sec sm" data-a="gmAddDecide" data-i="' + i + '">הכנס</button></div>').join('') + '</section>' : '') +
+    (addedList.length ? '<button class="btn block" style="margin-top:12px" data-a="feed">' + I.receipt + 'לראות את הקבלות</button>' : '');
+  el._decide = decide;
+  haptic(); toast(addedList.length ? addedList.length + ' קבלות חדשות נכנסו' : 'לא נמצאו חשבוניות חדשות', 3200);
+}
+
+// בודק מייל אחד: מחזיר מה נוסף, מה דורש פעולה, ומה צריך החלטה
+async function gmCheckMessage(msg, m, tok, run, onNow) {
+  const out = { added: [], action: [], decide: [] };
+  const h = gmHeaders(msg); const from = h.from || ''; const subject = h.subject || ''; const addr = gmAddr(from);
+  const meta = { from: addr, fromName: gmFromName(from), subject, date: ymdFromMs(msg.internalDate || Date.now()) };
+  onNow && onNow(meta.fromName + ' · ' + subject.slice(0, 50));
+  // חשבוניות שאור עצמו הפיק (morning) — הכנסות, לא הוצאות
+  if (MORNING_SELF.test(subject)) return out;
+  const parts = gmWalk(msg.payload);
+  const body = (parts.plain.trim() || htmlToText(parts.html)).slice(0, 20000);
+  const head = from + ' ' + subject;
+  for (const [re, why] of GM_SKIP) if (re.test(head)) { bump2(run, 'rejected'); return out; }
+  const docs = parts.atts.filter((a) => (/pdf/.test(a.type) || /\.pdf$/i.test(a.name) || (/^image\//.test(a.type) && a.size > 25000 && GM_DOC.test(a.name + ' ' + subject))) && a.size < 12e6);
+  const isSms = m.k === 'sms' || (addr === MAIL.me && /sms/i.test(subject + body.slice(0, 200)));
+  const docish = GM_DOC.test(subject + ' ' + body.slice(0, 3000) + ' ' + docs.map((d) => d.name).join(' '));
+  if (!docs.length && !docish) { bump2(run, 'rejected'); return out; }
+  let n = 0;
+  // מסמכים מצורפים: כל PDF / תמונה של חשבונית
+  for (const a of docs.slice(0, 4)) {
+    if (run.stop) break;
+    let bytes;
+    try { bytes = a.data ? b64uToBytes(a.data) : b64uToBytes((await gmGet('messages/' + msg.id + '/attachments/' + a.id, tok)).data); } catch (e) { if (e.auth) throw e; continue; }
+    const type = /pdf/.test(a.type) || /\.pdf$/i.test(a.name) ? 'application/pdf' : (a.type || 'image/jpeg');
+    let f; try { f = await processFile(new File([bytes], a.name || 'קבלה.pdf', { type })); } catch (e) { continue; }
+    const scan = await recognizeFile(f);
+    const r = await gmDecide(scan.r, scan.source, meta, head + ' ' + body.slice(0, 2000), f, msg, ++n, isSms, out);
+    if (r) { await gmSave(r, f); out.added.push(r); bump2(run, 'added'); flowMail('ok'); }
+  }
+  // אין קובץ — החשבונית בגוף המייל (קבלות של Google, Apple, PayPal וכו׳), או רק קישור
+  if (!docs.length) {
+    const p = Scan.parse(subject + '\n' + body, { today: C.todayStr() });
+    if (p.total == null || !(p.total > 0)) {
+      if (/לצפייה בחשבונית|להורדת החשבונית|view (your )?invoice|download (your )?invoice|לחץ כאן לצפייה/i.test(body)) out.action.push(meta.fromName + ' — חשבונית רק בקישור (' + fmtDate(meta.date) + '): להוריד אותה ולהוסיף');
+      else bump2(run, 'rejected');
+      return out;
+    }
+    const blob = await mailToJpeg(meta, body);
+    const f = await processFile(new File([blob], 'הדפסת מייל - ' + (meta.fromName || 'ספק') + '.jpg', { type: 'image/jpeg' }));
+    const r = await gmDecide(p, 'body', meta, head + ' ' + body.slice(0, 2000), f, msg, ++n, isSms, out);
+    if (r) { await gmSave(r, f); out.added.push(r); bump2(run, 'added'); flowMail('ok'); }
+  }
+  if (!out.added.length && !out.decide.length && !out.action.length) bump2(run, 'rejected');
+  return out;
+}
+
+// הכללים: האם להכניס, באיזה סוג, ומה לבדוק
+async function gmDecide(r, source, meta, ctx, f, msg, n, isSms, out) {
+  if (!r) return null;
+  const sup = (r.supplier && r.supplier !== 'קבלה' ? r.supplier : '') || meta.fromName || 'ספק';
+  const allText = sup + ' ' + ctx;
+  const cat = r.categoryId && r.categoryId !== 'other' ? r.categoryId : gmCategory(allText);
+  const foreign = r.currency && r.currency !== 'ILS';
+  if (!(r.total > 0) && !foreign) return null;
+  bump2(mailRun, 'found');
+  const ag = (v) => (v == null ? 0 : Math.round(v * 100));
+  const total = foreign ? 0 : ag(r.total);
+  let vat = r.taxInvoice && !foreign ? ag(r.vat) : 0; if (vat >= total) vat = 0;
+  const notes = (r.notes || []).slice();
+  if (foreign) notes.unshift('חשבונית ב־' + r.currency + ' ' + r.total + ' — להקליד את הסכום בשקלים לפי החיוב בכרטיס');
+  if (cat === 'electric' || cat === 'arnona') notes.push('בית עם פינת עבודה — הרו״ח קובע את החלק המוכר');
+  if (cat === 'equip') notes.push('רכוש קבוע — הרו״ח קובע פחת');
+  const sfx = n > 1 ? '_' + n : '';
+  const exp = {
+    id: 'em_' + msg.id + sfx, origin: isSms ? 'sms' : 'email', scanDate: C.todayStr(), supplier: String(sup).slice(0, 40), total, vat, taxInvoice: !!r.taxInvoice && vat > 0,
+    categoryId: cat || 'other', date: r.date && validDate(r.date) ? r.date : meta.date, project: '', allocation: !!r.allocation, cash: false, note: '', invoiceNo: r.invoiceNo || '',
+    files: [{ id: 'fm_' + msg.id + sfx, type: f.type, name: f.name, size: f.size, thumb: f.thumb || '', pages: f.pages || 1 }],
+    auto: { source: 'gmail-' + source, confidence: r.confidence || 0.6, needsReview: !(total > 0), check: notes.length > 0 && total > 0, notes: notes.slice(0, 3), currency: r.currency || 'ILS' },
+    src: { msgId: msg.id, threadId: msg.threadId, from: meta.from, subject: String(meta.subject).slice(0, 140) },
+    fromMail: true, createdAt: Date.now(), updatedAt: Date.now()
+  };
+  if (total > 0) {
+    const dup = findDuplicate(exp) || S.expenses.find((x) => x.invoiceNo && exp.invoiceNo && x.invoiceNo === exp.invoiceNo && normName(x.supplier) === normName(exp.supplier));
+    if (dup) return null;
+  }
+  // סוג הוצאה לא ברור → לא נכנס לבד; אור מחליט בלחיצה
+  if (!cat) { out.decide.push({ label: exp.supplier + ' · ' + fmtDate(exp.date) + (total ? ' · ' + moneyText(total) : ''), exp, f }); return null; }
+  return exp;
+}
+async function gmSave(exp, f) {
+  await DB.put('files', { id: exp.files[0].id, type: f.type, name: exp.files[0].name, size: f.size, data: f.data });
+  await upsert('expenses', exp);
+}
+async function gmAddDecide(b) {
+  const el = sheetEl(); const d = el && el._decide && el._decide[+b.dataset.i]; if (!d) return;
+  d.exp.auto.needsReview = true; d.exp.auto.notes = ['סוג ההוצאה לא זוהה — לבחור סוג'].concat(d.exp.auto.notes || []).slice(0, 3);
+  await gmSave(d.exp, d.f); b.disabled = true; b.textContent = 'נכנסה ✓'; recalc(); render(); haptic();
 }
 
 // ===================== PDF report for the accountant =====================
@@ -4502,81 +4748,6 @@ async function clearTarget() {
   haptic(); closeSheet(); render(); toast('חזרנו לחישוב לפי ' + (calcFromMorning() ? 'morning' : 'ההכנסות'));
 }
 
-// ===================== מסך הכניסה "שיר במגירה" + צליל מקורי =====================
-// האנימציה עצמה ב־CSS (מתחילה מיד כשהדף נטען). כאן: הצליל, דילוג בלחיצה, ויציאה לאפליקציה.
-// הצליל נבנה כאן בקוד (Web Audio) — לא מוזיקה של מישהו אחר.
-// באייפון אסור לנגן צליל לפני שנוגעים במסך — לכן מופיע כפתור "צליל" שמריץ את הכניסה שוב עם צליל.
-const INTRO_MS = 3750;
-let introAudio = null;
-
-function introSound(ctx, off) {
-  const now = ctx.currentTime, t0 = now - off;
-  const out = ctx.createGain(); out.gain.value = 0.6; out.connect(ctx.destination);
-  const tone = (s, f, d, type, vol, f2) => {
-    const st = t0 + s; if (st < now - 0.02) return;
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = type || 'sine'; o.frequency.setValueAtTime(f, st);
-    if (f2) o.frequency.exponentialRampToValueAtTime(f2, st + d * 0.7);
-    g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(vol, st + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, st + d);
-    o.connect(g); g.connect(out); o.start(st); o.stop(st + d + 0.05);
-  };
-  const whoosh = (s, d) => {
-    const st = t0 + s; if (st < now - 0.02) return;
-    const len = Math.ceil(ctx.sampleRate * d), buf = ctx.createBuffer(1, len, ctx.sampleRate), ch = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
-    const src = ctx.createBufferSource(); src.buffer = buf;
-    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.9;
-    bp.frequency.setValueAtTime(350, st); bp.frequency.exponentialRampToValueAtTime(2600, st + d * 0.85);
-    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(0.16, st + d * 0.55); g.gain.exponentialRampToValueAtTime(0.0001, st + d);
-    src.connect(bp); bp.connect(g); g.connect(out); src.start(st); src.stop(st + d + 0.05);
-  };
-  // עיניים: שני "פופ" קטנים
-  tone(0.15, 600, 0.17, 'sine', 0.34, 990); tone(0.25, 720, 0.17, 'sine', 0.34, 1190);
-  // החיוך: גלישה רכה למעלה
-  tone(0.36, 330, 0.48, 'triangle', 0.1, 660);
-  // קריצה
-  tone(1.03, 1568, 0.09, 'sine', 0.2); tone(1.11, 2093, 0.13, 'sine', 0.14);
-  // המסך מתכווץ ללוגו
-  whoosh(1.38, 0.72);
-  // התו יוצא מהמגירה + אקורד קטן ונעים
-  tone(2.05, 392, 0.2, 'sine', 0.28, 784);
-  [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => { tone(2.14 + i * 0.11, f, 1.15, 'sine', 0.18); tone(2.14 + i * 0.11, f * 2, 0.45, 'sine', 0.035); });
-  [261.63, 329.63, 392].forEach((f) => tone(2.12, f, 1.55, 'triangle', 0.045));
-  return out;
-}
-
-function introStart() {
-  const sp = $('#splash'); if (!sp) return;
-  const t0 = window.__introT0 || performance.now();
-  let done = false, timer = 0, out = null;
-  const end = () => {
-    if (done) return; done = true; clearTimeout(timer);
-    if (out && introAudio) { try { out.gain.setTargetAtTime(0.0001, introAudio.currentTime, 0.08); } catch (e) { /* */ } }
-    sp.classList.add('out'); setTimeout(() => sp.remove(), 500);
-  };
-  const left = Math.max(400, (reduceMotion() ? 1200 : INTRO_MS) - (performance.now() - t0));
-  timer = setTimeout(end, left);
-  const btn = sp.querySelector('.in-snd');
-  const playFrom = (offSec) => { try { out = introSound(introAudio, offSec); } catch (e) { out = null; } };
-  // דילוג: לחיצה בכל מקום (חוץ מכפתור הצליל)
-  sp.addEventListener('click', (e) => { if (e.target.closest('.in-snd')) return; end(); });
-  if (reduceMotion()) return;
-  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-  try { introAudio = new AC(); } catch (e) { return; }
-  const tryAuto = () => { if (introAudio.state === 'running') { playFrom((performance.now() - t0) / 1000); return true; } return false; };
-  if (tryAuto()) return;
-  try { const p = introAudio.resume(); if (p && p.then) p.then(() => { if (!done && !out) tryAuto(); }).catch(() => {}); } catch (e) { /* */ }
-  // הדפדפן חוסם צליל לפני נגיעה — כפתור שמריץ את הכניסה מההתחלה עם צליל
-  setTimeout(() => { if (!done && !out && btn) btn.hidden = false; }, 250);
-  if (btn) btn.addEventListener('click', async (e) => {
-    e.stopPropagation(); btn.hidden = true;
-    try { await introAudio.resume(); } catch (err) { /* */ }
-    sp.classList.remove('run'); void sp.offsetWidth; sp.classList.add('run');
-    clearTimeout(timer); timer = setTimeout(end, INTRO_MS);
-    playFrom(0);
-  });
-}
-
 // ===================== actions =====================
 function sheetEl() { const r = topSheet(); return r ? r.el : null; }
 const A = {
@@ -4665,6 +4836,8 @@ const A = {
   settingsRates: () => settingsRates(),
   resetAll: () => resetAll(),
   resetSettings: () => resetSettings(),
+  gmConnect: (b) => { closeAllSheets(); gmAuth({ from: b.dataset.from, to: b.dataset.to }); },
+  gmAddDecide: (b) => gmAddDecide(b),
   pickCalcFrom: (b) => { const el = sheetEl(); if (!el) return; const g = $('#stCalcFrom', el); g.dataset.v = b.dataset.v; $$('[data-a="pickCalcFrom"]', el).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); haptic(); },
   calcInfo: () => calcInfoSheet(),
   install: () => installSheet(),
@@ -4719,12 +4892,16 @@ window.addEventListener('unhandledrejection', (e) => { reportError(e.reason || e
 async function init() {
   window.__batzad = S; window.__batzadOcr = ocrBlob; window.__batzadDB = DB;
   window.__batzadUI = { render, setTab, closeAllSheets, tcCalc, tcAutoRefresh };
+  window.__batzadMarkDel = markMailDeleted;
   await DB.init();
   try { await loadState(); } catch (e) { reportError(e); S.settings = Object.assign({}, DEFAULT_SETTINGS); S.clients = defaultClients(); S.categories = defaultCategories(); recalc(); }
   render();
-  introStart();
+  const splash = $('#splash'); if (splash) { setTimeout(() => { splash.classList.add('out'); setTimeout(() => splash.remove(), 500); }, reduceMotion() ? 0 : 900); }
   if (!S.settings.onboarded) onboarding();
-  setTimeout(tcAutoRefresh, 2500);
+  setTimeout(() => { tcHealMail().then(() => tcAutoRefresh()); }, 1800);
+  // חזרה מההתחברות לגוגל → ממשיכים ישר לסריקה
+  const gmBack = gmHandleRedirect();
+  if (gmBack) setTimeout(() => { if (gmBack.error) toast(gmBack.error, 4200); else gmailScanSheet(gmBack.from, gmBack.to); }, 900);
   document.addEventListener('visibilitychange', async () => {
     if (document.hidden) return;
     setTimeout(tcAutoRefresh, 1500);
@@ -5100,7 +5277,7 @@ async function tcImportBtn() {
   const ok = await tcImport(v);
   if (!ok && b.isConnected) { b.disabled = false; b.innerHTML = I.inn + 'טען את הבדיקה'; }
 }
-async function tcImport(raw, quiet) {
+async function tcImport(raw, quiet, force) {
   const code = tcCodeFrom(raw); if (!code) { if (!quiet) toast('זה לא קוד של בדיקת מס'); return false; }
   try {
     const bytes = b64urlBytes(code);
@@ -5117,7 +5294,7 @@ async function tcImport(raw, quiet) {
     const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, k, buf.slice(12));
     const T = JSON.parse(new TextDecoder().decode(pt));
     await DB.put('kv', { key: 'tccode', value: 'BZ-' + code });
-    if (quiet) { const P = tcData(); const key = (x) => [String(x.rev || ''), String(x.asOf || '')].sort().pop(); if (P && P.year === T.year && key(T) <= key(P)) return false; }
+    if (quiet && !force) { const P = tcData(); const key = (x) => [String(x.rev || ''), String(x.asOf || '')].sort().pop(); if (P && P.year === T.year && key(T) <= key(P)) return false; }
     await tcApply(T, quiet);
     return true;
   } catch (e) { if (quiet) return false; console.error(e); toast('הקוד לא נפתח — ודא שהעתקת את כולו'); return false; }
@@ -5156,14 +5333,23 @@ async function tcAutoRefresh() {
     const c = await DB.get('kv', 'tccode'); const last = await DB.get('kv', 'tcCheckedAt');
     const code = (c && c.value) || (tcData() && tcData().refresh) || '';
     if (!code) return;
-    if (last && Date.now() - last.value < 6 * 3600e3) return;
+    if (last && Date.now() - last.value < 3600e3) return;
     await DB.put('kv', { key: 'tcCheckedAt', value: Date.now() });
     await tcImport(code, true);
   } catch (e) { /* בשקט */ } finally { tcRefreshing = false; }
 }
 // קבלות מהמייל → קבלות אמיתיות באפליקציה בטלפון (בלי הקובץ עצמו). כל קבלה נכנסת פעם אחת בלבד.
+// קבלה מהמייל שאור מחק בעצמו לא חוזרת. נשמר לפי ה־id וגם לפי הודעת המייל (msgId), כדי שגם הסריקה מהטלפון לא תחזיר אותה.
+async function markMailDeleted(e) {
+  const d = await DB.get('kv', 'mailDeleted'); const list = (d && d.value) || [];
+  const mid = mailMsgId(e); [e.id, mid ? 'msg:' + mid : ''].forEach((k) => { if (k && !list.includes(k)) list.push(k); });
+  await DB.put('kv', { key: 'mailDeleted', value: list.slice(-2000) });
+}
+function mailMsgId(e) { return (e && e.src && e.src.msgId) || (e && /^em_/.test(e.id || '') ? e.id.slice(3).replace(/_\d+$/, '') : ''); }
+// קבלות מהמייל → קבלות אמיתיות באפליקציה בטלפון. מתקן את עצמו: כל קבלה שבקובץ ועדיין לא באפליקציה נכנסת —
+// חוץ ממה שאור מחק בעצמו. רץ בכל עדכון וגם בכל פתיחה של האפליקציה.
 async function tcImportMail(T) {
-  if (DB.mode === 'cloud') return 0;
+  if (DB.mode === 'cloud' || !T) return 0;
   // ניקוי שאור ביקש: מוחקים את כל הקבלות שהגיעו מהמייל, פעם אחת לכל בקשה
   if (T.mailPurge) {
     const done = await DB.get('kv', 'mailPurgeDone');
@@ -5172,16 +5358,20 @@ async function tcImportMail(T) {
       for (const e of old) { try { await DB.del('expenses', e.id); } catch (er) { /* */ } }
       S.expenses = S.expenses.filter((e) => !e.fromMail);
       await DB.put('kv', { key: 'mailImported', value: [] });
+      await DB.put('kv', { key: 'mailDeleted', value: [] });
       await DB.put('kv', { key: 'mailPurgeDone', value: T.mailPurge });
     }
   }
   if (!T.mail || !Array.isArray(T.mail.items)) return 0;
+  const delDoc = await DB.get('kv', 'mailDeleted'); const deleted = new Set((delDoc && delDoc.value) || []);
   const seenDoc = await DB.get('kv', 'mailImported'); const seen = new Set((seenDoc && seenDoc.value) || []);
   let n = 0; const now = Date.now(); const added = [];
   for (const it of T.mail.items) {
-    if (!it || !it.id || seen.has(it.id)) continue;
+    if (!it || !it.id || !it.date) continue;
+    const mid = mailMsgId(it);
+    if (deleted.has(it.id) || (mid && deleted.has('msg:' + mid))) continue;
     seen.add(it.id);
-    if (S.expenses.some((x) => x.id === it.id || (x.date === it.date && x.total && x.total === it.total && normName(x.supplier) === normName(it.supplier)))) continue;
+    if (S.expenses.some((x) => x.id === it.id || (mid && mailMsgId(x) === mid) || (x.date === it.date && x.total && x.total === it.total && normName(x.supplier) === normName(it.supplier)))) continue;
     const exp = { id: it.id, origin: it.origin === 'sms' ? 'sms' : 'email', scanDate: T.mail.date || C.todayStr(), supplier: it.supplier || '', total: it.total || 0, vat: it.vat || 0, taxInvoice: !!it.taxInvoice,
       categoryId: it.categoryId || '', date: it.date, project: '', allocation: false, cash: false, note: '', invoiceNo: it.invoiceNo || '', files: it.file && it.file.id ? [{ id: it.file.id, type: it.file.type || 'application/pdf', name: it.file.name || 'קבלה', size: 0, thumb: '', pages: 1, remote: true }] : [],
       auto: { source: 'email', confidence: 1, needsReview: !!(it.auto && it.auto.needsReview), notes: (it.auto && it.auto.notes) || [], currency: 'ILS' }, fromMail: true, createdAt: now, updatedAt: now };
@@ -5191,6 +5381,18 @@ async function tcImportMail(T) {
   await DB.put('kv', { key: 'mailImported', value: Array.from(seen) });
   if (added.length) setTimeout(() => prefetchMailFiles(added), 1500);
   return n;
+}
+// בפתיחה: משלים קבלות שחסרות מהקובץ שכבר שמור בטלפון (בלי להוריד כלום)
+async function tcHealMail() {
+  try { const n = await tcImportMail(tcData()); if (n) { recalc(); if (!sheets.length) render(); toast(n + ' קבלות מהמייל נכנסו לאפליקציה', 3600); } return n; } catch (e) { return 0; }
+}
+// "בדוק עכשיו": מוריד את הקובץ העדכני מיד (בלי לחכות), מחיל אותו גם אם אין גרסה חדשה, ומשלים קבלות חסרות
+async function tcRefreshNow() {
+  const c = await DB.get('kv', 'tccode'); const code = (c && c.value) || (tcData() && tcData().refresh) || '';
+  let ok = false;
+  if (code) { await DB.put('kv', { key: 'tcCheckedAt', value: Date.now() }); ok = await tcImport(code, true, true); }
+  const n = await tcHealMail();
+  return { ok, n };
 }
 async function tcApply(T, quiet) {
   if (!T || T.type !== 'batzad-taxcheck' || !T.income) throw new Error('נתונים לא תקינים');
