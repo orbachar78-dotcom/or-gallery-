@@ -1254,7 +1254,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.19-0943';
+const VERSION = '2026.12.19-0955';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -1766,8 +1766,8 @@ function viewHome() {
   h += '<section class="card vault" aria-label="הפיקדון">' +
     '<div class="lbl">צריך להיות בפיקדון עכשיו ' + qm('deposit') + '</div>' +
     '<button class="big num tgt-edit" data-a="editTarget" aria-label="לשנות את הסכום שצריך להיות בפיקדון">' + money(c.target, 0) + '<span class="balfix">' + I.edit + 'לשנות</span></button>' +
-    '<div class="small muted">' + (c.manual ? 'הסכום שהזנת בעצמך. לפי ' + (c.fromTc ? 'morning' : 'ההכנסות') + ' יוצא ' + moneyText(c.auto, 0) + '.' : c.fromTc ? 'לפי morning: מע״מ ' + esc(c.vatLabel) + ' + מס הכנסה על ' + c.year + ', פחות מה ששילמת.' : 'לפי ההכנסות שרשמת: מע״מ שעוד לא שולם + מס הכנסה, פחות מה ששילמת.') + '</div>' +
-    (!c.fromTc && S.incomes.length ? (() => { const ya = yearAside(); return ya.n ? '<div class="ya-line"><span>על ההכנסות של ' + ya.yr + ': מע״מ <b class="num">' + money(ya.vat, 0) + '</b> · מס הכנסה <b class="num">' + money(ya.tax, 0) + '</b></span><span>שילמת כבר לרשויות <b class="num">' + money(ya.paid, 0) + '</b></span></div>' : ''; })() : '') +
+    '<div class="small muted">' + (c.manual ? 'הסכום שהזנת בעצמך. לפי החישוב יוצא ' + moneyText(c.auto, 0) + '.' : c.higher ? 'מע״מ ' + esc(c.vatLabel) + ' + מס הכנסה על ' + c.year + ', פחות מה ששילמת — לפי כל ההכנסות של השנה (morning). לפי ההכנסות שרשומות באפליקציה יוצא רק ' + moneyText(c.incTarget, 0) + ', כי רשומות בה ' + moneyText(c.incGross, 0) + ' מתוך ' + moneyText(c.moGross, 0) + ' הכנסות.' : c.fromTc ? 'לפי morning: מע״מ ' + esc(c.vatLabel) + ' + מס הכנסה על ' + c.year + ', פחות מה ששילמת.' : 'לפי ההכנסות שרשמת: מע״מ שעוד לא שולם + מס הכנסה, פחות מה ששילמת.') + '</div>' +
+    (!c.fromTc && !c.manual && S.incomes.length ? (() => { const ya = yearAside(); return ya.n ? '<div class="ya-line"><span>על ההכנסות של ' + ya.yr + ': מע״מ <b class="num">' + money(ya.vat, 0) + '</b> · מס הכנסה <b class="num">' + money(ya.tax, 0) + '</b></span><span>שילמת כבר לרשויות <b class="num">' + money(ya.paid, 0) + '</b></span></div>' : ''; })() : '') +
     '<button class="link small calc-link" data-a="calcInfo">איך זה מחושב ‹</button>' + say +
     (c.target > 0 && !c.manual ? '<div class="vsplit">' + glRingHtml(parts) + '</div>' : '') +
     '<button class="balrow" data-a="adjustBalance"><span>יש בפיקדון עכשיו</span><b class="num">' + money(c.balance, 0) + '</b><span class="balfix">' + I.edit + 'לשנות</span></button>' +
@@ -2031,10 +2031,17 @@ function nextMonthlyScan() { const t = C.todayStr(), m = t.slice(0, 8); if (t <=
 // אחרת — לפי ההכנסות שנרשמו באפליקציה. ביטוח לאומי לא בפיקדון (הוראת קבע).
 // מאיפה מחושב הסכום בפיקדון: מההכנסות שרשומות באפליקציה (ברירת מחדל), או מהדוח של morning אם בוחרים בהגדרות
 function calcFromMorning() { return S.settings.calcFrom === 'morning' && !!tcData(); }
+// הסכום שצריך בפיקדון. ברירת מחדל: הגבוה מבין החישוב לפי ההכנסות שרשומות באפליקציה ובין החישוב לפי morning
+// (כל ההכנסות של השנה) — כדי שלא יצא 0 / "אפשר למשוך" כשבאפליקציה רשומות רק חלק מההכנסות.
 function depAuto() {
-  const c = S.calc; const T = calcFromMorning() ? tcData() : null;
-  if (T) { const r = tcCalc(T); return { target: r.total, gap: r.total - c.balance, vatPart: r.vatLeft, taxPart: r.taxLeft, fromTc: true, year: r.year, vatLabel: (T.vatOpen && T.vatOpen.label) || '' }; }
-  return { target: c.target, gap: c.gap, vatPart: c.vatHold, taxPart: c.advHold + c.annualHold, fromTc: false };
+  const c = S.calc; const T = tcData(); const yr = +C.todayStr().slice(0, 4);
+  const inc = { target: c.target, gap: c.gap, vatPart: c.vatHold, taxPart: c.advHold + c.annualHold, fromTc: false };
+  if (!T || T.year !== yr) return inc;
+  const r = tcCalc(T);
+  const mo = { target: r.total, gap: r.total - c.balance, vatPart: r.vatLeft, taxPart: r.taxLeft, fromTc: true, year: r.year, vatLabel: (T.vatOpen && T.vatOpen.label) || '' };
+  if (calcFromMorning()) return mo;
+  if (r.total > c.target) return Object.assign(mo, { higher: true, incTarget: c.target, incGross: S.incomes.filter((i) => +i.date.slice(0, 4) === yr).reduce((t, i) => t + i.gross, 0), moGross: (T.income && T.income.withVat) || 0 });
+  return inc;
 }
 // סכום שאור הזין בעצמו — גובר על החישוב עד שמחזירים לחישוב
 function depManual() { const v = S.settings.depManual; return typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null; }
@@ -2362,7 +2369,9 @@ function calcInfoSheet() {
   const Y = c.years[yr];
   const T = tcData();
   let h = '';
-  if (calcFromMorning()) h += '<div class="banner">' + I.info + '<div class="bt"><b>כרגע הבית מחושב לפי morning</b>למטה — החישוב לפי ההכנסות שרשמת, להשוואה. אפשר להחליף בהגדרות ← מס הכנסה ומקדמות.</div></div>';
+  const da = depAuto();
+  if (da.higher) h += '<div class="banner">' + I.info + '<div class="bt"><b>בבית מוצג ' + moneyText(da.target, 0) + ' לפי כל ההכנסות של השנה</b>כי באפליקציה רשומות רק ' + moneyText(da.incGross, 0) + ' מתוך ' + moneyText(da.moGross, 0) + ' הכנסות. למטה — החישוב לפי מה שרשום באפליקציה.</div></div>';
+  else if (calcFromMorning()) h += '<div class="banner">' + I.info + '<div class="bt"><b>כרגע הבית מחושב לפי morning</b>למטה — החישוב לפי ההכנסות שרשמת, להשוואה. אפשר להחליף בהגדרות ← מס הכנסה ומקדמות.</div></div>';
 
   // ---- הסיכום ----
   h += '<section class="card"><div class="lbl">לפי ההכנסות שרשמת — צריך בפיקדון</div><div class="big num tc-big cx-big">' + money(c.target, 0) + '</div>' +
@@ -4730,7 +4739,7 @@ async function saveAdjust() {
 function targetSheet() {
   const a = depAuto(), m = depManual();
   const body = '<div class="amount"><label for="tgAmt" class="flabel">כמה צריך להיות בפיקדון?</label><div class="wrap"><input id="tgAmt" inputmode="decimal" autocomplete="off" placeholder="0" value="' + (m != null ? String(Math.round(m / 100)) : '') + '"><span class="cur" aria-hidden="true">₪</span></div></div>' +
-    '<p class="small muted" style="text-align:center;margin:-4px 0 12px">לפי ' + (a.fromTc ? 'morning' : 'ההכנסות שרשמת') + ' יוצא ' + moneyText(a.target, 0) + '. מה שתכתוב כאן יופיע בבית במקום זה, עד שתחזיר לחישוב.</p>' +
+    '<p class="small muted" style="text-align:center;margin:-4px 0 12px">לפי החישוב יוצא ' + moneyText(a.target, 0) + '. מה שתכתוב כאן יופיע בבית במקום זה, עד שתחזיר לחישוב.</p>' +
     '<button class="btn block" data-a="saveTarget">שמור</button>' +
     (m != null ? '<button class="btn sec block" style="margin-top:10px" data-a="clearTarget">לחזור לחישוב (' + moneyText(a.target, 0) + ')</button>' : '');
   const el = openSheet({ title: 'הסכום בפיקדון', body, left: { label: 'ביטול' }, right: { label: 'שמור', a: 'saveTarget', strong: true } });
@@ -4745,7 +4754,7 @@ async function saveTarget() {
 }
 async function clearTarget() {
   await saveSettings({ depManual: null, depManualAt: '' });
-  haptic(); closeSheet(); render(); toast('חזרנו לחישוב לפי ' + (calcFromMorning() ? 'morning' : 'ההכנסות'));
+  haptic(); closeSheet(); render(); toast('חזרנו לחישוב');
 }
 
 // ===================== actions =====================
@@ -5216,7 +5225,7 @@ function tcRenderNums(el, T) {
   const r = tcCalc(T);
   const row = (k, v, cls, hint) => '<div class="row' + (cls ? ' ' + cls : '') + '"><span class="k">' + k + (hint ? '<span class="tiny muted" style="display:block">' + hint + '</span>' : '') + '</span><span class="v num">' + v + '</span></div>';
   const vo = T.vatOpen;
-  const cmp = !calcFromMorning();
+  const cmp = !calcFromMorning() && !depAuto().higher;
   let h = (cmp ? '<p class="say" style="margin:0 0 10px">בבית הסכום מחושב לפי ההכנסות שרשמת: <b class="num">' + money(S.calc.target, 0) + '</b>. כאן — לפי morning, להשוואה בלבד.</p>' : '') +
     '<div class="lbl">' + (cmp ? 'לפי morning' : 'צריך בפיקדון') + ' בשביל ' + r.year + ' (מע״מ ומס הכנסה)</div><div class="big num tc-big">' + money(r.total, 0) + '</div>';
   if (vo) h += row('<span class="dot d-vat"></span> מע״מ ' + qm('vat'), money(r.vatLeft, 0), '', esc(vo.label) + ' · לשלם עד ' + fmtDate(vo.due) + ', ואז לסמן "שילמתי"');
