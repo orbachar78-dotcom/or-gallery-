@@ -1198,7 +1198,9 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
     [['Spotify', 'ספוטיפיי'], 'Spotify', 'other'], [['Netflix', 'נטפליקס'], 'Netflix', 'other'],
     [['DJI', 'די ג\'י איי'], 'DJI', 'equip'], [['KSP', 'קיי אס פי'], 'KSP', 'equip'], [['Ivory', 'אייבורי'], 'Ivory', 'equip'], [['באג', 'Bug'], 'באג', 'equip'],
     [['מורנינג', 'Morning', 'Green Invoice', 'חשבונית ירוקה'], 'מורנינג', 'bookkeeping'], [['iCount', 'אייקאונט'], 'iCount', 'bookkeeping'],
-    [['ביטוח', 'הפניקס', 'מגדל', 'הראל', 'כלל ביטוח', 'מנורה', 'איילון', 'ביטוח ישיר', 'AIG'], '', 'bizins'],
+    [['הפניקס', 'מגדל ביטוח', 'הראל ביטוח', 'כלל ביטוח', 'מנורה מבטחים', 'איילון ביטוח', 'ביטוח ישיר', 'AIG', 'פוליסת ביטוח', 'פרמיית ביטוח'], '', 'bizins'],
+    [['ארנונה', 'מיסי עירייה', 'עיריית'], '', 'arnona'],
+    [['מוסך', 'מרכז שרות', 'מרכז שירות', 'טיפול תקופתי', 'החלפת שמן'], '', 'carfix'],
     [['מוסך', 'צמיגים', 'פנצ\'ריה', 'טסט'], '', 'carfix'],
     [['וולט', 'Wolt'], 'וולט', 'meals'], [['תן ביס', '10bis'], 'תן ביס', 'meals'], [['מסעדה', 'קפה'], '', 'meals'],
     [['גט טקסי', 'Gett'], 'גט', 'taxi'], [['Yango', 'יאנגו'], 'יאנגו', 'taxi'], [['מונית'], '', 'taxi'],
@@ -1211,7 +1213,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
     [kwb(['טלפון נייד', 'סלולר', 'חבילת גלישה', 'Mobile']), 'mobile'],
     [kwb(['אינטרנט', 'סיבים', 'Internet', 'Fiber']), 'internet'],
     [kwb(['קוט"ש', 'צריכת חשמל', 'חשמל']), 'electric'],
-    [kwb(['ביטוח']), 'bizins'],
+    [kwb(['פוליסה', 'פרמיה']), 'bizins'],
     [kwb(['רחפן', 'Drone', 'מצלמה', 'Camera', 'עדשה', 'Lens', 'סוללה', 'Battery', 'מחשב', 'Laptop']), 'equip'],
     [kwb(['מנוי', 'Subscription', 'Plan', 'Pro']), 'computer'],
     [kwb(['הנהלת חשבונות', 'ראיית חשבון', 'רואה חשבון']), 'bookkeeping'],
@@ -1277,7 +1279,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
     if (am.length > 60) return null;
     let best = null;
     for (const net of am) for (const vat of am) {
-      if (vat >= net) continue; const k = vat / net; if (k < 0.165 || k > 0.185) continue;
+      if (vat >= net) continue; const k = vat / net; if (k < 0.15 || k > 0.19) continue;
       const tot = Math.round((net + vat) * 100) / 100;
       if (am.some((v) => Math.abs(v - tot) < 0.011) && (!best || tot > best.total)) best = { total: tot, vat, net };
     }
@@ -1296,7 +1298,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
     }
     if (!r.supplier) {
       // שם העסק — מהשורות הראשונות של הקבלה (לא מילת קטגוריה)
-      const cand = lines.slice(0, 8).find((l) => /[\u0590-\u05FFA-Za-z]{2}/.test(l) && l.length <= 40 && !K.invNo.test(l) && !K.date.test(l) && !K.total.test(l) && !/^\d/.test(l) && !/(עוסק|ח\.?פ|טל|www|@|כתובת|רחוב)/.test(l));
+      const cand = lines.slice(0, 8).find((l) => /[\u0590-\u05FFA-Za-z]{2}/.test(l) && l.length <= 40 && !K.invNo.test(l) && !K.date.test(l) && !K.total.test(l) && !/^\d/.test(l) && !/(עוסק|ח\.?פ|ע\.?מ|טל|www|@|כתובת|רחוב|לכבוד|כרטיס|קבלה למשלם|אור בכר|בכר אור|מספר|תאריך|העתק|מקור)/.test(l) && !/\d{5,}/.test(l));
       if (cand) r.supplier = cand.replace(/[|:*#]+/g, ' ').trim().slice(0, 30);
     }
     if (!r.categoryId) for (const [re, cat] of CONTENT_CAT) { if (re.test(all)) { r.categoryId = cat; break; } }
@@ -1356,6 +1358,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
     // confidence
     let c = 0; if (r.total) c += 0.5; if (r.date) c += 0.15; if (r.supplier) c += 0.15; if (r.categoryId) c += 0.1; if (r.vat != null) c += 0.1;
     r.confidence = Math.round(c * 100) / 100;
+    r.textHint = all.slice(0, 4000);
     return r;
   }
 
@@ -1371,7 +1374,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.19-1750';
+const VERSION = '2026.12.20-1912';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -4007,10 +4010,39 @@ function gmFromName(from) {
   n = n.replace(/\s*(ע\.?מ|ח\.?פ|ע\.?ר)\.?\s*:?\s*\d{6,10}/g, '').replace(/\d{7,}/g, '');
   return n.replace(/\b(no-?reply|noreply|do-?not-?reply|billing|invoices?|receipts?)\b/gi, '').replace(/[|·•]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
 }
+// ---------- דולר / מטבע זר: שער יציג של בנק ישראל ביום החשבונית ----------
+async function fxRate(cur, date) {
+  cur = String(cur || '').toUpperCase(); if (!cur || cur === 'ILS' || !/^[A-Z]{3}$/.test(cur)) return null;
+  date = /^\d{4}-\d{2}-\d{2}$/.test(date || '') ? date : C.todayStr();
+  let cache = {}; try { const c = await DB.get('kv', 'fx'); cache = (c && c.value) || {}; } catch (e) { /* */ }
+  if (cache[cur + ':' + date]) return cache[cur + ':' + date];
+  const from = ymdAdd(date, -8);
+  const urls = ['https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/BOI.STATISTICS/EXR/1.0/RER_' + cur + '_ILS?startPeriod=' + from + '&endPeriod=' + date + '&format=csv',
+    'https://edge.boi.org.il/FusionEdgeServer/sdmx/v2/data/dataflow/BOI.STATISTICS/EXR/1.0/RER_' + cur + '_ILS?startperiod=' + from + '&endperiod=' + date + '&format=csv'];
+  let got = null;
+  for (const u of urls) {
+    try {
+      const res = await fetch(u); if (!res.ok) continue; const lines = (await res.text()).trim().split(/\r?\n/); const head = lines.shift().split(',');
+      const ti = head.indexOf('TIME_PERIOD'), vi = head.indexOf('OBS_VALUE'); if (ti < 0 || vi < 0) continue;
+      const rows = lines.map((l) => l.split(',')).filter((c) => c[ti] && c[ti] <= date && +c[vi] > 0).sort((a, b) => (a[ti] < b[ti] ? -1 : 1));
+      const last = rows.pop(); if (last) { got = { rate: +last[vi], date: last[ti], src: 'שער יציג של בנק ישראל' }; break; }
+    } catch (e) { /* המקור הבא */ }
+  }
+  // גיבוי: שערים שהגיעו בקובץ המוצפן (fx: { USD: { 'YYYY-MM-DD': 3.4 } })
+  if (!got) { const T = tcData(); const tab = T && T.fx && T.fx[cur]; if (tab) { const d = Object.keys(tab).filter((k) => k <= date).sort().pop(); if (d && daysApart(d, date) <= 8) got = { rate: +tab[d], date: d, src: 'שער יציג של בנק ישראל' }; } }
+  if (got) { cache[cur + ':' + date] = got; try { await DB.put('kv', { key: 'fx', value: cache }); } catch (e) { /* */ } }
+  return got;
+}
+const CUR_SIGN = { USD: '$', EUR: '€', GBP: '£' };
+// שולחים מוכרים לפי הדומיין: שם הספק וסוג ההוצאה (כשבשם השולח יש רק כתובת)
+const GM_DOMAINS = [[/iec\.co\.il/i, 'חברת החשמל', 'electric'], [/hertz\.co\.il/i, 'הרץ — קשר רנט א קאר', 'carrent'], [/pango\.co\.il/i, 'פנגו', 'parking'], [/6cn\.co\.il/i, 'כביש 6 חוצה צפון', 'car'],
+  [/derech-eretz|kvish6/i, 'כביש 6 — דרך ארץ', 'car'], [/bezeq/i, 'בזק', 'internet'], [/cellcom/i, 'סלקום', 'internet'], [/pelephone/i, 'פלאפון', 'mobile'], [/anthropic/i, 'Anthropic', 'computer'], [/greeninvoice|morning\.co/i, 'morning', 'bookkeeping'], [/mct\.co\.il/i, 'מאיר — מרכז שירות לרכב', 'carfix'], [/onecity|citypay/i, '', 'arnona']];
 // שולחים שהם רק מערכת סליקה / הפקת חשבוניות — שם העסק האמיתי כתוב בנושא
-const GM_PROC = /^(grow|paypal|tranzila|cardcom|icount|ezcount|morning|green ?invoice|invoice4u|payplus|meshulam|משולם|חשבונית ירוקה|sumit|רווחית|rivhit|easy ?card|pelecard|z-?credit|hyp|יפעת|support|service|info|שירות לקוחות)$/i;
+const GM_PROC = /^(grow|paypal|tranzila|cardcom|icount|ezcount|morning|green ?invoice|invoice4u|payplus|meshulam|משולם|חשבונית ירוקה|sumit|רווחית|rivhit|easy ?card|pelecard|z-?credit|hyp|יפעת|support|service|info|שירות לקוחות|link|stripe|paddle|weezmo|outgoing|notifications?|customer ?support|do-?not-?reply|noreplys?|no-?reply|citypay|billing|[a-z0-9._-]+)$/i;
+const GM_PROC_DOM = /cardcom|weezmo|grow\.|link\.com|stripe|paddle|paypal|icount|ezcount|invoice4u|tranzila|payplus|meshulam|sumit|rivhit|pelecard|onecity|lazyinvoice/i;
 function gmSupplierFromSubject(subj) {
-  const m = String(subj || '').match(/(?:\sב[-־]\s?|\sמ[-־]\s?|מאת\s|from\s)([^|,\n]{3,60}?)(?:\s+[-–]\s*|\s*$)/i);
+  const s = String(subj || '');
+  const m = s.match(/your (.{2,40}?) (?:receipt|invoice)/i) || s.match(/(?:receipt|invoice) from (.{2,40}?)(?:\s+[#-]|\s*$)/i) || s.match(/(?:\sב[-־]\s?|\sמ[-־]\s?|מאת\s|from\s)([^|,\n]{3,60}?)(?:\s+[-–]\s*|\s*$)/i) || s.match(/\d{4,}\s+מ([א-ת][^|\n]{2,40})$/);
   return m ? m[1].replace(/\s+/g, ' ').trim().slice(0, 40) : '';
 }
 function gmAddr(from) { const m = String(from || '').match(/<([^>]+)>/); return (m ? m[1] : String(from || '')).trim().toLowerCase(); }
@@ -4155,27 +4187,33 @@ async function gmCheckMessage(msg, m, tok, run, onNow) {
 async function gmDecide(r, source, meta, ctx, f, msg, n, isSms, out) {
   if (!r) return null;
   // מי שלח את המייל הוא הספק — זה יותר אמין ממה שנקרא מתוך ה־PDF
-  const proc = !meta.fromName || GM_PROC.test(meta.fromName.trim()) || meta.from === MAIL.me;
+  const dom = GM_DOMAINS.find((x) => x[0].test(meta.from || ''));
+  const proc = !meta.fromName || GM_PROC.test(meta.fromName.trim()) || GM_PROC_DOM.test(meta.from || '') || meta.from === MAIL.me;
   const parsedSup = r.supplier && r.supplier !== 'קבלה' ? r.supplier : '';
-  const sup = (proc ? (gmSupplierFromSubject(meta.subject) || parsedSup) : meta.fromName) || parsedSup || meta.fromName || 'ספק';
+  const muni = String(r.textHint || '').match(/עירי[י]?ת\s+[א-ת]+(?:\s[א-ת]{2,})?/);
+  const sup = (dom ? dom[1] : '') || (dom && dom[2] === 'arnona' ? (muni ? muni[0] : 'עירייה — ארנונה') : '') || (proc ? (gmSupplierFromSubject(meta.subject) || parsedSup) : meta.fromName) || parsedSup || meta.fromName || 'ספק';
   const allText = sup + ' ' + ctx;
-  const senderCat = meta.from === MAIL.me ? '' : gmCategory(sup + ' ' + meta.fromName + ' ' + meta.from + ' ' + meta.subject);
+  const senderCat = meta.from === MAIL.me ? '' : (dom && !(dom[2] === 'carrent' && /כביש\s*6|toll|אגרה/i.test(allText + ' ' + (r.textHint || ''))) ? dom[2] : (dom ? 'car' : gmCategory(sup + ' ' + meta.fromName + ' ' + meta.from + ' ' + meta.subject)));
   const cat = senderCat || (r.categoryId && r.categoryId !== 'other' ? r.categoryId : gmCategory(allText));
   const foreign = r.currency && r.currency !== 'ILS';
   if (!(r.total > 0) && !foreign) return null;
   bump2(mailRun, 'found');
   const ag = (v) => (v == null ? 0 : Math.round(v * 100));
-  const total = foreign ? 0 : ag(r.total);
+  // מטבע זר: מומר לשקלים לפי השער היציג של בנק ישראל ביום החשבונית (בלי מע״מ — ספק מחו״ל)
+  let fx = null; if (foreign && r.total > 0) fx = await fxRate(r.currency, r.date || ymdFromMs(msg.internalDate));
+  const total = foreign ? (fx ? Math.round(r.total * fx.rate * 100) : 0) : ag(r.total);
   let vat = r.taxInvoice && !foreign ? ag(r.vat) : 0; if (vat >= total) vat = 0;
-  const notes = (r.notes || []).slice();
-  if (foreign) notes.unshift('חשבונית ב־' + r.currency + ' ' + r.total + ' — להקליד את הסכום בשקלים לפי החיוב בכרטיס');
+  const notes = (r.notes || []).filter((x) => !/בדולרים|בשקלים לפי החיוב/.test(x));
+  const sign = CUR_SIGN[r.currency] || (r.currency + ' ');
+  if (foreign && fx) notes.unshift(sign + r.total + ' × ' + fx.rate + ' (' + fx.src + ', ' + fmtDate(fx.date) + ') = ' + moneyText(total) + ' · ספק מחו״ל, בלי מע״מ');
+  else if (foreign) notes.unshift('חשבונית ב־' + sign + r.total + ' — לא הצלחתי להביא את השער היציג; להקליד בשקלים לפי החיוב בכרטיס');
   if (cat === 'equip') notes.push('רכוש קבוע — הרו״ח קובע פחת');
   const sfx = n > 1 ? '_' + n : '';
   const exp = {
     id: 'em_' + msg.id + sfx, origin: isSms ? 'sms' : 'email', scanDate: C.todayStr(), supplier: String(sup).slice(0, 40), total, vat, taxInvoice: !!r.taxInvoice && vat > 0,
     categoryId: cat || 'other', date: r.date && validDate(r.date) ? r.date : meta.date, project: '', allocation: !!r.allocation, cash: false, note: '', invoiceNo: r.invoiceNo || '',
     files: [{ id: 'fm_' + msg.id + sfx, type: f.type, name: f.name, size: f.size, thumb: f.thumb || '', pages: f.pages || 1 }],
-    auto: { source: 'gmail-' + source, confidence: r.confidence || 0.6, needsReview: !(total > 0) || (source !== 'ai' && r.sure === false), check: notes.length > 0 && total > 0, notes: (source !== 'ai' && r.sure === false && total > 0 ? ['הסכום לא ודאי (' + moneyText(total) + ') — לבדוק מול הקבלה'] : []).concat(notes).slice(0, 3), currency: r.currency || 'ILS' },
+    auto: { source: 'gmail-' + source, confidence: r.confidence || 0.6, fx: fx ? { cur: r.currency, amount: r.total, rate: fx.rate, date: fx.date } : undefined, needsReview: !(total > 0) || (source !== 'ai' && r.sure === false), check: notes.length > 0 && total > 0, notes: (source !== 'ai' && r.sure === false && total > 0 ? ['הסכום לא ודאי (' + moneyText(total) + ') — לבדוק מול הקבלה'] : []).concat(notes).slice(0, 3), currency: r.currency || 'ILS' },
     src: { msgId: msg.id, threadId: msg.threadId, from: meta.from, subject: String(meta.subject).slice(0, 140) },
     fromMail: true, createdAt: Date.now(), updatedAt: Date.now()
   };
