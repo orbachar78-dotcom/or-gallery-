@@ -884,6 +884,11 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .mmh small{color:var(--muted)}
 .mmrow .btns{display:flex;gap:8px;flex-wrap:wrap}
 
+.sentst{display:block;margin-top:2px;font-size:11.5px;font-weight:700}
+.sentst.ok{color:var(--ok,#2FD08E)}
+.sentst.no{color:#FFB547}
+.banner.ok.sentban{border-color:rgba(47,208,142,.35);background:rgba(47,208,142,.08)}
+
 </style>
 </head>
 <body>
@@ -1467,7 +1472,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.21-2112';
+const VERSION = '2026.12.21-2218';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -1958,7 +1963,7 @@ function render() {
 }
 
 const AFTER = [];
-function setTab(t) { S.tab = t; render(); window.scrollTo(0, 0); }
+function setTab(t) { S.tab = t; render(); window.scrollTo(0, 0); try { localStorage.setItem('bz_last', JSON.stringify({ t: Date.now(), tab: t, ro: S.recOrigin })); } catch (e) { /* */ } }
 
 // ---------- banners ----------
 function bannersHtml() {
@@ -2257,7 +2262,7 @@ function expenseItem(e) {
   const ic = f && f.thumb ? '<span class="ic"><img src="' + esc(f.thumb) + '" alt=""></span>' : '<span class="ic" style="background:var(--card2);color:var(--mute)">' + (f && f.type === 'application/pdf' ? I.pdf : I.receipt).replace('<svg', '<svg width="22" height="22"') + '</span>';
   const pill = isNotDoc(e) ? '<span class="pill warn">לא קבלה — לא נכנס</span>' : notRecognized(e) ? '<span class="pill warn">לא מוכר — לא נשלח</span>' : e.auto && e.auto.needsReview ? '<span class="pill warn">חסר סכום</span>' : e.auto && e.auto.check ? '<span class="pill warn">לבדיקה</span>' : c.inputVat > 0 ? '<span class="pill ok num">מע״מ ' + money(c.inputVat) + '</span>' : (c.reason ? '<span class="pill warn">' + esc(c.reason) + '</span>' : '<span class="s">ללא מע״מ לקיזוז</span>');
   const og = expOrigin(e); const ob = og === 'email' ? '<span class="obadge" title="מהמייל">' + I.mail + '</span>' : og === 'sms' ? '<span class="obadge" title="מ־SMS">' + I.sms + '</span>' : og === 'wa' ? '<span class="obadge wa" title="מהצ׳אט עם הרו״ח">' + I.wa + '</span>' : '';
-  return '<button class="item" data-a="openExpense" data-id="' + esc(e.id) + '">' + ic.replace(/<\/span>$/, ob + '</span>') + '<span class="mid"><span class="t">' + esc(e.supplier || 'קבלה') + '</span><span class="s">' + esc(cat ? cat.name : 'לא מסווג') + ' · ' + fmtDate(e.date) + (e.accBooked ? ' · אצל הרו״ח (' + esc(e.accBooked.p) + ') ✓' : e.sentAt ? ' · נשלח ✓' : '') + '</span></span><span class="end"><span class="a num">' + (e.auto && e.auto.needsReview ? '—' : money(e.total)) + '</span>' + pill + '</span></button>';
+  return '<button class="item" data-a="openExpense" data-id="' + esc(e.id) + '">' + ic.replace(/<\/span>$/, ob + '</span>') + '<span class="mid"><span class="t">' + esc(e.supplier || 'קבלה') + '</span><span class="s">' + esc(cat ? cat.name : 'לא מסווג') + ' · ' + fmtDate(e.date) + '</span>' + (isNotDoc(e) || notRecognized(e) ? '' : e.accBooked ? '<span class="sentst ok">✓ אצל הרו״ח (' + esc(e.accBooked.p) + ')</span>' : e.sentAt ? '<span class="sentst ok">✓ נשלח לרו״ח · ' + fmtDate(e.sentAt) + '</span>' : '<span class="sentst no">עוד לא נשלח לרו״ח</span>') + '</span><span class="end"><span class="a num">' + (e.auto && e.auto.needsReview ? '—' : money(e.total)) + '</span>' + pill + '</span></button>';
 }
 function viewReceipts() {
   const c = S.calc;
@@ -2270,6 +2275,7 @@ function viewReceipts() {
   const keys = Array.from(new Set(pool.map((e) => C.periodKey(e.date, c.freq)).concat([c.curKey]))).sort().reverse().slice(0, 8);
   const f = S.recFilter;
   let h = '<div class="seg origin" role="group" aria-label="סוג הקבלות"><button data-a="recOrigin" data-v="scan" aria-pressed="' + (o === 'scan') + '">' + I.camera.replace('<svg', '<svg width="17" height="17"') + 'קבלות שצילמתי<span class="cnt">' + nScan + '</span></button><button data-a="recOrigin" data-v="acc" aria-pressed="' + (o === 'acc') + '">' + I.mail.replace('<svg', '<svg width="17" height="17"') + 'נסרקו<span class="cnt">' + nAcc + '</span>' + (nAcc ? '' : '<span class="waitdot" aria-label="ממתין לסריקה"></span>') + '</button></div>';
+  if (S.lastSent && Date.now() - S.lastSent.at < 24 * 3600e3) { const d = new Date(S.lastSent.at); h += '<div class="banner ok sentban">' + I.check + '<div class="bt"><b>שלחת לרו״ח ' + S.lastSent.n + (S.lastSent.n === 1 ? ' קבלה' : ' קבלות') + ' ב־' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + '</b>הן מסומנות "נשלח לרו״ח" ולא יישלחו שוב.</div><button class="btn sm sec" data-a="undoLastSent">לא שלחתי</button></div>'; }
   h += vatBackCardHtml();
   if (o === 'scan') {
     h += '<section class="card scanhero"><div class="shg" aria-hidden="true">' + I.scan + '</div><h2 style="margin:0 0 2px">סרוק קבלה באמצעות AI</h2><p class="small muted" style="margin:0 0 12px">מצלמים או בוחרים קובץ — Claude קורא את הקבלה וממלא לבד ספק, תאריך, סכום ומע״מ.</p>' + uploadPickHtml() + '<button class="btn sec block" data-a="mailScan" style="margin-top:10px">' + I.mail + 'סרוק קבלות מהמייל</button>' + '<button class="btn sec block" data-a="smsSheet" style="margin-top:8px">' + I_SMS + 'קבלה מ־SMS / פז</button>' + '</section>';
@@ -4704,13 +4710,39 @@ async function buildExport() {
 function confirmSend() {
   const el = topSheet().el; const b = el._built; if (!b) return;
   const wa = el.dataset.mode === 'wa';
-  shareOrDownload(b.file, wa ? async () => {
-    const now = C.todayStr();
-    for (const e of b.R.receipts) { if (!e.sentAt) { e.sentAt = now; await DB.put('expenses', e); } }
-    const log = (S.settings.sentLog || []).concat([{ date: now, label: b.R.label, receipts: b.R.receipts.length }]).slice(-50);
-    await saveSettings({ sentLog: log });
-    render(); toast('נשלח לשיתוף · ' + b.R.receipts.length + ' קבלות סומנו "נשלח"');
-  } : null);
+  if (!wa) { shareOrDownload(b.file, null); return; }
+  // האייפון סוגר לפעמים את האפליקציה בזמן שוואטסאפ פתוח — לכן קודם שומרים "שליחה בדרך",
+  // וכשחוזרים לאפליקציה (גם אם היא נפתחה מחדש) הקבלות מסומנות "נשלח לרו״ח" לבד
+  const ids = b.R.receipts.filter((e) => !e.sentAt).map((e) => e.id);
+  const pend = { ids, date: C.todayStr(), at: Date.now(), label: b.R.label, n: b.R.receipts.length };
+  DB.put('kv', { key: 'pendingSend', value: pend }).catch(() => {}).then(() => shareOrDownload(b.file, async () => { await markSent(pend, false); })).then((r) => { if (r === 'aborted') DB.put('kv', { key: 'pendingSend', value: null }).catch(() => {}); });
+}
+// מסמן את הקבלות של שליחה כ"נשלח לרו״ח" ושומר ביטול ל־24 שעות
+async function markSent(pend, auto) {
+  const cur = await DB.get('kv', 'pendingSend'); if (!cur || !cur.value || cur.value.at !== pend.at) return 0;
+  await DB.put('kv', { key: 'pendingSend', value: null });
+  let n = 0;
+  for (const id of pend.ids) { const e = S.expenses.find((x) => x.id === id); if (e && !e.sentAt) { e.sentAt = pend.date; e.sentVia = 'wa'; e.updatedAt = Date.now(); await DB.put('expenses', e); n++; } }
+  const log = (S.settings.sentLog || []).concat([{ date: pend.date, at: pend.at, label: pend.label, receipts: pend.n }]).slice(-50);
+  await saveSettings({ sentLog: log });
+  await DB.put('kv', { key: 'lastSent', value: { ids: pend.ids, at: pend.at, n } }); S.lastSent = { ids: pend.ids, at: pend.at, n };
+  recalc(); if (!sheets.length || !auto) render();
+  toast(n + (n === 1 ? ' קבלה סומנה' : ' קבלות סומנו') + ' "נשלח לרו״ח"', 3600);
+  return n;
+}
+// חזרה לאפליקציה אחרי וואטסאפ (או פתיחה מחדש) — אם יש שליחה בדרך, מסמנים אותה
+async function resolvePendingSend() {
+  try {
+    const cur = await DB.get('kv', 'pendingSend'); const p = cur && cur.value; if (!p || !p.at) return;
+    if (Date.now() - p.at > 48 * 3600e3) { await DB.put('kv', { key: 'pendingSend', value: null }); return; }
+    if (Date.now() - p.at < 4000) return;
+    await markSent(p, true);
+  } catch (e) { /* */ }
+}
+async function undoLastSent() {
+  const cur = await DB.get('kv', 'lastSent'); const l = cur && cur.value; if (!l) return;
+  for (const id of l.ids) { const e = S.expenses.find((x) => x.id === id); if (e && e.sentVia === 'wa') { delete e.sentAt; delete e.sentVia; e.updatedAt = Date.now(); await DB.put('expenses', e); } }
+  await DB.put('kv', { key: 'lastSent', value: null }); S.lastSent = null; recalc(); render(); toast('בוטל — הקבלות חזרו ל"לא נשלח"');
 }
 function downloadBuilt() { const el = topSheet().el; const b = el._built; if (!b) return; if (inFrame) { frameSave(b.file); return; } downloadBlob(b.file, b.file.name); toast('הקובץ ירד למכשיר'); }
 
@@ -5275,6 +5307,7 @@ const A = {
   msRange: (b) => { const el = sheetEl(); if (!el) return; el.dataset.from = b.dataset.v; $$('[data-a="msRange"]', el).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); haptic(); },
   msStart: () => { const el = sheetEl(); if (!el) return; haptic(); mailScanRun(el, el.dataset.from || mailDefaultFrom(), el.dataset.to); },
   mailDates: () => mailDatesSheet(),
+  undoLastSent: () => undoLastSent(),
   smsSheet: () => smsSheet(), smsPaste: (b) => smsPaste(b), smsAdd: (b) => smsAdd(b),
   msPreset: (b) => msPreset(b),
   msGo: () => msGo(),
@@ -5376,9 +5409,14 @@ async function init() {
   await DB.init();
   try { await loadState(); } catch (e) { reportError(e); S.settings = Object.assign({}, DEFAULT_SETTINGS); S.clients = defaultClients(); S.categories = defaultCategories(); recalc(); }
   await loadMorningLive();
+  // חוזרים לאפליקציה תוך 20 דקות (האייפון סגר אותה ברקע) — בלי פתיחה ארוכה, ובאותו מסך
+  let warm = null; try { warm = JSON.parse(localStorage.getItem('bz_last') || 'null'); } catch (e) { /* */ }
+  const isWarm = !!(warm && Date.now() - warm.t < 20 * 60e3);
+  if (isWarm && warm.tab) { S.tab = warm.tab; if (warm.ro) S.recOrigin = warm.ro; }
+  try { const ls = await DB.get('kv', 'lastSent'); S.lastSent = ls && ls.value && Date.now() - ls.value.at < 24 * 3600e3 ? ls.value : null; } catch (e) { /* */ }
   render();
   // הפתיחה: כ־3.8 שניות (אפשר לדלג בנגיעה), ובלי אנימציה למי שביקש פחות תנועה
-  const splash = $('#splash'); if (splash) { const end = () => { if (!splash.isConnected || splash.classList.contains('out')) return; splash.classList.add('out'); setTimeout(() => splash.remove(), 800); }; splash.addEventListener('click', end); splash.removeAttribute('aria-hidden'); splash.style.cursor = 'pointer'; setTimeout(end, reduceMotion() ? 0 : Math.max(300, 3800 - (performance.now() - (window.__t0 || 0)))); }
+  const splash = $('#splash'); if (splash && isWarm) splash.remove(); else if (splash) { const end = () => { if (!splash.isConnected || splash.classList.contains('out')) return; splash.classList.add('out'); setTimeout(() => splash.remove(), 800); }; splash.addEventListener('click', end); splash.removeAttribute('aria-hidden'); splash.style.cursor = 'pointer'; setTimeout(end, reduceMotion() ? 0 : Math.max(300, 3800 - (performance.now() - (window.__t0 || 0)))); }
   if (!S.settings.onboarded) onboarding();
   setTimeout(() => { tcHealMail().then(() => tcAutoRefresh()); }, 1800);
   // חזרה מההתחברות לגוגל → ממשיכים ישר לסריקה
@@ -5387,8 +5425,12 @@ async function init() {
   const gmBack = gmHandleRedirect();
   if (gmBack && !gmBack.error) { S.tab = 'receipts'; S.recOrigin = 'acc'; render(); }
   if (gmBack) setTimeout(() => { if (gmBack.error) toast(gmBack.error, 4200); else gmailScanSheet(gmBack.from, gmBack.to); }, 900);
+  const saveLast = () => { try { localStorage.setItem('bz_last', JSON.stringify({ t: Date.now(), tab: S.tab, ro: S.recOrigin })); } catch (e) { /* */ } };
+  saveLast(); setInterval(() => { if (!document.hidden) saveLast(); }, 30000); window.addEventListener('pagehide', saveLast);
+  setTimeout(resolvePendingSend, 2500);
   document.addEventListener('visibilitychange', async () => {
-    if (document.hidden) return;
+    if (document.hidden) { saveLast(); return; }
+    setTimeout(resolvePendingSend, 1500);
     setTimeout(tcAutoRefresh, 1500);
     const before = S.calc && S.calc.today;
     if (DB.mode === 'cloud' && !sheets.length) { try { const n0 = S.expenses.length + S.incomes.length; await loadState(); if (!sheets.length && (n0 !== S.expenses.length + S.incomes.length || before !== S.calc.today)) render(); return; } catch (e) { /* */ } }
