@@ -889,6 +889,26 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .sentst.no{color:#FFB547}
 .banner.ok.sentban{border-color:rgba(47,208,142,.35);background:rgba(47,208,142,.08)}
 
+/* ---------- יומן לבחירת תאריכים לסריקה ---------- */
+.calsum{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 10px;padding:10px 12px;border-radius:14px;background:var(--card2,rgba(255,255,255,.05));border:1px solid var(--line)}
+.calsum span{display:grid;gap:1px}.calsum small{font-size:11px;color:var(--mute)}.calsum b{font-size:15px}.calsum i{font-style:normal;color:#FFB547;font-weight:700}
+.calsum .calar{color:var(--mute);font-size:18px}.calsum .caln{margin-inline-start:auto;font-weight:800;color:var(--vat)}
+.cal{border:1px solid var(--line);border-radius:16px;padding:10px 8px 12px;margin-bottom:12px;user-select:none;-webkit-user-select:none}
+.calh{display:flex;align-items:center;justify-content:space-between;padding:0 4px 8px}.calh b{font-size:16px}
+.calnav{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font-size:22px;line-height:1;cursor:pointer}
+.calnav:disabled{opacity:.3}
+.calw,.calg{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.calw span{font-size:11.5px;color:var(--mute);padding:4px 0}
+.calg{row-gap:4px}
+.cd{position:relative;height:42px;border:0;background:transparent;color:inherit;font:inherit;font-size:15px;font-weight:600;padding:0;cursor:pointer}
+.cd span{position:relative;z-index:1;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%}
+.cd.in{background:rgba(107,146,255,.16)}
+.cd.start{border-start-start-radius:21px;border-end-start-radius:21px}.cd.end{border-start-end-radius:21px;border-end-end-radius:21px}
+.cd.start span,.cd.end span{background:var(--vat);color:#fff;font-weight:800;box-shadow:0 6px 16px -6px rgba(107,146,255,.8)}
+.cd.today span{outline:1.5px solid rgba(233,196,106,.9);outline-offset:-2px}
+.cd.dis{opacity:.25;cursor:default}
+.cd.empty{pointer-events:none}
+
 </style>
 </head>
 <body>
@@ -1472,7 +1492,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.21-2218';
+const VERSION = '2026.12.21-2232';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -2278,7 +2298,7 @@ function viewReceipts() {
   if (S.lastSent && Date.now() - S.lastSent.at < 24 * 3600e3) { const d = new Date(S.lastSent.at); h += '<div class="banner ok sentban">' + I.check + '<div class="bt"><b>שלחת לרו״ח ' + S.lastSent.n + (S.lastSent.n === 1 ? ' קבלה' : ' קבלות') + ' ב־' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + '</b>הן מסומנות "נשלח לרו״ח" ולא יישלחו שוב.</div><button class="btn sm sec" data-a="undoLastSent">לא שלחתי</button></div>'; }
   h += vatBackCardHtml();
   if (o === 'scan') {
-    h += '<section class="card scanhero"><div class="shg" aria-hidden="true">' + I.scan + '</div><h2 style="margin:0 0 2px">סרוק קבלה באמצעות AI</h2><p class="small muted" style="margin:0 0 12px">מצלמים או בוחרים קובץ — Claude קורא את הקבלה וממלא לבד ספק, תאריך, סכום ומע״מ.</p>' + uploadPickHtml() + '<button class="btn sec block" data-a="mailScan" style="margin-top:10px">' + I.mail + 'סרוק קבלות מהמייל</button>' + '<button class="btn sec block" data-a="smsSheet" style="margin-top:8px">' + I_SMS + 'קבלה מ־SMS / פז</button>' + '</section>';
+    h += '<section class="card scanhero"><div class="shg" aria-hidden="true">' + I.scan + '</div><h2 style="margin:0 0 2px">סרוק קבלה באמצעות AI</h2><p class="small muted" style="margin:0 0 12px">מצלמים או בוחרים קובץ — Claude קורא את הקבלה וממלא לבד ספק, תאריך, סכום ומע״מ.</p>' + uploadPickHtml() + '<button class="btn sec block" data-a="mailScan" style="margin-top:10px">' + I.mail + 'סרוק קבלות מהמייל</button>' + '<button class="btn sec block" data-a="mailDates" style="margin-top:8px">' + I.cal + 'סריקה לפי תאריכים — ביומן</button>' + '<button class="btn sec block" data-a="smsSheet" style="margin-top:8px">' + I_SMS + 'קבלה מ־SMS / פז</button>' + '</section>';
   } else {
     h += toSendCardHtml();
     h += scanStatusHtml();
@@ -3748,17 +3768,55 @@ function mailDatesSheet() {
   const ps = msPresets(), d = ps[0], t = C.todayStr();
   const body = '<div class="field"><span class="flabel">באיזה תאריכים לסרוק?</span><div class="chips" id="msPre">' +
     ps.map((p, i) => '<button class="chip" data-a="msPreset" data-from="' + p.from + '" data-to="' + p.to + '" aria-pressed="' + (i === 0) + '">' + p.l + '</button>').join('') + '</div></div>' +
-    '<div class="ms-dates"><div class="field"><label for="msFrom">מתאריך</label><input class="input" type="date" id="msFrom" value="' + d.from + '" max="' + t + '"></div>' +
-    '<div class="field"><label for="msTo">עד תאריך</label><input class="input" type="date" id="msTo" value="' + d.to + '" max="' + t + '"></div></div>' +
+ '<input type="hidden" id="msFrom" value="' + d.from + '"><input type="hidden" id="msTo" value="' + d.to + '">' +
+    '<div class="calsum" id="calSum" aria-live="polite"></div><div class="cal" id="cal"></div>' +
     '<div class="err" id="msDateErr" role="alert"></div>' +
     (mailAvailable() || gmailReady() ? '<p class="small muted" style="margin:0 0 12px">קבלות שכבר נכנסו לא ייכנסו פעמיים. במייל — קריאה בלבד.</p>'
       : '<p class="small muted" style="margin:0 0 12px">הסריקה עצמה רצה אצל Claude (ב־1 וב־15 לחודש, חודשיים אחורה). כאן תראה מה כבר נמצא בתאריכים שבחרת.</p>') +
     '<button class="btn block" data-a="msGo">' + I.mail + (mailAvailable() || gmailReady() ? 'סרוק את התאריכים האלה' : 'הצג מה נמצא בתאריכים האלה') + '</button>';
-  const el = openSheet({ title: 'בחירת תאריכים', body, left: { label: 'ביטול' } });
-  ['msFrom', 'msTo'].forEach((id) => $('#' + id, el).addEventListener('change', () => { msDateInput(el); $('#msDateErr', el).textContent = ''; }));
+  const el = openSheet({ title: 'בחירת תאריכים', body, full: true, left: { label: 'ביטול' } });
+  el._cal = { from: d.from, to: d.to, view: d.to.slice(0, 7), pick: 'start' };
+  calRender(el);
+}
+// ---------- יומן לבחירת טווח תאריכים: לוחצים על יום ההתחלה ואז על יום הסוף ----------
+const HE_MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+function calRender(el) {
+  const c = el._cal; const t = C.todayStr(); const min = (+t.slice(0, 4) - 3) + '-01-01';
+  const y = +c.view.slice(0, 4), m = +c.view.slice(5, 7); const p2 = (n) => String(n).padStart(2, '0');
+  const first = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate();
+  let cells = '';
+  for (let i = 0; i < first; i++) cells += '<span class="cd empty"></span>';
+  for (let d = 1; d <= days; d++) {
+    const ds = y + '-' + p2(m) + '-' + p2(d); const dis = ds > t || ds < min;
+    const to = c.to || c.from; const inR = c.from && ds >= c.from && ds <= to;
+    const cls = ['cd'];
+    if (inR) cls.push('in'); if (ds === c.from) cls.push('start'); if (ds === to) cls.push('end'); if (ds === t) cls.push('today'); if (dis) cls.push('dis');
+    cells += '<button class="' + cls.join(' ') + '" data-a="calDay" data-d="' + ds + '"' + (dis ? ' disabled aria-disabled="true"' : '') + ' aria-pressed="' + inR + '" aria-label="' + d + ' ב' + HE_MONTHS[m - 1] + '"><span>' + d + '</span></button>';
+  }
+  const canPrev = (y + '-' + p2(m)) > min.slice(0, 7), canNext = (y + '-' + p2(m)) < t.slice(0, 7);
+  $('#cal', el).innerHTML = '<div class="calh"><button class="calnav" data-a="calNav" data-v="-1"' + (canPrev ? '' : ' disabled') + ' aria-label="החודש הקודם">›</button><b>' + HE_MONTHS[m - 1] + ' ' + y + '</b><button class="calnav" data-a="calNav" data-v="1"' + (canNext ? '' : ' disabled') + ' aria-label="החודש הבא">‹</button></div>' +
+    '<div class="calw">' + ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'].map((x) => '<span>' + x + '</span>').join('') + '</div><div class="calg">' + cells + '</div>';
+  const to = c.to || c.from; const nd = c.from ? Math.round((new Date(to + 'T12:00:00') - new Date(c.from + 'T12:00:00')) / 864e5) + 1 : 0;
+  $('#calSum', el).innerHTML = c.from ? '<span><small>מתאריך</small><b>' + fmtDate(c.from) + '</b></span><span class="calar">←</span><span><small>עד תאריך</small><b>' + (c.to ? fmtDate(c.to) : '<i>לחץ על יום הסוף</i>') + '</b></span><span class="caln">' + nd + (nd === 1 ? ' יום' : ' ימים') + '</span>' : '<span>לחץ על יום ההתחלה</span>';
+  $('#msFrom', el).value = c.from || ''; $('#msTo', el).value = c.to || c.from || '';
+  msDateInput(el); const e = $('#msDateErr', el); if (e) e.textContent = '';
+}
+function calDay(b) {
+  const el = topSheet().el; const c = el._cal; const d = b.dataset.d;
+  if (c.pick === 'start' || !c.from) { c.from = d; c.to = ''; c.pick = 'end'; }
+  else if (d < c.from) { c.from = d; c.to = ''; c.pick = 'end'; }
+  else { c.to = d; c.pick = 'start'; }
+  haptic(); calRender(el);
+}
+function calNav(b) {
+  const el = topSheet().el; const c = el._cal; let y = +c.view.slice(0, 4), m = +c.view.slice(5, 7) + (+b.dataset.v);
+  if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; }
+  c.view = y + '-' + String(m).padStart(2, '0'); calRender(el);
 }
 function msPreset(b) {
-  const el = topSheet().el; $('#msFrom', el).value = b.dataset.from; $('#msTo', el).value = b.dataset.to;
+  const el = topSheet().el;
+  if (el._cal) { el._cal = { from: b.dataset.from, to: b.dataset.to, view: b.dataset.to.slice(0, 7), pick: 'start' }; calRender(el); haptic(); return; }
+  $('#msFrom', el).value = b.dataset.from; $('#msTo', el).value = b.dataset.to;
   $$('[data-a="msPreset"]', el).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); $('#msDateErr', el).textContent = ''; haptic();
 }
 function msDateInput(el) { $$('[data-a="msPreset"]', el).forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.from === $('#msFrom', el).value && x.dataset.to === $('#msTo', el).value))); }
@@ -5309,7 +5367,7 @@ const A = {
   mailDates: () => mailDatesSheet(),
   undoLastSent: () => undoLastSent(),
   smsSheet: () => smsSheet(), smsPaste: (b) => smsPaste(b), smsAdd: (b) => smsAdd(b),
-  msPreset: (b) => msPreset(b),
+  msPreset: (b) => msPreset(b), calDay: (b) => calDay(b), calNav: (b) => calNav(b),
   msGo: () => msGo(),
   msStop: (b) => { if (mailRun && mailRun.running) { mailRun.stop = true; b.disabled = true; b.textContent = 'עוצר אחרי המסמך הנוכחי…'; } },
   delReceipts: () => delReceiptsSheet(),
