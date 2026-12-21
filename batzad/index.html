@@ -1272,6 +1272,10 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
       const hasDec = /\.\d{1,2}$/.test(raw) || /,\d{3}/.test(raw);
       const st = m.index + m[0].length - raw.length;
       if (UNIT_B.test(line.slice(Math.max(0, st - 12), st)) || UNIT_A.test(line.slice(st + raw.length, st + raw.length + 8))) continue;
+      // לא סכום: מיקוד / טלפון / ח.פ (מספר ארוך בלי פסיק ובלי אגורות), קוד כוכבית (*3389), או מספר אחרי "טלפון" / "מיקוד"
+      if (!hasDec && /^\d{6,}$/.test(raw.replace('-', ''))) continue;
+      if (line[st - 1] === '*' || line[st + raw.length] === '*') continue;
+      if (!hasDec && /(?:טלפון|טל['׳.]?|פקס|מיקוד|zip|ת\.?ד|ח\.?פ|ע\.?מ|ע\.?ר|רשם\s*חברות|מורשה)\s*:?\s*$/i.test(line.slice(Math.max(0, st - 16), st))) continue;
       out.push({ v: Math.abs(v), hasDec, raw });
     }
     return out;
@@ -1364,7 +1368,12 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
       const decs = lines.reduce((a, l) => a.concat(amountsIn(l).filter((x) => x.hasDec).map((x) => x.v)), []);
       const times = decs.filter((v) => Math.abs(v - r.total) < 0.011).length;
       r.sure = !!(trip && Math.abs(trip.total - r.total) < 0.011) || times >= 2;
+      // מספר שלם בלי אגורות ובלי אישור — כמעט תמיד לא הסכום (מספר בית, קוד, שנה). עדיף "לא נמצא" מסכום מומצא
+      const src = tc.find((x) => Math.abs(x.v - r.total) < 0.011); const srcLine = src && lines[src.line] != null ? lines[src.line] : '';
+      const cleanTotalLine = src && /\S/.test(srcLine) && !/(כתובת|רחוב|טל['׳.]?\s*:|טלפון|פקס|מיקוד|ת\.?ד|עוסק|ח\.?פ|ע\.?מ|נתניה|תל[\s-]?אביב|ירושלים|חיפה)/.test(srcLine) && amountsIn(srcLine).length <= 2;
+      if (!r.sure && !decs.some((v) => Math.abs(v - r.total) < 0.011) && !cleanTotalLine) { r.total = null; r.notes.push('לא נמצא סכום ודאי בקבלה'); }
     } else r.sure = false;
+    if (r.total == null) r.sure = false;
     // VAT
     r.taxInvoice = K.taxInvoice.test(all) || K.vat.test(all);
     const exempt = K.exempt.test(all) && !K.taxInvoice.test(all);
@@ -1458,7 +1467,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.21-2030';
+const VERSION = '2026.12.21-2112';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -1789,6 +1798,9 @@ async function removeRec(store, id) { S[store] = S[store].filter((x) => x.id !==
 function clientById(id) { return S.clients.find((c) => c.id === id); }
 function clientByName(n) { const k = normName(n); return k ? S.clients.find((c) => normName(c.name) === k) : null; }
 function catById(id) { return S.categories.find((c) => c.id === id); }
+// סכום הגיוני לסוג ההוצאה? (טעינה / דלק של מיליון ₪ = קריאה שגויה של מיקוד או טלפון)
+const CAT_MAX = { car: 2000, parking: 1000, carrent: 15000, carfix: 40000, mobile: 1500, internet: 1500, bizphone: 3000, electric: 6000, water: 3000, arnona: 12000, computer: 15000, bookkeeping: 6000, webhost: 5000, prints: 5000, courier: 3000, shipping: 5000 };
+function amountOk(cat, agorot) { return agorot >= 50 && agorot <= (CAT_MAX[cat] || 100000) * 100; }
 function isNotDoc(e) { return !!(e && e.auto && e.auto.notDoc); }
 function notRecognized(e) { if (isNotDoc(e)) return true; const c = catById(e.categoryId); return !!c && c.id !== 'other' && !(c.it > 0) && !(c.vat > 0); }
 function clientName(inc) { if (inc.clientId === 'general') return inc.clientName || 'לקוח כללי'; const c = clientById(inc.clientId); return c ? c.name : (inc.clientName || 'לקוח'); }
@@ -3322,6 +3334,15 @@ async function pdfText(buf, maxPages) {
   }
   return { text: out, doc };
 }
+// טקסט אפור בהיר (למשל הסכומים בקבלה של סונול) נעלם ל־OCR — הופכים כל דבר שאינו לבן לשחור
+function inkCanvas(cv) {
+  try {
+    const ctx = cv.getContext('2d'); const im = ctx.getImageData(0, 0, cv.width, cv.height); const d = im.data;
+    for (let i = 0; i < d.length; i += 4) { const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; const v = g < 200 ? 0 : 255; d[i] = d[i + 1] = d[i + 2] = v; }
+    ctx.putImageData(im, 0, 0);
+  } catch (e) { /* */ }
+  return cv;
+}
 async function pdfToJpegs(doc, max) {
   const out = [];
   for (let n = 1; n <= Math.min(doc.numPages, max); n++) out.push(await canvasToBlob(await pdfPageToCanvas(doc, n, 1400), 'image/jpeg', 0.85));
@@ -3416,7 +3437,7 @@ async function recognizeFile(f, onStage, opts) {
     try {
       st('מזהה טקסט בתמונה (OCR)…', 0.35);
       let blob;
-      if (f.type === 'application/pdf') { if (!doc) doc = await pdfOpen(f.data); blob = await canvasToBlob(await pdfPageToCanvas(doc, 1, 1800), 'image/jpeg', 0.9); }
+      if (f.type === 'application/pdf') { if (!doc) doc = await pdfOpen(f.data); blob = await canvasToBlob(inkCanvas(await pdfPageToCanvas(doc, 1, 2000)), 'image/png'); }
       else blob = new Blob([f.data], { type: f.type });
       const t2 = ocrText = await ocrBlob(blob, (p) => st('מזהה טקסט בתמונה (OCR)… ' + Math.round(p * 100) + '%', 0.35 + 0.55 * p));
       const r2 = Scan.parse(t2, { today: C.todayStr() });
@@ -3431,7 +3452,8 @@ async function recognizeFile(f, onStage, opts) {
 }
 function expenseFromScan(f, scan) {
   const r = scan.r; const ag = (v) => (v == null ? 0 : Math.round(v * 100));
-  const total = r.currency === 'ILS' ? ag(r.total) : 0;
+  let total = r.currency === 'ILS' ? ag(r.total) : 0;
+  if (total > 0 && !amountOk(r.categoryId || 'other', total)) { total = 0; r.notes = ['לא הצלחתי לקרוא את הסכום בוודאות — להקליד לפי הקבלה'].concat(r.notes || []); }
   let vat = r.taxInvoice ? ag(r.vat) : 0; if (vat >= total) vat = 0;
   const needsReview = !(total > 0);
   return {
@@ -4311,28 +4333,30 @@ async function gmDecide(r, source, meta, ctx, f, msg, n, isSms, out) {
   const senderCat = meta.from === MAIL.me ? '' : (dom && !(dom[2] === 'carrent' && /כביש\s*6|toll|אגרה/i.test(allText + ' ' + (r.textHint || ''))) ? dom[2] : (dom ? 'car' : gmCategory(sup + ' ' + meta.fromName + ' ' + meta.from + ' ' + meta.subject)));
   const cat = senderCat || (r.categoryId && r.categoryId !== 'other' ? r.categoryId : gmCategory(allText));
   const foreign = r.currency && r.currency !== 'ILS';
-  if (!(r.total > 0) && !foreign) return null;
   bump2(mailRun, 'found');
   const ag = (v) => (v == null ? 0 : Math.round(v * 100));
   // מטבע זר: מומר לשקלים לפי השער היציג של בנק ישראל ביום החשבונית (בלי מע״מ — ספק מחו״ל)
   let fx = null; if (foreign && r.total > 0) fx = await fxRate(r.currency, r.date || ymdFromMs(msg.internalDate));
   const total = foreign ? (fx ? Math.round(r.total * fx.rate * 100) : 0) : ag(r.total);
   let vat = r.taxInvoice && !foreign ? ag(r.vat) : 0; if (vat >= total) vat = 0;
-  const notes = (r.notes || []).filter((x) => !/בדולרים|בשקלים לפי החיוב/.test(x));
+  const notes = (r.notes || []).filter((x) => !/בדולרים|בשקלים לפי החיוב|לא נמצא סכום ודאי/.test(x));
+  // סכום לא הגיוני לסוג הזה — לא מכניסים מספר מומצא
+  let tot2 = total; if (tot2 > 0 && !amountOk(cat || 'other', tot2)) { tot2 = 0; vat = 0; }
+  if (!(tot2 > 0) && !foreign) notes.unshift('לא הצלחתי לקרוא את הסכום בוודאות — להקליד לפי הקבלה');
   const sign = CUR_SIGN[r.currency] || (r.currency + ' ');
-  if (foreign && fx) notes.unshift(sign + r.total + ' × ' + fx.rate + ' (' + fx.src + ', ' + fmtDate(fx.date) + ') = ' + moneyText(total) + ' · ספק מחו״ל, בלי מע״מ');
+  if (foreign && fx) notes.unshift(sign + r.total + ' × ' + fx.rate + ' (' + fx.src + ', ' + fmtDate(fx.date) + ') = ' + moneyText(tot2) + ' · ספק מחו״ל, בלי מע״מ');
   else if (foreign) notes.unshift('חשבונית ב־' + sign + r.total + ' — לא הצלחתי להביא את השער היציג; להקליד בשקלים לפי החיוב בכרטיס');
   if (cat === 'equip') notes.push('רכוש קבוע — הרו״ח קובע פחת');
   const sfx = n > 1 ? '_' + n : '';
   const exp = {
-    id: 'em_' + msg.id + sfx, origin: isSms ? 'sms' : 'email', scanDate: C.todayStr(), supplier: String(sup).slice(0, 40), total, vat, taxInvoice: !!r.taxInvoice && vat > 0,
+    id: 'em_' + msg.id + sfx, origin: isSms ? 'sms' : 'email', scanDate: C.todayStr(), supplier: String(sup).slice(0, 40), total: tot2, vat, taxInvoice: !!r.taxInvoice && vat > 0,
     categoryId: cat || 'other', date: r.date && validDate(r.date) ? r.date : meta.date, project: '', allocation: !!r.allocation, cash: false, note: '', invoiceNo: r.invoiceNo || '',
     files: [{ id: 'fm_' + msg.id + sfx, type: f.type, name: f.name, size: f.size, thumb: f.thumb || '', pages: f.pages || 1 }],
-    auto: { source: 'gmail-' + source, confidence: r.confidence || 0.6, fx: fx ? { cur: r.currency, amount: r.total, rate: fx.rate, date: fx.date } : undefined, needsReview: !(total > 0) || (source !== 'ai' && r.sure === false), check: notes.length > 0 && total > 0, notes: (source !== 'ai' && r.sure === false && total > 0 ? ['הסכום לא ודאי (' + moneyText(total) + ') — לבדוק מול הקבלה'] : []).concat(notes).slice(0, 3), currency: r.currency || 'ILS' },
+    auto: { source: 'gmail-' + source, confidence: r.confidence || 0.6, fx: fx ? { cur: r.currency, amount: r.total, rate: fx.rate, date: fx.date } : undefined, needsReview: !(tot2 > 0) || (source !== 'ai' && r.sure === false), check: notes.length > 0 && tot2 > 0, notes: (source !== 'ai' && r.sure === false && tot2 > 0 ? ['הסכום לא ודאי (' + moneyText(tot2) + ') — לבדוק מול הקבלה'] : []).concat(notes).slice(0, 3), currency: r.currency || 'ILS' },
     src: { msgId: msg.id, threadId: msg.threadId, from: meta.from, subject: String(meta.subject).slice(0, 140) },
     fromMail: true, createdAt: Date.now(), updatedAt: Date.now()
   };
-  if (total > 0) {
+  if (tot2 > 0) {
     const dup = findDuplicate(exp) || S.expenses.find((x) => !(x.auto && x.auto.notDoc) && x.invoiceNo && exp.invoiceNo && x.invoiceNo === exp.invoiceNo && normName(x.supplier) === normName(exp.supplier));
     if (dup) return null;
   }
@@ -4341,7 +4365,7 @@ async function gmDecide(r, source, meta, ctx, f, msg, n, isSms, out) {
   const cdef = cat ? catById(cat) : null;
   if (cdef && cat !== 'other' && !(cdef.it > 0) && !(cdef.vat > 0)) { out.notRec = (out.notRec || []).concat(exp.supplier + ' · ' + cdef.name); return null; }
   // סוג הוצאה לא ברור → לא נכנס לבד; אור מחליט בלחיצה
-  if (!cat || cat === 'other') { out.decide.push({ label: exp.supplier + ' · ' + fmtDate(exp.date) + (total ? ' · ' + moneyText(total) : ''), exp, f }); return null; }
+  if (!cat || cat === 'other') { out.decide.push({ label: exp.supplier + ' · ' + fmtDate(exp.date) + (tot2 ? ' · ' + moneyText(tot2) : ''), exp, f }); return null; }
   return exp;
 }
 async function gmSave(exp, f) {
@@ -4401,7 +4425,8 @@ function smsToExpense(text) {
   const cat = gmCategory(text) || (p.categoryId && p.categoryId !== 'other' ? p.categoryId : '') || 'other';
   const cdef = catById(cat);
   if (cdef && cat !== 'other' && !(cdef.it > 0) && !(cdef.vat > 0)) return { error: 'לא נכנס — ' + cdef.name + ' לא מוכר לפי הטבלה של מיכאל' };
-  const total = Math.round(p.total * 100); let vat = p.taxInvoice && p.vat != null ? Math.round(p.vat * 100) : 0; if (vat >= total) vat = 0;
+  const total = Math.round(p.total * 100); if (!amountOk(cat, total)) return { error: 'הסכום בהודעה לא נראה הגיוני — להעלות את הקבלה עצמה' };
+  let vat = p.taxInvoice && p.vat != null ? Math.round(p.vat * 100) : 0; if (vat >= total) vat = 0;
   const sup = (p.supplier && p.supplier !== 'קבלה' ? p.supplier : '') || (GM_CAT_NAME(text)) || 'קבלה מ־SMS';
   const notes = ['מ־SMS' + (link ? ' — הקבלה המלאה בקישור' : '')]; if (cat === 'other') notes.unshift('סוג ההוצאה לא זוהה — לבחור סוג');
   return {
@@ -6159,11 +6184,24 @@ async function bgRun() {
     let last = ''; try { last = localStorage.getItem(BG_KEY) || ''; } catch (e) { /* */ }
     if (last) { skip.add(last); bgMark(''); await DB.put('kv', { key: 'bgSkip', value: Array.from(skip).slice(-200) }); }
     let n = 0;
+    n += await sanityAmounts();
     n += await recheckDocs(skip); n += await fixGenericReceipts(skip); n += await revalidateAmounts(skip);
     if (n) { recalc(); if (!sheets.length) render(); }
   } catch (e) { /* בפעם הבאה */ } finally { bgMark(''); bgRun.busy = false; }
 }
 
+// סכומים לא הגיוניים שכבר נכנסו (למשל טעינה בסונול של מיליוני ₪ — מיקוד שנקרא כסכום): לא מראים מספר מומצא
+async function sanityAmounts() {
+  const done = await DB.get('kv', 'sane1'); if (done && done.value) return 0;
+  let n = 0;
+  for (const e of S.expenses) {
+    if (!e.auto || e.auto.verified || e.origin === 'wa' || !(e.total > 0) || amountOk(e.categoryId || 'other', e.total)) continue;
+    e.auto = Object.assign({}, e.auto, { needsReview: true, notes: ['לא הצלחתי לקרוא את הסכום בוודאות — להקליד לפי הקבלה'].concat((e.auto.notes || []).filter((x) => !/הסכום לא ודאי/.test(x))).slice(0, 3) });
+    e.total = 0; e.vat = 0; e.taxInvoice = false; e.updatedAt = Date.now(); await DB.put('expenses', e); n++;
+  }
+  await DB.put('kv', { key: 'sane1', value: Date.now() });
+  return n;
+}
 // מסמכים שנכנסו מהמייל ואינם קבלות (הצעת מחיר, חוזה השכרה, חשבון לתשלום, תזכורת...) — מסומנים "לא קבלה", לא נמחקים
 async function recheckDocs(skip) {
   const done = await DB.get('kv', 'docCheck1'); if (done && done.value) return 0;
@@ -6225,7 +6263,8 @@ async function revalidateAmounts(skip) {
     if (skip && skip.has(e.id)) continue;
     await bgIdle(); bgMark(e.id);
     try {
-      const f = await bgFile(e); const sc = f && !f.big ? await recognizeFile(f, null, { lite: true }) : null; const r = sc && sc.r;
+      const f = await bgFile(e); if (!f || f.big) { e.auto = Object.assign({}, e.auto, { rv: 1 }); await DB.put('expenses', e); bgMark(''); continue; }
+      const sc = await recognizeFile(f, null, { lite: true }); const r = sc && sc.r;
       const t = r && r.total != null ? Math.round(r.total * 100) : 0;
       if (t > 0 && r.sure) {
         if (t !== e.total) { e.auto = Object.assign({}, e.auto, { notes: ['הסכום תוקן ל־' + moneyText(t) + ' (היה ' + moneyText(e.total) + ')'].concat(e.auto.notes || []).slice(0, 3), check: true }); e.total = t; e.vat = r.vat != null && e.taxInvoice ? Math.round(r.vat * 100) : e.vat; n++; }
