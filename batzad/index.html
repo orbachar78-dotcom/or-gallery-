@@ -932,6 +932,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
   function expenseCalc(e, cat, opts) {
     const R = ratesFor(+e.date.slice(0, 4));
     // סכום שמחכה לבדיקה (לא ודאי / חסר) — לא נכנס לחישוב עד שאור מאשר
+    if (e.auto && e.auto.notDoc) return { net: 0, vatOnInvoice: 0, inputVat: 0, cost: 0, itRec: 0, reason: 'לא קבלה' };
     if (e.auto && e.auto.needsReview) return { net: 0, vatOnInvoice: 0, inputVat: 0, cost: 0, itRec: 0, reason: 'מחכה לבדיקת סכום' };
     const vatPct = cat ? cat.vat : 0, itPct = cat ? cat.it : 0;
     const vatOnInvoice = e.taxInvoice ? Math.max(0, Math.min(e.vat || 0, e.total)) : 0;
@@ -1184,7 +1185,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
   // ספק אמיתי → [שמות, שם תצוגה, קטגוריה]. קבוצה עם שם תצוגה '' היא מילות מפתח כלליות: נותנת רק קטגוריה, לא שם ספק.
   // ראשונה: הוצאות פרטיות שהרו״ח לא מכיר (כושר, ספא, מספרה) — כדי ש"קפה" בחדר כושר לא יהפוך את זה לארוחה
   const SUPPLIERS = [
-    [['אימון כושר', 'חדר כושר', 'מכון כושר', 'כושר', 'פילאטיס', 'יוגה', 'קרוספיט', 'CrossFit', 'Gym', 'Fitness', 'הולמס פלייס', 'Holmes Place', 'גו אקטיב', 'Go Active', 'ספורטן', 'בריכה', 'ספא', 'מספרה', 'קוסמטיקה', 'מניקור', 'פדיקור'], '', 'personal'],
+    [['אימון כושר', 'חדר כושר', 'מכון כושר', 'כושר', 'פילאטיס', 'יוגה', 'קרוספיט', 'CrossFit', 'Gym', 'Fitness', 'פריפיט', 'פרי פיט', 'Freefit', 'הולמס פלייס', 'Holmes Place', 'גו אקטיב', 'Go Active', 'ספורטן', 'בריכה', 'ספא', 'מספרה', 'קוסמטיקה', 'מניקור', 'פדיקור'], '', 'personal'],
     [['פז', 'Paz', 'פזומט', 'יילו', 'Yellow'], 'פז', 'car'], [['סונול', 'Sonol'], 'סונול', 'car'], [['דלק', 'Delek', 'מנטה'], 'דלק', 'car'],
     [['דור אלון', 'Dor Alon', 'אלונית'], 'דור אלון', 'car'], [['תן דלק', 'Ten'], 'תן', 'car'], [['סדש'], 'סד״ש', 'car'],
     [['פנגו', 'Pango'], 'פנגו', 'parking'], [['סלופארק', 'Cellopark'], 'סלופארק', 'parking'], [['אחוזות החוף'], 'אחוזות החוף', 'parking'], [['חניון'], '', 'parking'],
@@ -1362,7 +1363,53 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
     return r;
   }
 
-  const api = { parse, norm, SUPPLIERS };
+  // ---------- האם זה בכלל קבלה? ----------
+  // רק קבלה / חשבונית מס / חשבונית מס-קבלה נכנסת. לא: הצעת מחיר, הצעת חשבון, שובר או חשבון לתשלום,
+  // חוזה השכרה, אישור הזמנה, פוליסה, תזכורת, חידוש מנוי, החזר כספי, אישור תשלום בלי קבלה, הודעות חשבון.
+  const DK_SUBJ = [
+    [/הצעת\s*מחיר|quotation|\bquote\b|\bestimate\b|proforma|פרופורמה/i, 'הצעת מחיר — לא קבלה'], [/הצעת\s*חשבון/i, 'הצעת חשבון — לא קבלה'],
+    [/שובר\s*(?:ל)?תשלום|דרישת\s*תשלום|חשבון\s*תקופתי|תזכורת\s*לתשלום|payment\s*(?:request|reminder|due)/i, 'חשבון לתשלום — לא קבלה'],
+    [/הסכם|חוזה\s*שכירות|\bagreement\b|\bcontract\b/i, 'חוזה — לא קבלה'],
+    [/פוליס|\bpolicy\b|כתב\s*שירות/i, 'פוליסה — לא קבלה'],
+    [/אישור\s*הזמנה|הזמנתך\s*התקבלה|אישור\s*רכישה|booking\s*confirm|reservation|order\s*confirm/i, 'אישור הזמנה — לא קבלה'],
+    [/תזכורת|reminder|will\s*renew|renew(?:al|s)?\s*soon|will\s*expire|יתחדש|יפוג|cancel+ed|יבוטל|בוטל/i, 'תזכורת / מנוי — לא קבלה'],
+    [/החזר\s*כספי|\brefund|זיכוי|credit\s*note/i, 'החזר / זיכוי — לא הוצאה'],
+    [/סיסמ|password|קוד\s*(?:אימות|כניסה)|verification|welcome|ברוכ(?:ים|ה)\s*הבא|זיהינו\s*חיבור|תנאי\s*השימוש|terms\s*of/i, 'הודעת חשבון — לא קבלה'],
+    [/דף\s*חשבון|statement|תדפיס/i, 'דף חשבון — לא קבלה'],
+    [/תיאום\s*מס|קרן\s*השתלמות|עדכון\s*הפקדה|ירידת\s*ערך|פיצוי|rating|feedback|דרג/i, 'הודעה — לא קבלה'],
+    [/^\s*(?:fwd?|הועבר)?:?\s*אישור\s*תשלום\s*$|^\s*אישור\s*תשלום\s+(?:מ|ל)/i, 'אישור תשלום — הקבלה נשלחת בנפרד']
+  ];
+  const DK_STRONG = /חשבונית[\s\-‐_/]*מס|tax\s*invoice|חשבונית\s*[-/]?\s*קבלה|invoice[\s_-]*receipt/i;
+  const DK_WEAK = /קבלה|\breceipts?\b|\binvoice\b|amount\s*paid|total\s*paid|חשבונית\s*(?:מספר|#|\d)/i;
+  const DK_NEG = [
+    [/הצעת\s*מחיר|quotation|proforma|פרופורמה/i, 'הצעת מחיר — לא קבלה'], [/הצעת\s*חשבון/i, 'הצעת חשבון — לא קבלה'],
+    [/שובר\s*(?:ל)?תשלום|דרישת\s*תשלום/i, 'שובר לתשלום — לא קבלה'], [/חשבו(?:ן|נית)\s*עסקה/i, 'חשבון עסקה — לא חשבונית מס'],
+    [/תעודת\s*משלוח|delivery\s*note/i, 'תעודת משלוח — לא קבלה'], [/חשבונית\s*זיכוי|הודעת\s*זיכוי|credit\s*note/i, 'זיכוי — לא הוצאה'],
+    [/חשבון\s*תקופתי/i, 'חשבון לתשלום — לא קבלה']
+  ];
+  // מוסך דרך הביטוח: שמאי / השתתפות עצמית — הביטוח משלם למוסך, לא אור
+  const DK_INS = /שמאי\s*:?\s*[א-ת]{2,}\s+[א-ת]{2,}|ה\.\s*עצמית|השתתפות\s*עצמית|ביטול\s*ה\.?\s*עצמית/;
+  function letters(t) { return (String(t || '').match(/[A-Za-zא-ת]/g) || []).length; }
+  // text = הטקסט של המסמך (PDF / OCR / גוף המייל), subject = נושא המייל, name = שם הקובץ
+  function subjectWhy(subject) { const s = String(subject || ''); for (const [re, why] of DK_SUBJ) if (re.test(s)) return why; return ''; }
+  function docKind(text, subject, name) {
+    const subj = String(subject || '');
+    const sw = subjectWhy(subj); if (sw) return { ok: false, why: sw };
+    let t = (String(text || '') + ' ' + String(name || '').replace(/[_\-.]+/g, ' ')).replace(/[\u200e\u200f\u202a-\u202e]/g, '');
+    // PDF שבו כל אות עברית נפרדת ברווח ("ח ש ב ו נ י ת") — מחברים את האותיות
+    const singles = (t.match(/(?:^|\s)[א-ת](?=\s|$)/g) || []).length, heb = (t.match(/[א-ת]/g) || []).length;
+    if (heb > 20 && singles > heb * 0.3) t = t.replace(/([א-ת"״'׳])[ \t]+(?=[א-ת"״'׳])/g, '$1');
+    t = t.replace(/חשבונית\s*ירוקה|lazy\s*invoice|לייזי/gi, ' ');
+    const strong = DK_STRONG.test(t), weak = strong || DK_WEAK.test(t);
+    if (!strong) for (const [re, why] of DK_NEG) if (re.test(t)) return { ok: false, why };
+    if (DK_INS.test(t) && !/סה"?כ\s*שולם|total\s*paid/i.test(t)) return { ok: false, why: 'תיקון דרך הביטוח — הביטוח משלם, לא נכנס', ins: true };
+    if (weak) return { ok: true, strong };
+    // לא הצלחתי לקרוא את המסמך (סריקה / פונט מקודד): סומכים רק על נושא שאומר במפורש קבלה / חשבונית
+    if (letters(text) < 40 && (DK_STRONG.test(subj) || DK_WEAK.test(subj))) return { ok: true, fromSubject: true };
+    return { ok: false, why: 'לא קבלה ולא חשבונית' };
+  }
+
+  const api = { parse, norm, docKind, subjectWhy, letters, SUPPLIERS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.Scan = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -1374,7 +1421,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.20-1912';
+const VERSION = '2026.12.21-2018';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -1452,6 +1499,7 @@ function defaultCategories() {
     T('bizphone', 'טלפון בעסק', 100, 100),
     T('internet', 'אינטרנט', 100, 100),
     T('electric', 'חשמל — 20% מוכר', 20, 20, 'מיכאל מכיר 20% מהחשבון ו־20% מהמע״מ שבו — כך רשום ביומנים שלו', ACC + ' + היומנים'),
+    T('water', 'מים — 20% מוכר', 20, 20, 'מיכאל מכיר 20% מחשבון המים ו־20% מהמע״מ שבו — כך רשום ביומן 7-8 (מי ברק)', ACC + ' + היומנים'),
     T('arnona', 'ארנונה — 20% מוכר', 20, 0, 'מיכאל מכיר 20% מהארנונה, בלי מע״מ — כך רשום ביומנים שלו', ACC + ' + היומנים'),
     T('office', 'אחזקת משרד', 100, 100),
     T('officerent', 'שכירות משרד', 100, 100),
@@ -1704,7 +1752,8 @@ async function removeRec(store, id) { S[store] = S[store].filter((x) => x.id !==
 function clientById(id) { return S.clients.find((c) => c.id === id); }
 function clientByName(n) { const k = normName(n); return k ? S.clients.find((c) => normName(c.name) === k) : null; }
 function catById(id) { return S.categories.find((c) => c.id === id); }
-function notRecognized(e) { const c = catById(e.categoryId); return !!c && c.id !== 'other' && !(c.it > 0) && !(c.vat > 0); }
+function isNotDoc(e) { return !!(e && e.auto && e.auto.notDoc); }
+function notRecognized(e) { if (isNotDoc(e)) return true; const c = catById(e.categoryId); return !!c && c.id !== 'other' && !(c.it > 0) && !(c.vat > 0); }
 function clientName(inc) { if (inc.clientId === 'general') return inc.clientName || 'לקוח כללי'; const c = clientById(inc.clientId); return c ? c.name : (inc.clientName || 'לקוח'); }
 function clientColor(inc) { const c = clientById(inc.clientId); return c ? c.color : '#6A6E76'; }
 function allProjects() {
@@ -2157,16 +2206,17 @@ function expenseItem(e) {
   const cat = catById(e.categoryId);
   const f = (e.files || [])[0];
   const ic = f && f.thumb ? '<span class="ic"><img src="' + esc(f.thumb) + '" alt=""></span>' : '<span class="ic" style="background:var(--card2);color:var(--mute)">' + (f && f.type === 'application/pdf' ? I.pdf : I.receipt).replace('<svg', '<svg width="22" height="22"') + '</span>';
-  const pill = notRecognized(e) ? '<span class="pill warn">לא מוכר — לא נשלח</span>' : e.auto && e.auto.needsReview ? '<span class="pill warn">חסר סכום</span>' : e.auto && e.auto.check ? '<span class="pill warn">לבדיקה</span>' : c.inputVat > 0 ? '<span class="pill ok num">מע״מ ' + money(c.inputVat) + '</span>' : (c.reason ? '<span class="pill warn">' + esc(c.reason) + '</span>' : '<span class="s">ללא מע״מ לקיזוז</span>');
+  const pill = isNotDoc(e) ? '<span class="pill warn">לא קבלה — לא נכנס</span>' : notRecognized(e) ? '<span class="pill warn">לא מוכר — לא נשלח</span>' : e.auto && e.auto.needsReview ? '<span class="pill warn">חסר סכום</span>' : e.auto && e.auto.check ? '<span class="pill warn">לבדיקה</span>' : c.inputVat > 0 ? '<span class="pill ok num">מע״מ ' + money(c.inputVat) + '</span>' : (c.reason ? '<span class="pill warn">' + esc(c.reason) + '</span>' : '<span class="s">ללא מע״מ לקיזוז</span>');
   const og = expOrigin(e); const ob = og === 'email' ? '<span class="obadge" title="מהמייל">' + I.mail + '</span>' : og === 'sms' ? '<span class="obadge" title="מ־SMS">' + I.sms + '</span>' : og === 'wa' ? '<span class="obadge wa" title="מהצ׳אט עם הרו״ח">' + I.wa + '</span>' : '';
   return '<button class="item" data-a="openExpense" data-id="' + esc(e.id) + '">' + ic.replace(/<\/span>$/, ob + '</span>') + '<span class="mid"><span class="t">' + esc(e.supplier || 'קבלה') + '</span><span class="s">' + esc(cat ? cat.name : 'לא מסווג') + ' · ' + fmtDate(e.date) + (e.accBooked ? ' · אצל הרו״ח (' + esc(e.accBooked.p) + ') ✓' : e.sentAt ? ' · נשלח ✓' : '') + '</span></span><span class="end"><span class="a num">' + (e.auto && e.auto.needsReview ? '—' : money(e.total)) + '</span>' + pill + '</span></button>';
 }
 function viewReceipts() {
   const c = S.calc;
-  const nScan = S.expenses.filter((e) => expOrigin(e) === 'scan').length, nAcc = S.expenses.length - nScan;
+  const real = S.expenses.filter((e) => !isNotDoc(e));
+  const nScan = real.filter((e) => expOrigin(e) === 'scan').length, nAcc = real.length - nScan;
   // כשאין קבלות מצולמות — פותחים ישר על הקבלות מהמייל, כדי שלא ייראה ש"הכול נמחק"
   const o = S.recOrigin === 'acc' || (S.recOrigin === 'all' && !nScan && nAcc) ? 'acc' : 'scan';
-  const mine = (e) => (o === 'acc' ? expOrigin(e) !== 'scan' : expOrigin(e) === 'scan');
+  const mine = (e) => !isNotDoc(e) && (o === 'acc' ? expOrigin(e) !== 'scan' : expOrigin(e) === 'scan');
   const pool = S.expenses.filter(mine);
   const keys = Array.from(new Set(pool.map((e) => C.periodKey(e.date, c.freq)).concat([c.curKey]))).sort().reverse().slice(0, 8);
   const f = S.recFilter;
@@ -2180,7 +2230,7 @@ function viewReceipts() {
   }
   const needN = pool.filter((e) => e.auto && e.auto.needsReview).length;
   if (needN) h += '<div class="banner warn">' + I.info + '<div class="bt"><b>' + needN + ' קבלות בלי סכום</b>הזיהוי לא מצא סכום — הקש על הקבלה והקלד אותו.</div><button class="btn sm" data-a="recFilter" data-v="review">הצג</button></div>';
-  if (S.expenses.length) h += '<button class="feedbtn" data-a="feed">' + I.photos + '<span><b>כל הקבלות בגלילה</b><small>' + S.expenses.filter((e) => !e.sentAt).length + ' עוד לא נשלחו לרו״ח</small></span><span aria-hidden="true">‹</span></button>';
+  if (real.length) h += '<button class="feedbtn" data-a="feed">' + I.photos + '<span><b>כל הקבלות בגלילה</b><small>' + real.filter((e) => !e.sentAt).length + ' עוד לא נשלחו לרו״ח</small></span><span aria-hidden="true">‹</span></button>';
   h += '<div class="btns"><button class="btn wa" data-a="sendAccountant" data-o="' + o + '">' + I.wa + 'שלח לרו״ח' + '</button><button class="btn sec" data-a="exportPdf" data-o="' + o + '">' + I.pdf + 'ייצוא PDF</button></div>' +
     (o === 'scan' ? '<button class="btn ghost block sm" data-a="tabProjects">' + I.folder + 'כל הפרויקטים</button>' : '');
   h += '<div class="hscroll" role="group" aria-label="סינון">' + '<button class="chip" data-a="recFilter" data-v="all" aria-pressed="' + (f === 'all') + '">הכל</button><button class="chip" data-a="recFilter" data-v="unsent" aria-pressed="' + (f === 'unsent') + '">לא נשלחו</button>' + (pool.some((e) => e.auto && e.auto.needsReview) || f === 'review' ? '<button class="chip" data-a="recFilter" data-v="review" aria-pressed="' + (f === 'review') + '">חסר סכום</button>' : '') + keys.map((k) => '<button class="chip" data-a="recFilter" data-v="' + k + '" aria-pressed="' + (f === k) + '">' + esc(C.periodInfo(k, c.freq).label) + '</button>').join('') + '</div>';
@@ -2219,6 +2269,7 @@ function scanStatusHtml() {
     '<p class="small muted" style="margin:0 0 12px">פעם בשבועיים (ב־1 וב־15 לחודש) Claude עושה סריקה עמוקה של המייל <bdi dir="ltr">orbachar78@gmail.com</bdi> ושל ה־SMS שהועברו אליו: פותח כל מייל וכל PDF, בודק שזו חשבונית אמיתית על שמך, ומכניס ' + (mailAvailable() ? 'לכאן' : 'לגרסה של בצד שבתוך Claude') + ' רק מה שהרו״ח מכיר לפי הטבלה שלו.</p>' +
     '<button class="aiscan mailbtn" data-a="mailScan">' + I.mail + '<span><b>סרוק את המייל עכשיו</b><small>' + (mailAvailable() ? 'סריקה עמוקה — רק מה שהרו״ח מכיר' : 'מה נמצא בסריקה האחרונה') + '</small></span></button>' +
     '<button class="btn sec block msdates" data-a="mailDates">' + I.cal + 'בחירת תאריכים לסריקה</button>' +
+    (S.expenses.some(isNotDoc) ? '<div class="sstat none"><span class="ck" aria-hidden="true">' + I.info + '</span><div class="sst"><b>' + S.expenses.filter(isNotDoc).length + ' מסמכים מהמייל שאינם קבלות הוצאו</b><span>הצעות מחיר, חוזי השכרה, חשבונות לתשלום, אישורי הזמנה ותזכורות — לא נכנסים לחישוב ולא נשלחים לרו״ח</span></div></div>' : '') +
     (foundReceipts().length ? '<button class="delrec" data-a="delReceipts">' + I.trash + '<span><b>מחק קבלות</b><small>' + foundReceipts().length + ' קבלות שהתוכנה מצאה — לבחור מה למחוק</small></span></button>' : '') +
     (mailAvailable() ? '' : '<div class="sstat none"><span class="ck" aria-hidden="true">' + I.info + '</span><div class="sst"><b>הקבלות מהמייל נכנסות לכאן לבד</b><span>אחרי כל סריקה אוטומטית. הסריקה הבאה: ' + fmtDate(nx) + '</span></div></div>') +
     (!mailAvailable() ? '' : '<div class="sstat wait"><span class="pdot" aria-hidden="true"></span><div class="sst"><b>ממתין לסריקה</b><span>' + fmtDate(nx) + ' · ' + when + '</span></div></div>' +
@@ -3256,7 +3307,7 @@ function aiPrompt(textHint) {
     'Look at the image(s) carefully. Reply with ONLY one JSON object:\n' +
     '{"supplier": short business name (Hebrew if the receipt is Hebrew), "date": "YYYY-MM-DD" or "", "total": final amount paid including VAT as a number or null, ' +
     '"vat": the VAT amount printed (0 if there is none) or null, "currency": "ILS" or "USD" or "EUR", "taxInvoice": true only if it is an Israeli tax invoice (חשבונית מס) that includes VAT, ' +
-    '"allocationNumber": the 9-digit allocation number (מספר הקצאה) if printed else "", "invoiceNumber": string or "", "categoryId": exactly one of the ids below, "confidence": 0 to 1}\n' +
+    '"allocationNumber": the 9-digit allocation number (מספר הקצאה) if printed else "", "invoiceNumber": string or "", "categoryId": exactly one of the ids below, "confidence": 0 to 1, "docType": "receipt" only if this document IS a receipt or tax invoice (קבלה / חשבונית מס / חשבונית מס-קבלה / receipt / tax invoice — a monthly tax invoice from a phone or internet company counts); otherwise "other" — a price quote (הצעת מחיר / הצעת חשבון), a bill or voucher still to pay that is not a tax invoice (שובר / דרישת תשלום / חשבון תקופתי), a rental agreement or contract, a booking or order confirmation, an insurance policy or letter, a reminder, a statement, a refund or credit note, a garage invoice paid by an insurance company (שמאי / השתתפות עצמית)}\n' +
     'Category ids: ' + cats + '\n' +
     'Example: {"supplier":"פז","date":"2026-11-28","total":350,"vat":53.39,"currency":"ILS","taxInvoice":true,"allocationNumber":"","invoiceNumber":"123456","categoryId":"car","confidence":0.95}' +
     (textHint ? '\nText extracted from the document (may be reversed or partial):\n' + textHint.slice(0, 4000) : '');
@@ -3265,7 +3316,7 @@ function fromAi(j) {
   const num = (v) => { const n = typeof v === 'number' ? v : parseFloat(String(v || '').replace(/[^\d.-]/g, '')); return Number.isFinite(n) ? n : null; };
   const cat = S.categories.find((c) => c.id === j.categoryId) ? j.categoryId : '';
   const d = /^\d{4}-\d{2}-\d{2}$/.test(j.date || '') ? j.date : '';
-  return { supplier: String(j.supplier || '').slice(0, 40), date: d, total: num(j.total), vat: num(j.vat), currency: String(j.currency || 'ILS').toUpperCase(), taxInvoice: !!j.taxInvoice, allocation: /\d{9}/.test(String(j.allocationNumber || '')), invoiceNo: String(j.invoiceNumber || '').slice(0, 30), categoryId: cat, confidence: num(j.confidence) || 0.8, notes: [] };
+  return { supplier: String(j.supplier || '').slice(0, 40), date: d, total: num(j.total), vat: num(j.vat), currency: String(j.currency || 'ILS').toUpperCase(), taxInvoice: !!j.taxInvoice, allocation: /\d{9}/.test(String(j.allocationNumber || '')), invoiceNo: String(j.invoiceNumber || '').slice(0, 30), categoryId: cat, confidence: num(j.confidence) || 0.8, docType: String(j.docType || '').toLowerCase(), notes: [] };
 }
 // זיהוי עם מפתח Claude API (באפליקציה המותקנת, אם הוזן מפתח בהגדרות העוזרת)
 async function apiVision(imgs, textHint) {
@@ -3283,12 +3334,16 @@ async function apiVision(imgs, textHint) {
   return JSON.parse(t.slice(a, z + 1));
 }
 // מזהה קובץ אחד שעבר processFile. onStage(text, progress)
-async function recognizeFile(f, onStage) {
+async function recognizeFile(f, onStage, opts) {
   const st = (t, p) => { try { onStage && onStage(t, p); } catch (e) { /* */ } };
-  let text = '', doc = null, res = null, source = 'none';
+  let text = '', ocrText = '', doc = null, res = null, source = 'none';
   if (f.type === 'application/pdf') {
     st('קורא את ה־PDF…', 0.15);
     try { const r = await pdfText(f.data, 3); text = r.text; doc = r.doc; } catch (e) { text = ''; }
+  }
+  if (opts && opts.lite) {
+    try { if (doc && doc.destroy) doc.destroy(); } catch (e) { /* */ }
+    return { r: text.replace(/\s/g, '').length > 30 ? Scan.parse(text, { today: C.todayStr() }) : null, source: 'pdf', text };
   }
   const ai = await getSampler();
   if (ai) {
@@ -3325,7 +3380,7 @@ async function recognizeFile(f, onStage) {
       let blob;
       if (f.type === 'application/pdf') { if (!doc) doc = await pdfOpen(f.data); blob = await canvasToBlob(await pdfPageToCanvas(doc, 1, 1800), 'image/jpeg', 0.9); }
       else blob = new Blob([f.data], { type: f.type });
-      const t2 = await ocrBlob(blob, (p) => st('מזהה טקסט בתמונה (OCR)… ' + Math.round(p * 100) + '%', 0.35 + 0.55 * p));
+      const t2 = ocrText = await ocrBlob(blob, (p) => st('מזהה טקסט בתמונה (OCR)… ' + Math.round(p * 100) + '%', 0.35 + 0.55 * p));
       const r2 = Scan.parse(t2, { today: C.todayStr() });
       if (!res || (r2.total != null && res.total == null)) { res = r2; source = 'ocr'; }
       else if (unsure && r2.total != null && r2.sure) { res = Object.assign({}, res, { total: r2.total, vat: r2.vat != null ? r2.vat : res.vat, sure: true }); source = 'pdf+ocr'; }
@@ -3334,7 +3389,7 @@ async function recognizeFile(f, onStage) {
   try { if (doc && doc.destroy) doc.destroy(); } catch (e) { /* */ }
   if (res && res.total != null && source !== 'ai' && !res.sure) res.notes = ['הסכום לא ודאי — לבדוק מול הקבלה'].concat(res.notes || []);
   st('', 1);
-  return { r: res, source };
+  return { r: res, source, text: text.replace(/\s/g, '').length > 30 ? text : (ocrText || text) };
 }
 function expenseFromScan(f, scan) {
   const r = scan.r; const ag = (v) => (v == null ? 0 : Math.round(v * 100));
@@ -3859,8 +3914,8 @@ function bump2(run, k, n) { run.st[k] += n == null ? 1 : n; countTo($('#ms_' + k
 let feedObs = null;
 function feedSheet(mode) {
   const only = mode !== 'all';
-  const list = S.expenses.filter((e) => !only || !e.sentAt).slice().sort(sortByDateDesc);
-  const nAll = S.expenses.length, nUn = S.expenses.filter((e) => !e.sentAt).length;
+  const list = S.expenses.filter((e) => !isNotDoc(e) && (!only || !e.sentAt)).slice().sort(sortByDateDesc);
+  const nAll = S.expenses.filter((e) => !isNotDoc(e)).length, nUn = S.expenses.filter((e) => !isNotDoc(e) && !e.sentAt).length;
   const card = (e) => {
     const c = S.calc.expCalc[e.id]; const cat = catById(e.categoryId); const f = (e.files || [])[0];
     return '<article class="fd-c" data-id="' + esc(e.id) + '">' +
@@ -3977,12 +4032,14 @@ const GM_SKIP = [
   [/(?:^|[^א-ת])(מכבי|כללית|מאוחדת|לאומית)(?![א-ת])|\b(maccabi|clalit|meuhedet|leumit)\b/i, 'קופת חולים — פרטי'],
   [/steam|playstation|xbox|nintendo|epic ?games|netflix|spotify|disney/i, 'פרטי'],
   [/כושר|פילאטיס|יוגה|קרוספיט|crossfit|\bgym\b|fitness|holmes|הולמס|גו אקטיב|go ?active|ספורטן|ספא\b|מספרה|קוסמטיק|מניקור/i, 'פרטי — כושר/טיפוח, לא מוכר'],
+  [/freefit|פריפיט|פרי פיט/i, 'פרטי — כושר, לא מוכר'],
+  [/lazyinvoice|לייזי/i, 'פרסומת'],
   [/הצעת מחיר|quotation|proforma|פרופורמה/i, 'הצעת מחיר — לא חשבונית'],
   [/דף חשבון|statement of account|תזכורת לתשלום|payment reminder/i, 'לא חשבונית']
 ];
 // סוג הוצאה לפי השולח (משלים את הזיהוי מהמסמך)
 const GM_CAT = [
-  [/iec\.co\.il|חברת החשמל|חברת חשמל/i, 'electric'], [/בני ברק|bnei-?brak|ארנונה/i, 'arnona'],
+  [/iec\.co\.il|חברת החשמל|חברת חשמל/i, 'electric'], [/mei-?barak|מי ברק|תאגיד (?:ה)?מים|מי אביבים|מי שבע|הגיחון|מים וביוב/i, 'water'], [/בני ברק|bnei-?brak|ארנונה/i, 'arnona'],
   [/hertz|הרץ|קשר רנט|kesher rent|השכרת רכב|rent a car/i, 'carrent'], [/כביש 6|6cn|חוצה צפון|derech|paz|yellow|פז |sonol|סונול|delek|דלק|dor-?alon|דור אלון|ten |evedge|אי\.?וי\.?אדג|on-?ev|טעינה|טעינת|רכב חשמלי|לוגנו|logano|charging/i, 'car'],
   [/מוסך|צמיג|garage|tires?\b/i, 'carfix'], [/pango|פנגו|סנטרל פארק|central ?park|cellopark|סלופארק|חניה|parking/i, 'parking'],
   [/cellcom|סלקום|pelephone|פלאפון|partner|פרטנר|golan|גולן|הוט מובייל|012 ?mobile|we4g|רמי לוי תקשורת/i, 'mobile'], [/bezeq|בזק|hot\.net|(?:^|[^א-ת])הוט(?![א-ת])|012\.net|(?:^|\D)019(?!\d)/i, 'internet'],
@@ -4036,7 +4093,7 @@ async function fxRate(cur, date) {
 const CUR_SIGN = { USD: '$', EUR: '€', GBP: '£' };
 // שולחים מוכרים לפי הדומיין: שם הספק וסוג ההוצאה (כשבשם השולח יש רק כתובת)
 const GM_DOMAINS = [[/iec\.co\.il/i, 'חברת החשמל', 'electric'], [/hertz\.co\.il/i, 'הרץ — קשר רנט א קאר', 'carrent'], [/pango\.co\.il/i, 'פנגו', 'parking'], [/6cn\.co\.il/i, 'כביש 6 חוצה צפון', 'car'],
-  [/derech-eretz|kvish6/i, 'כביש 6 — דרך ארץ', 'car'], [/bezeq/i, 'בזק', 'internet'], [/cellcom/i, 'סלקום', 'internet'], [/pelephone/i, 'פלאפון', 'mobile'], [/anthropic/i, 'Anthropic', 'computer'], [/greeninvoice|morning\.co/i, 'morning', 'bookkeeping'], [/mct\.co\.il/i, 'מאיר — מרכז שירות לרכב', 'carfix'], [/onecity|citypay/i, '', 'arnona']];
+  [/derech-eretz|kvish6/i, 'כביש 6 — דרך ארץ', 'car'], [/bezeq/i, 'בזק', 'internet'], [/cellcom/i, 'סלקום', 'internet'], [/pelephone/i, 'פלאפון', 'mobile'], [/anthropic/i, 'Anthropic', 'computer'], [/greeninvoice|morning\.co/i, 'morning', 'bookkeeping'], [/mct\.co\.il/i, 'מאיר — מרכז שירות לרכב', 'carfix'], [/onecity|citypay/i, '', 'arnona'], [/mei-?barak/i, 'מי ברק — תאגיד המים', 'water']];
 // שולחים שהם רק מערכת סליקה / הפקת חשבוניות — שם העסק האמיתי כתוב בנושא
 const GM_PROC = /^(grow|paypal|tranzila|cardcom|icount|ezcount|morning|green ?invoice|invoice4u|payplus|meshulam|משולם|חשבונית ירוקה|sumit|רווחית|rivhit|easy ?card|pelecard|z-?credit|hyp|יפעת|support|service|info|שירות לקוחות|link|stripe|paddle|weezmo|outgoing|notifications?|customer ?support|do-?not-?reply|noreplys?|no-?reply|citypay|billing|[a-z0-9._-]+)$/i;
 const GM_PROC_DOM = /cardcom|weezmo|grow\.|link\.com|stripe|paddle|paypal|icount|ezcount|invoice4u|tranzila|payplus|meshulam|sumit|rivhit|pelecard|onecity|lazyinvoice/i;
@@ -4078,7 +4135,7 @@ async function gmailScanRun(el, from, to, tok) {
   const phase = (t) => { const p = $('#msPhase', el); if (p) p.textContent = t; };
   const now = (t) => { const p = $('#msNow', el); if (p) p.textContent = t || ''; };
   const bar = (f) => { const b = $('#msBar', el); if (b) b.style.width = Math.round(Math.max(0, Math.min(1, f)) * 100) + '%'; };
-  const action = [], addedList = [], decide = [], notRec = []; let complete = true, err = ''; let mmNew = 0;
+  const action = [], addedList = [], decide = [], notRec = [], notDoc = []; let complete = true, err = ''; let mmNew = 0;
   try {
     // 0. מסמכים חדשים שהופקו במורנינג (נשלחים למייל של אור) — לבדיקת ההכנסות
     phase('קורא מסמכים חדשים מ־morning…');
@@ -4107,7 +4164,7 @@ async function gmailScanRun(el, from, to, tok) {
       try {
         const msg = await gmGet('messages/' + m.id + '?format=full', tok);
         const res = await gmCheckMessage(msg, m, tok, run, (t) => now(t));
-        if (res) { res.added.forEach((e) => addedList.push(e)); res.action.forEach((a) => action.push(a)); res.decide.forEach((d) => decide.push(d)); (res.notRec || []).forEach((x) => notRec.push(x)); }
+        if (res) { res.added.forEach((e) => addedList.push(e)); res.action.forEach((a) => action.push(a)); res.decide.forEach((d) => decide.push(d)); (res.notRec || []).forEach((x) => notRec.push(x)); (res.notDoc || []).forEach((x) => notDoc.push(x)); }
       } catch (e) { if (e.auth) throw e; complete = false; }
       done++; bump2(run, 'checked'); bar(0.2 + 0.8 * done / Math.max(1, todo.length));
     };
@@ -4130,6 +4187,7 @@ async function gmailScanRun(el, from, to, tok) {
     mailSummaryHtml(addedList, action, run.st.rejected) +
     (mmNew ? '<section class="card"><h3 style="margin:0 0 4px">morning</h3><p class="small muted" style="margin:0">' + mmNew + ' מסמכים חדשים שהפקת במורנינג נקראו מהמייל — הבדיקה של ההכנסות התעדכנה.</p></section>' : '') +
     (notRec.length ? '<section class="card"><h3 style="margin:0 0 6px">לא נכנסו — לא מוכרים לפי הטבלה של מיכאל (' + notRec.length + ')</h3><p class="small muted" style="margin:0">' + notRec.slice(0, 8).map(esc).join(' · ') + '</p></section>' : '') +
+    (notDoc.length ? '<section class="card"><h3 style="margin:0 0 6px">לא נכנסו — זה לא קבלה (' + notDoc.length + ')</h3><p class="small muted" style="margin:0">' + notDoc.slice(0, 10).map(esc).join(' · ') + '</p></section>' : '') +
     (decide.length ? '<section class="card"><h3 style="margin:0 0 6px">לא בטוח אם להכניס (' + decide.length + ')</h3>' + decide.map((d, i) => '<div class="ms-ask gm-dec"><span>' + esc(d.label) + '</span><button class="btn sec sm" data-a="gmAddDecide" data-i="' + i + '">הכנס</button></div>').join('') + '</section>' : '') +
     (addedList.length ? '<button class="btn block" style="margin-top:12px" data-a="feed">' + I.receipt + 'לראות את הקבלות</button>' : '');
   el._decide = decide;
@@ -4138,7 +4196,7 @@ async function gmailScanRun(el, from, to, tok) {
 
 // בודק מייל אחד: מחזיר מה נוסף, מה דורש פעולה, ומה צריך החלטה
 async function gmCheckMessage(msg, m, tok, run, onNow) {
-  const out = { added: [], action: [], decide: [], notRec: [] };
+  const out = { added: [], action: [], decide: [], notRec: [], notDoc: [] };
   const h = gmHeaders(msg); const from = h.from || ''; const subject = h.subject || ''; const addr = gmAddr(from);
   const meta = { from: addr, fromName: gmFromName(from), subject, date: ymdFromMs(msg.internalDate || Date.now()) };
   onNow && onNow(meta.fromName + ' · ' + subject.slice(0, 50));
@@ -4150,7 +4208,12 @@ async function gmCheckMessage(msg, m, tok, run, onNow) {
   const body = (parts.plain.trim() || htmlToText(parts.html)).slice(0, 20000);
   const head = from + ' ' + subject;
   for (const [re, why] of GM_SKIP) if (re.test(head)) { bump2(run, 'rejected'); return out; }
-  const docs = parts.atts.filter((a) => (/pdf/.test(a.type) || /\.pdf$/i.test(a.name) || (/^image\//.test(a.type) && a.size > 25000 && GM_DOC.test(a.name + ' ' + subject))) && a.size < 12e6);
+  // הצעת מחיר, חוזה, תזכורת, אישור הזמנה... — לא קבלה, לא נכנס בכלל
+  const sw = Scan.subjectWhy(subject); if (sw) { out.notDoc.push(meta.fromName + ' · ' + sw); bump2(run, 'rejected'); return out; }
+  const docs = parts.atts.filter((a) => (/pdf/.test(a.type) || /\.pdf$/i.test(a.name) || (/^image\//.test(a.type) && a.size > 25000 && GM_DOC.test(a.name + ' ' + subject))) && a.size < 3e6);
+  // קבצים גדולים (חוזי השכרה, דו״חות עם תמונות) כבדים מדי לטלפון — קבלה אמיתית כמעט תמיד קטנה
+  const big = parts.atts.filter((a) => (/pdf/.test(a.type) || /\.pdf$/i.test(a.name)) && a.size >= 3e6);
+  if (big.length && !docs.length && /חשבונית|קבלה|invoice|receipt/i.test(subject)) out.action.push(meta.fromName + ' — קובץ גדול (' + fmtDate(meta.date) + '): לבדוק במייל אם זו קבלה');
   const isSms = m.k === 'sms' || (addr === MAIL.me && /sms/i.test(subject + body.slice(0, 200)));
   const docish = GM_DOC.test(subject + ' ' + body.slice(0, 3000) + ' ' + docs.map((d) => d.name).join(' '));
   if (!docs.length && !docish) { bump2(run, 'rejected'); return out; }
@@ -4163,12 +4226,17 @@ async function gmCheckMessage(msg, m, tok, run, onNow) {
     const type = /pdf/.test(a.type) || /\.pdf$/i.test(a.name) ? 'application/pdf' : (a.type || 'image/jpeg');
     let f; try { f = await processFile(new File([bytes], a.name || 'קבלה.pdf', { type })); } catch (e) { continue; }
     const scan = await recognizeFile(f);
+    const dk = gmDocKind(scan, subject, a.name);
+    if (!dk.ok) { out.notDoc.push(meta.fromName + ' · ' + dk.why); continue; }
     const r = await gmDecide(scan.r, scan.source, meta, head + ' ' + body.slice(0, 2000), f, msg, ++n, isSms, out);
     if (r) { await gmSave(r, f); out.added.push(r); bump2(run, 'added'); flowMail('ok'); }
   }
   // אין קובץ — החשבונית בגוף המייל (קבלות של Google, Apple, PayPal וכו׳), או רק קישור
   if (!docs.length) {
     const p = Scan.parse(subject + '\n' + body, { today: C.todayStr() });
+    // גוף המייל חייב להיות קבלה בעצמו — לא רק מייל שיש בו מספר
+    const bk = Scan.docKind(subject + '\n' + body, subject, '');
+    if (!bk.ok || bk.fromSubject) { if (p.total > 0) out.notDoc.push(meta.fromName + ' · ' + (bk.why || 'לא קבלה')); bump2(run, 'rejected'); return out; }
     if (p.total == null || !(p.total > 0)) {
       if (/לצפייה בחשבונית|להורדת החשבונית|view (your )?invoice|download (your )?invoice|לחץ כאן לצפייה/i.test(body)) out.action.push(meta.fromName + ' — חשבונית רק בקישור (' + fmtDate(meta.date) + '): להוריד אותה ולהוסיף');
       else bump2(run, 'rejected');
@@ -4183,6 +4251,15 @@ async function gmCheckMessage(msg, m, tok, run, onNow) {
   return out;
 }
 
+// האם המסמך הוא קבלה / חשבונית מס (ולא הצעת מחיר, חוזה, שובר, אישור הזמנה...)
+function gmDocKind(scan, subject, name) {
+  const r = (scan && scan.r) || {}; const text = (scan && scan.text) || '';
+  if (scan && scan.source === 'ai' && r.docType === 'other') return { ok: false, why: 'לא קבלה' };
+  const dk = Scan.docKind(text, subject, name);
+  // Claude קרא את התמונה ואמר שזו קבלה, והטקסט לא קריא — סומכים על הקריאה
+  if (!dk.ok && !dk.ins && scan && scan.source === 'ai' && r.docType === 'receipt' && Scan.letters(text) < 40) return { ok: true };
+  return dk;
+}
 // הכללים: האם להכניס, באיזה סוג, ומה לבדוק
 async function gmDecide(r, source, meta, ctx, f, msg, n, isSms, out) {
   if (!r) return null;
@@ -4218,7 +4295,7 @@ async function gmDecide(r, source, meta, ctx, f, msg, n, isSms, out) {
     fromMail: true, createdAt: Date.now(), updatedAt: Date.now()
   };
   if (total > 0) {
-    const dup = findDuplicate(exp) || S.expenses.find((x) => x.invoiceNo && exp.invoiceNo && x.invoiceNo === exp.invoiceNo && normName(x.supplier) === normName(exp.supplier));
+    const dup = findDuplicate(exp) || S.expenses.find((x) => !(x.auto && x.auto.notDoc) && x.invoiceNo && exp.invoiceNo && x.invoiceNo === exp.invoiceNo && normName(x.supplier) === normName(exp.supplier));
     if (dup) return null;
   }
   // הטבלה של מיכאל ("סוגי הוצאות שכיחות והכרתם במס הכנסה ובמע״מ") היא שקובעת מה נכנס:
@@ -4972,7 +5049,7 @@ function clientIncomesSheet(k) {
 // כפילות קבלה: אותו ספק, אותו סכום, אותו תאריך
 function findDuplicate(exp) {
   const sup = (exp.supplier || '').trim().toLowerCase();
-  return S.expenses.find((e) => e.id !== exp.id && e.total === exp.total && e.date === exp.date && (e.supplier || '').trim().toLowerCase() === sup);
+  return S.expenses.find((e) => e.id !== exp.id && !(e.auto && e.auto.notDoc) && e.total === exp.total && e.date === exp.date && (e.supplier || '').trim().toLowerCase() === sup);
 }
 
 // ---------- התאמת היתרה לבנק ----------
@@ -5167,7 +5244,7 @@ async function init() {
   window.__batzad = S; window.__batzadOcr = ocrBlob; window.__batzadDB = DB;
   window.__batzadUI = { render, setTab, closeAllSheets, tcCalc, tcAutoRefresh };
   window.__batzadMarkDel = markMailDeleted;
-  window.__batzadDbg = { tcRefreshNow, tcImport, tcData, tcApply, recognizeFile, processFile, gmMorningSync, morningLiveAuto };
+  window.__batzadDbg = { tcRefreshNow, tcImport, tcData, tcApply, recognizeFile, processFile, gmMorningSync, morningLiveAuto, pdfText, bgRun };
   await DB.init();
   try { await loadState(); } catch (e) { reportError(e); S.settings = Object.assign({}, DEFAULT_SETTINGS); S.clients = defaultClients(); S.categories = defaultCategories(); recalc(); }
   await loadMorningLive();
@@ -5177,9 +5254,8 @@ async function init() {
   if (!S.settings.onboarded) onboarding();
   setTimeout(() => { tcHealMail().then(() => tcAutoRefresh()); }, 1800);
   // חזרה מההתחברות לגוגל → ממשיכים ישר לסריקה
-  setTimeout(() => { fixGenericReceipts().catch(() => {}); }, 2500);
   setTimeout(() => { morningLiveAuto(); }, 4000);
-  setTimeout(() => { revalidateAmounts().catch(() => {}); }, 3200);
+  setTimeout(() => { bgRun(); }, 6000);
   const gmBack = gmHandleRedirect();
   if (gmBack && !gmBack.error) { S.tab = 'receipts'; S.recOrigin = 'acc'; render(); }
   if (gmBack) setTimeout(() => { if (gmBack.error) toast(gmBack.error, 4200); else gmailScanSheet(gmBack.from, gmBack.to); }, 900);
@@ -5961,48 +6037,102 @@ async function drGo() {
 // ===================== תיקון חד־פעמי: "אוכל" / "ביטוח" כשם ספק =====================
 // גרסאות קודמות שמו מילת קטגוריה כשם הספק. קוראים שוב את הקובץ ששמור בטלפון ומתקנים את השם — ואם זו הוצאה פרטית (כושר וכו׳) — מסמנים כלא מוכרת.
 const GENERIC_SUP = ['אוכל', 'ביטוח', 'מוסך', 'מונית', 'משלוחים', 'קנייה אונליין', 'חניה', 'חשמל/גז'];
-async function fixGenericReceipts() {
+// ===================== בדיקות ברקע (פעם אחת) — בזהירות, כדי שהאפליקציה לא תיסגר =====================
+// אחת אחרי השנייה, רק טקסט מה־PDF (בלי ציור עמודים ובלי OCR — אלה כבדים לאייפון), קבצים גדולים בצד,
+// ההתקדמות נשמרת אחרי כל קבלה, ואם האפליקציה נסגרה באמצע קבלה — מדלגים עליה מכאן והלאה.
+const BG_KEY = 'bz_bg', BG_MAX = 3e6;
+function bgMark(id) { try { if (id) localStorage.setItem(BG_KEY, id); else localStorage.removeItem(BG_KEY); } catch (e) { /* */ } }
+async function bgIdle() { await sleep(350); let w = 0; while ((sheets.length || document.hidden) && w++ < 400) await sleep(500); }
+async function bgFile(e) {
+  const meta = (e.files || [])[0]; const f = meta && (await DB.get('files', meta.id));
+  if (!f || !f.data) return null; const size = f.data.byteLength || f.data.size || 0;
+  if (size > BG_MAX) return { big: true, name: f.name || meta.name };
+  return { type: f.type || meta.type, data: f.data, name: f.name || meta.name };
+}
+async function bgRun() {
+  if (DB.mode === 'cloud' || bgRun.busy) return; bgRun.busy = true;
+  try {
+    const row = await DB.get('kv', 'bgSkip'); const skip = new Set((row && row.value) || []);
+    let last = ''; try { last = localStorage.getItem(BG_KEY) || ''; } catch (e) { /* */ }
+    if (last) { skip.add(last); bgMark(''); await DB.put('kv', { key: 'bgSkip', value: Array.from(skip).slice(-200) }); }
+    let n = 0;
+    n += await recheckDocs(skip); n += await fixGenericReceipts(skip); n += await revalidateAmounts(skip);
+    if (n) { recalc(); if (!sheets.length) render(); }
+  } catch (e) { /* בפעם הבאה */ } finally { bgMark(''); bgRun.busy = false; }
+}
+
+// מסמכים שנכנסו מהמייל ואינם קבלות (הצעת מחיר, חוזה השכרה, חשבון לתשלום, תזכורת...) — מסומנים "לא קבלה", לא נמחקים
+async function recheckDocs(skip) {
+  const done = await DB.get('kv', 'docCheck1'); if (done && done.value) return 0;
+  const T = tcData(); const ver = new Set(((T && T.mail && T.mail.items) || []).map((x) => x.id));
+  let n = 0;
+  const list = S.expenses.filter((e) => e.src && /^gmail-/.test((e.auto && e.auto.source) || '') && !ver.has(e.id) && !(e.auto && (e.auto.verified || e.auto.dk)));
+  for (const e of list) {
+    if (skip.has(e.id)) continue;
+    await bgIdle(); bgMark(e.id);
+    const subj = e.src.subject || ''; const head = (e.src.from || '') + ' ' + subj;
+    let why = '';
+    for (const [re, w] of GM_SKIP) if (re.test(head)) { why = w; break; }
+    if (!why) why = Scan.subjectWhy(subj);
+    if (!why && e.auto.source !== 'gmail-body') {
+      const f = await bgFile(e);
+      if (f && f.big) why = 'קובץ גדול שאינו קבלה (חוזה / דו״ח)';
+      else if (f && /pdf/.test(f.type || '')) { let text = ''; try { const r = await pdfText(f.data, 3); text = r.text; try { r.doc.destroy(); } catch (x) { /* */ } } catch (x) { text = ''; } const dk = Scan.docKind(text, subj, f.name); if (!dk.ok) why = dk.why; }
+    }
+    if (/mei-?barak/i.test(e.src.from || '') && e.categoryId === 'arnona') e.categoryId = 'water';
+    e.auto = Object.assign({}, e.auto, { dk: 1 }); if (why) { e.auto.notDoc = why; n++; }
+    e.updatedAt = Date.now(); await DB.put('expenses', e); bgMark('');
+  }
+  await DB.put('kv', { key: 'docCheck1', value: Date.now() });
+  if (n) toast(n + (n === 1 ? ' מסמך מהמייל שאינו קבלה הוצא' : ' מסמכים מהמייל שאינם קבלות הוצאו') + ' — לא נמחקו, רק לא נספרים', 4200);
+  return n;
+}
+
+async function fixGenericReceipts(skip) {
   if (DB.mode === 'cloud') return 0;
   const done = await DB.get('kv', 'fixGeneric1'); if (done && done.value) return 0;
   let n = 0;
   for (const e of S.expenses.filter((x) => GENERIC_SUP.includes(String(x.supplier || '').trim()))) {
+    if (skip && skip.has(e.id)) continue;
+    await bgIdle(); bgMark(e.id);
     try {
-      const meta = (e.files || [])[0]; const f = meta && (await DB.get('files', meta.id));
-      let r = null;
-      if (f && f.data) { const sc = await recognizeFile({ type: f.type || meta.type, data: f.data, name: f.name || meta.name }); r = sc && sc.r; }
+      const f = await bgFile(e); let r = null;
+      if (f && !f.big) { const sc = await recognizeFile(f, null, { lite: true }); r = sc && sc.r; }
       const sup = r && r.supplier && !GENERIC_SUP.includes(r.supplier) && r.supplier !== 'קבלה' ? r.supplier : '';
       e.supplier = sup || 'קבלה — לבדוק שם ספק';
       if (r && r.categoryId === 'personal') e.categoryId = 'personal';
       e.auto = Object.assign({}, e.auto || {}, { check: true, notes: ['שם הספק תוקן — לבדוק'].concat((e.auto && e.auto.notes) || []).slice(0, 3) });
       await DB.put('expenses', e); n++;
-    } catch (er) { /* ננסה בפעם הבאה */ return n; }
+    } catch (er) { /* */ }
+    bgMark('');
   }
   await DB.put('kv', { key: 'fixGeneric1', value: Date.now() });
-  if (n) { recalc(); if (!sheets.length) render(); }
   return n;
 }
 
 // ===================== בדיקה חוזרת חד־פעמית של סכומים שהטלפון קרא לבד מ־PDF =====================
 // ב־PDF מסוימים (למשל של חברת החשמל) הטקסט "בולע" ספרות ונקודות, ואז נקרא סכום שגוי (1,623.15 → 12,315).
 // קוראים שוב כל קבלה כזו: אם יש סכום ודאי — מתקנים; אם אין — מסמנים "לבדוק" והיא לא נכנסת לחישוב.
-async function revalidateAmounts() {
+async function revalidateAmounts(skip) {
   if (DB.mode === 'cloud') return 0;
   const done = await DB.get('kv', 'revalid1'); if (done && done.value) return 0;
   let n = 0;
-  const list = S.expenses.filter((e) => e.auto && /^(gmail-pdf|pdf|gmail-body)$/.test(e.auto.source || '') && !e.auto.fixed && !e.auto.verified);
+  const list = S.expenses.filter((e) => e.auto && /^(gmail-pdf|pdf|gmail-body)$/.test(e.auto.source || '') && !e.auto.fixed && !e.auto.verified && !e.auto.rv && !e.auto.notDoc);
   for (const e of list) {
+    if (skip && skip.has(e.id)) continue;
+    await bgIdle(); bgMark(e.id);
     try {
-      const meta = (e.files || [])[0]; const f = meta && (await DB.get('files', meta.id)); if (!f || !f.data) continue;
-      const sc = await recognizeFile({ type: f.type || meta.type, data: f.data, name: f.name || meta.name }); const r = sc && sc.r;
+      const f = await bgFile(e); const sc = f && !f.big ? await recognizeFile(f, null, { lite: true }) : null; const r = sc && sc.r;
       const t = r && r.total != null ? Math.round(r.total * 100) : 0;
       if (t > 0 && r.sure) {
         if (t !== e.total) { e.auto = Object.assign({}, e.auto, { notes: ['הסכום תוקן ל־' + moneyText(t) + ' (היה ' + moneyText(e.total) + ')'].concat(e.auto.notes || []).slice(0, 3), check: true }); e.total = t; e.vat = r.vat != null && e.taxInvoice ? Math.round(r.vat * 100) : e.vat; n++; }
-      } else { e.auto = Object.assign({}, e.auto, { needsReview: true, notes: ['הסכום לא ודאי (' + moneyText(e.total) + ') — לבדוק מול הקבלה'].concat(e.auto.notes || []).slice(0, 3) }); n++; }
-      e.updatedAt = Date.now(); await DB.put('expenses', e);
-    } catch (er) { return n; }
+      } else if (e.auto.source !== 'gmail-body') { e.auto = Object.assign({}, e.auto, { needsReview: true, notes: ['הסכום לא ודאי (' + moneyText(e.total) + ') — לבדוק מול הקבלה'].concat(e.auto.notes || []).slice(0, 3) }); n++; }
+      e.auto = Object.assign({}, e.auto, { rv: 1 }); e.updatedAt = Date.now(); await DB.put('expenses', e);
+    } catch (er) { /* */ }
+    bgMark('');
   }
   await DB.put('kv', { key: 'revalid1', value: Date.now() });
-  if (n) { recalc(); if (!sheets.length) render(); toast(n + (n === 1 ? ' קבלה נבדקה מחדש' : ' קבלות נבדקו מחדש') + ' — סכומים לא ודאיים סומנו לבדיקה', 4200); }
+  if (n) toast(n + (n === 1 ? ' קבלה נבדקה מחדש' : ' קבלות נבדקו מחדש') + ' — סכומים לא ודאיים סומנו לבדיקה', 4200);
   return n;
 }
 
