@@ -1509,7 +1509,7 @@ button,a,label,.chip,.seg button,.switch,input,select{touch-action:manipulation}
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.23-2238';
+const VERSION = '2026.12.23-2246';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -5535,6 +5535,26 @@ window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); wind
 window.addEventListener('appinstalled', () => { window.__bip = null; render(); });
 window.addEventListener('unhandledrejection', (e) => { reportError(e.reason || e); });
 
+// עדכון לבד: בפתיחה ובכל חזרה לאפליקציה בודקים באתר אם יש גרסה חדשה, ואם כן טוענים אותה (לא באמצע פעולה)
+let updAt = 0, updWait = 0;
+async function autoUpdate() {
+  if (inFrame || DB.mode === 'cloud' || !/^https?:$/.test(location.protocol) || !navigator.onLine || Date.now() - updAt < 20000) return;
+  updAt = Date.now();
+  try {
+    const r = await fetch('sw.js?u=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
+    const m = (await r.text()).match(/batzad-([0-9.]+-[0-9]+)/); if (!m || m[1] <= VERSION) return;
+    if (sessionStorage.getItem('bz_upd') === m[1]) return; // כבר ניסינו — לא נכנסים ללולאה
+    const go = async () => {
+      if (sheets.length || document.querySelector('.dialog') || bgRun.busy) { clearTimeout(updWait); updWait = setTimeout(go, 3000); return; }
+      sessionStorage.setItem('bz_upd', m[1]);
+      try { localStorage.setItem('bz_last', JSON.stringify({ t: Date.now(), tab: S.tab, ro: S.recOrigin })); } catch (e) { /* */ }
+      try { const g = await navigator.serviceWorker.getRegistration(); if (g) await withLimit(g.update(), 5000); } catch (e) { /* */ }
+      location.reload();
+    };
+    go();
+  } catch (e) { /* אין רשת — בפעם הבאה */ }
+}
+
 async function init() {
   window.__batzad = S; window.__batzadOcr = ocrBlob; window.__batzadDB = DB;
   window.__batzadUI = { render, setTab, closeAllSheets, tcCalc, tcAutoRefresh };
@@ -5555,6 +5575,7 @@ async function init() {
   setTimeout(() => { tcHealMail().then(() => tcAutoRefresh()); }, 1800);
   // חזרה מההתחברות לגוגל → ממשיכים ישר לסריקה
   setTimeout(() => { morningLiveAuto(); }, 4000);
+  setTimeout(autoUpdate, 1500);
   setTimeout(() => { bgRun(); }, 6000);
   const gmBack = gmHandleRedirect();
   if (gmBack && !gmBack.error) { S.tab = 'receipts'; S.recOrigin = 'acc'; render(); }
@@ -5564,7 +5585,7 @@ async function init() {
   setTimeout(resolvePendingSend, 2500);
   document.addEventListener('visibilitychange', async () => {
     if (document.hidden) { saveLast(); return; }
-    setTimeout(sweepLayers, 600);
+    setTimeout(sweepLayers, 600); setTimeout(autoUpdate, 1200);
     setTimeout(resolvePendingSend, 1500);
     setTimeout(tcAutoRefresh, 1500);
     const before = S.calc && S.calc.today;
