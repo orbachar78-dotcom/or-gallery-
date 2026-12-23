@@ -916,6 +916,16 @@ button,a,label,.chip,.seg button,.switch,input,select{touch-action:manipulation}
 .tolist summary{cursor:pointer;font-weight:700;font-size:14px}
 .tolist .tsrow{display:grid;grid-template-columns:1fr auto auto;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
 
+/* ---------- מסך קל: בלי טשטוש חי ובלי אנימציות אינסופיות. באייפון אלה מעמיסים על הציור עד שהמסך נתקע ---------- */
+#app *,.tabbar,.sheet,.sheet *,.dialog,.scrim,.toast{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.card,.askbar,.banner{background:linear-gradient(180deg,#22252c,#191b21)}
+.banner.ok.sentban{background:#14241d}
+.tabbar{background:#16181d}
+.sheet{background:#111317}
+.logo-anim *,.aiscan::after,.bubble,.hero .bubble,.pdot::after,.wave{animation:none!important}
+/* שכבה או גיליון שנסגרים לא תופסים לחיצות */
+.scrim:not(.on),.sheet:not(.on),.dialog:not(.on){pointer-events:none}
+
 </style>
 </head>
 <body>
@@ -1499,7 +1509,7 @@ button,a,label,.chip,.seg button,.switch,input,select{touch-action:manipulation}
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.23-2053';
+const VERSION = '2026.12.23-2148';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -1627,7 +1637,9 @@ const DEFAULT_SETTINGS = {
 let hapticEl = null;
 function haptic() {
   try {
-    if (!isIOS) { if (navigator.vibrate) navigator.vibrate(8); return; }
+    // באייפון: בלי רטט. הדרך היחידה שם היא ללחוץ בקוד על מתג נסתר באמצע הלחיצה של המשתמש, וזה מסתכן בתקיעת המגע
+    if (isIOS) return;
+    if (navigator.vibrate) navigator.vibrate(8); return;
     if (!hapticEl) { hapticEl = document.createElement('label'); hapticEl.setAttribute('aria-hidden', 'true'); hapticEl.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden'; const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1; hapticEl.appendChild(i); document.body.appendChild(hapticEl); }
     hapticEl.click();
   } catch (e) { /* ignore */ }
@@ -1879,6 +1891,13 @@ function openSheet(opts) {
   if (opts.onMount) { try { opts.onMount(el); } catch (e) { reportError(e); } }
   if (!opts.noFocus) setTimeout(() => { try { el.focus({ preventScroll: true }); } catch (e) { /* */ } }, 50);
   return el;
+}
+// ניקוי שכבות יתומות (האייפון הקפיא את האפליקציה באמצע סגירה) — אחרת שכבה שקופה חוסמת כל לחיצה
+function sweepLayers() {
+  const live = new Set(); sheets.forEach((r) => { live.add(r.el); live.add(r.scrim); });
+  document.querySelectorAll('.sheet,.scrim:not(.dscrim)').forEach((e) => { if (!live.has(e)) e.remove(); });
+  if (!document.querySelector('.dialog')) document.querySelectorAll('.dscrim').forEach((e) => e.remove());
+  if (!sheets.length) lockScroll(false);
 }
 function topSheet() { return sheets[sheets.length - 1]; }
 function closeSheet(all) {
@@ -5518,6 +5537,7 @@ async function init() {
   setTimeout(resolvePendingSend, 2500);
   document.addEventListener('visibilitychange', async () => {
     if (document.hidden) { saveLast(); return; }
+    setTimeout(sweepLayers, 600);
     setTimeout(resolvePendingSend, 1500);
     setTimeout(tcAutoRefresh, 1500);
     const before = S.calc && S.calc.today;
