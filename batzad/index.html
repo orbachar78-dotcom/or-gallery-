@@ -1509,7 +1509,7 @@ button,a,label,.chip,.seg button,.switch,input,select{touch-action:manipulation}
 
 // ===================== core =====================
 const C = window.Calc;
-const VERSION = '2026.12.23-2148';
+const VERSION = '2026.12.23-2238';
 const APP_URL = 'https://orbachar.online/batzad/';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -1649,6 +1649,8 @@ function haptic() {
 // שני מנועים עם אותו ממשק: ענן של Claude (db + assets) כשהאפליקציה רצה בתוך Claude, ו־IndexedDB באייפון.
 const STORES = ['kv', 'incomes', 'expenses', 'payments', 'transfers', 'files'];
 const clone = (o) => JSON.parse(JSON.stringify(o));
+// האייפון מנתק לפעמים את האחסון כשהאפליקציה ברקע, והבקשה לא חוזרת אף פעם. לכן לכל בקשה יש זמן קצוב, ואז פותחים חיבור חדש
+function withLimit(p, ms, name) { let t; return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => { const e = new Error(name || 'timeout'); e.name = 'LimitError'; rej(e); }, ms); })]).finally(() => clearTimeout(t)); }
 const DB = {
   db: null, mem: null, ok: false, mode: 'local', cloud: null, assets: null,
   open() {
@@ -1685,7 +1687,7 @@ const DB = {
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* ignore */ }
     return this.ok;
   },
-  async ensure() { if (this.mode === 'local' && !this.db) this.db = await this.open(); },
+  async ensure() { if (this.mode === 'local' && !this.db) this.db = await withLimit(this.open(), 5000, 'האחסון בטלפון לא מגיב — לסגור את האפליקציה לגמרי ולפתוח שוב'); },
   async run(store, mode, fn) {
     await this.ensure();
     const attempt = () => new Promise((res, rej) => {
@@ -1698,8 +1700,9 @@ const DB = {
       t.onerror = () => rej(t.error || new Error('tx'));
       t.onabort = () => rej(t.error || new Error('abort'));
     });
-    try { return await attempt(); } catch (e) {
-      if (e && (e.name === 'InvalidStateError' || e.name === 'TransactionInactiveError' || /closing|closed/i.test(e.message || ''))) { this.db = await this.open(); return attempt(); }
+    const ms = store === 'files' ? 6000 : 3500;
+    try { return await withLimit(attempt(), ms); } catch (e) {
+      if (e && (e.name === 'LimitError' || e.name === 'UnknownError' || /connection|server lost/i.test(e.message || '') || e.name === 'InvalidStateError' || e.name === 'TransactionInactiveError' || /closing|closed/i.test(e.message || ''))) { const old = this.db; this.db = null; try { if (old) old.close(); } catch (x) { /* */ } await this.ensure(); return withLimit(attempt(), ms, 'האחסון בטלפון לא מגיב — לסגור את האפליקציה לגמרי ולפתוח שוב'); }
       throw e;
     }
   },
@@ -1913,10 +1916,12 @@ function closeAllSheets() { while (sheets.length) closeSheet(); }
 // גרירה למטה לסגירה (רק מהידית/כותרת)
 function attachDrag(el) {
   let y0 = null, dy = 0;
-  const start = (e) => { if (!e.target.closest('.grab,.sh') || e.target.closest('button')) return; y0 = e.touches ? e.touches[0].clientY : e.clientY; dy = 0; el.style.transition = 'none'; };
+  const start = (e) => { if (y0 != null) { y0 = null; el.style.transition = ''; el.style.transform = ''; } if (!e.target.closest('.grab,.sh') || e.target.closest('button')) return; y0 = e.touches ? e.touches[0].clientY : e.clientY; dy = 0; el.style.transition = 'none'; };
   const move = (e) => { if (y0 == null) return; const y = e.touches ? e.touches[0].clientY : e.clientY; dy = Math.max(0, y - y0); el.style.transform = 'translateY(' + dy + 'px)'; };
   const end = () => { if (y0 == null) return; el.style.transition = ''; el.style.transform = ''; if (dy > 110 && topSheet() && topSheet().el === el && !topSheet().opts.modal) closeSheet(); y0 = null; };
   el.addEventListener('touchstart', start, { passive: true }); el.addEventListener('touchmove', move, { passive: true }); el.addEventListener('touchend', end);
+  // האייפון קטע את הגרירה (התראה, מחווה מהקצה): מחזירים למקום, אחרת הגיליון זז בכל נגיעה והלחיצות נבלעות
+  el.addEventListener('touchcancel', () => { y0 = null; dy = 0; el.style.transition = ''; el.style.transform = ''; });
 }
 
 // דיאלוג אישור — מחזיר Promise<boolean>
@@ -4655,7 +4660,7 @@ function reportData(opts) {
 }
 
 async function buildReportPdf(R, opts, onProg) {
-  const L = await loadPdfLib();
+  const L = await withLimit(loadPdfLib(), 20000, 'רכיב ה־PDF לא נטען. בדוק אינטרנט ונסה שוב');
   const doc = await L.PDFDocument.create();
   doc.setTitle(R.title); doc.setAuthor(S.settings.name); doc.setCreator('בצד'); doc.setProducer('בצד');
   const prog = (p, t) => { try { onProg && onProg(p, t); } catch (e) { /* */ } };
@@ -4682,7 +4687,7 @@ async function buildReportPdf(R, opts, onProg) {
         const box = { x: 28, y: 28, w: A4[0] - 56, h: A4[1] - 28 - 28 - 34 - 10 };
         const addCaption = (page) => page.drawImage(capPng, { x: 28, y: A4[1] - 28 - 34, width: A4[0] - 56, height: 34 });
         const fit = (w, h) => { const k = Math.min(box.w / w, box.h / h); const dw = w * k, dh = h * k; return { x: box.x + (box.w - dw) / 2, y: box.y + (box.h - dh), width: dw, height: dh }; };
-        let rec = await DB.get('files', meta.id); if ((!rec || !rec.data) && meta.remote) rec = await ensureLocalFile(meta);
+        let rec = null; try { rec = await DB.get('files', meta.id); if ((!rec || !rec.data) && meta.remote) rec = await withLimit(ensureLocalFile(meta), 20000); } catch (err) { rec = null; }
         if (!rec) { problems.push(meta.name); const p = doc.addPage(A4); addCaption(p); done++; continue; }
         if (rec.type !== 'application/pdf') {
           try { const img = rec.type === 'image/png' ? await doc.embedPng(rec.data) : await doc.embedJpg(rec.data); const p = doc.addPage(A4); addCaption(p); p.drawImage(img, fit(img.width, img.height)); }
@@ -4691,7 +4696,7 @@ async function buildReportPdf(R, opts, onProg) {
         }
         let ok = false;
         try {
-          const src = await L.PDFDocument.load(rec.data.slice(0), { ignoreEncryption: true, updateMetadata: false });
+          const src = await withLimit(L.PDFDocument.load(rec.data.slice(0), { ignoreEncryption: true, updateMetadata: false }), 15000);
           if (src.isEncrypted) throw new Error('encrypted');
           const emb = await doc.embedPdf(src, src.getPageIndices());
           for (const ep of emb) { const p = doc.addPage(A4); addCaption(p); p.drawPage(ep, fit(ep.width, ep.height)); }
@@ -4699,8 +4704,8 @@ async function buildReportPdf(R, opts, onProg) {
         } catch (err) { /* fallback below */ }
         if (!ok) {
           try {
-            const pd = await pdfOpen(rec.data);
-            for (let n = 1; n <= pd.numPages; n++) { const cv = await pdfPageToCanvas(pd, n, 1600); const jpg = await doc.embedJpg(await cvBytes(cv, 'image/jpeg', 0.88)); const p = doc.addPage(A4); addCaption(p); p.drawImage(jpg, fit(jpg.width, jpg.height)); }
+            const pd = await withLimit(pdfOpen(rec.data), 15000);
+            for (let n = 1; n <= pd.numPages; n++) { const cv = await withLimit(pdfPageToCanvas(pd, n, 1600), 15000); const jpg = await doc.embedJpg(await cvBytes(cv, 'image/jpeg', 0.88)); const p = doc.addPage(A4); addCaption(p); p.drawImage(jpg, fit(jpg.width, jpg.height)); }
             ok = true;
           } catch (err2) { problems.push(meta.name); }
         }
@@ -4735,8 +4740,11 @@ async function frameSave(file, onShared) {
 function shareOrDownload(file, onShared) {
   if (inFrame) return frameSave(file, onShared);
   if (canShareFiles(file)) {
+    toast('פותח את חלון השיתוף…', 1800);
     return navigator.share({ files: [file] }).then(() => { if (onShared) onShared(); return 'shared'; }).catch((e) => {
       if (e && e.name === 'AbortError') { toast('השיתוף בוטל'); return 'aborted'; }
+      // באייפון "הורדה" מתוך אפליקציה מותקנת פותחת מסך בלי חזרה — לא עושים את זה
+      if (isIOS) { toast(e && e.name === 'InvalidStateError' ? 'חלון השיתוף הקודם עוד פתוח באייפון. סגור את האפליקציה לגמרי, פתח ונסה שוב' : 'האייפון לא פתח את השיתוף. לחץ שוב על הכפתור', 6000); return 'failed'; }
       try { downloadBlob(file, file.name); toast('הקובץ ירד למכשיר'); } catch (x) { toast('לא הצלחתי לשתף: ' + (e.message || e)); }
       return 'downloaded';
     });
@@ -4767,7 +4775,7 @@ function exportSheet(mode, preset) {
     '<div class="toggle"><label for="exRec" style="flex:1"><b>כל הקבלות כקבצים</b><div class="hint">כל קבלה בעמוד משלה, עם פרטים בראש העמוד</div></label>' + switchHtml('exRec', true, 'קבלות') + '</div>' +
     '<div class="toggle"><label for="exUnsent" style="flex:1"><b>רק קבלות שעוד לא נשלחו</b></label>' + switchHtml('exUnsent', wa, 'רק שלא נשלחו') + '</div>' +
     '<div id="exInfo" class="small muted"></div>' +
-    '<div id="exStage"><button class="btn block ' + (wa ? 'wa' : '') + '" data-a="buildExport">' + (wa ? I.wa + 'הכן לשליחה' : I.pdf + 'הכן PDF') + '</button></div>';
+    '<div id="exStage"><button class="btn block ' + (wa ? 'wa' : '') + '" data-a="buildExport">' + (wa ? I.wa + 'הכן לשליחה' : I.pdf + 'הכן PDF') + '</button></div><p class="small muted" style="text-align:center;margin-top:14px">גרסה ' + esc(VERSION) + '</p>';
   const el = openSheet({ title: wa ? 'שליחה לרו״ח' : 'ייצוא PDF', body, full: true, left: { label: 'סגור' } });
   el.dataset.mode = mode; el.dataset.project = preset.project || ''; el.dataset.origin = og; el._info = () => info();
   const info = () => { const R = reportData(readExportOpts(el)); $('#exInfo', el).textContent = (R.withIncomes ? R.incomes.length + ' הכנסות · ' : '') + R.expenses.length + ' קבלות בתקופה' + (readExportOpts(el).unsentOnly ? ' · ' + R.receipts.length + ' שעוד לא נשלחו' + (R.dupSkipped ? ' · ' + R.dupSkipped + ' כפולות של קבלות שכבר נשלחו — לא יישלחו שוב' : '') : ''); resetExportStage(el); };
@@ -4775,16 +4783,18 @@ function exportSheet(mode, preset) {
   info();
 }
 function readExportOpts(el) { const r = $('#exRange', el); return { range: r ? r.value : 'all', project: el.dataset.project || '', origin: el.dataset.origin || '', summary: $('#exSum', el).checked, receipts: $('#exRec', el).checked, unsentOnly: $('#exUnsent', el).checked, withIncomes: !!($('#exInc', el) && $('#exInc', el).checked) }; }
-function resetExportStage(el) { if (el._built) { el._built = null; $('#exStage', el).innerHTML = '<button class="btn block ' + (el.dataset.mode === 'wa' ? 'wa' : '') + '" data-a="buildExport">' + (el.dataset.mode === 'wa' ? I.wa + 'הכן לשליחה' : I.pdf + 'הכן PDF') + '</button>'; } }
+function resetExportStage(el, force) { el._gen = (el._gen || 0) + 1; if (el._built || el._building || force) { el._building = false; el._built = null; $('#exStage', el).innerHTML = '<button class="btn block ' + (el.dataset.mode === 'wa' ? 'wa' : '') + '" data-a="buildExport">' + (el.dataset.mode === 'wa' ? I.wa + 'הכן לשליחה' : I.pdf + 'הכן PDF') + '</button>'; } }
 async function buildExport() {
   const el = topSheet().el; const opts = readExportOpts(el);
   if (!opts.summary && !opts.receipts) { toast('בחר לפחות דף סיכום או קבלות'); return; }
   const R = reportData(opts);
   if (!R.expenses.length && !(R.withIncomes && R.incomes.length)) { toast('אין קבלות בתקופה הזו'); return; }
+  if (el._building) return; el._gen = (el._gen || 0) + 1; const gen = el._gen; el._building = true;
   const stage = $('#exStage', el);
   stage.innerHTML = '<div class="prog"><i id="exBar"></i></div><div class="small muted" id="exTxt" style="margin-top:6px" role="status">מתחיל…</div>';
   try {
     const out = await buildReportPdf(R, opts, (p, t) => { const b = $('#exBar', el); if (b) b.style.width = Math.round(p * 100) + '%'; const tt = $('#exTxt', el); if (tt) tt.textContent = t; });
+    if (el._gen !== gen) return; el._building = false;
     const file = new File([out.bytes], R.fileName, { type: 'application/pdf' });
     el._built = { file, R, opts };
     const size = file.size > 1048576 ? (file.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(file.size / 1024)) + ' KB';
@@ -4801,11 +4811,12 @@ async function buildExport() {
       '</div>';
     const f = stage.querySelector('[data-a="confirmSend"]'); if (f) f.focus({ preventScroll: true });
   } catch (e) {
+    if (el._gen !== gen) return; el._building = false;
     stage.innerHTML = '<div class="banner warn">' + I.info + '<div class="bt"><b>לא הצלחתי להכין את הקובץ</b>' + esc(e.message || String(e)) + '</div></div><button class="btn block" data-a="buildExport">נסה שוב</button>';
   }
 }
 function confirmSend() {
-  const el = topSheet().el; const b = el._built; if (!b) return;
+  const el = topSheet().el; const b = el._built; if (!b) { resetExportStage(el, true); toast('צריך להכין את הקובץ שוב'); return; }
   const wa = el.dataset.mode === 'wa';
   if (!wa) { shareOrDownload(b.file, null); return; }
   // האייפון סוגר לפעמים את האפליקציה בזמן שוואטסאפ פתוח — לכן קודם שומרים "שליחה בדרך",
@@ -5496,6 +5507,22 @@ document.addEventListener('click', (e) => {
   if (b.tagName === 'A') e.preventDefault();
   try { const r = fn(b, e); if (r && r.catch) r.catch(reportError); } catch (err) { reportError(err); }
 });
+// גיבוי ללחיצות: אם האצבע נגעה בכפתור והאייפון לא שלח "לחיצה" תוך 350 מ״ש — מפעילים אותה כאן, פעם אחת
+(function () {
+  let t0 = null, timer = 0, faked = null, at = 0;
+  const pick = (n) => (n && n.closest ? n.closest('button') : null);
+  document.addEventListener('touchstart', (e) => { const t = e.touches[0]; const b = pick(e.target); t0 = b && e.touches.length === 1 ? { b, x: t.clientX, y: t.clientY, at: Date.now() } : null; }, { passive: true, capture: true });
+  document.addEventListener('touchmove', (e) => { const t = e.touches[0]; if (t0 && Math.hypot(t.clientX - t0.x, t.clientY - t0.y) > 10) t0 = null; }, { passive: true, capture: true });
+  document.addEventListener('touchcancel', () => { t0 = null; }, { passive: true, capture: true });
+  document.addEventListener('touchend', () => {
+    const s = t0; t0 = null; if (!s || Date.now() - s.at > 700) return;
+    clearTimeout(timer); timer = setTimeout(() => { if (s.b.isConnected && !s.b.disabled) { faked = s.b; at = Date.now(); s.b.click(); } }, 350);
+  }, { passive: true, capture: true });
+  document.addEventListener('click', (e) => {
+    if (!e.isTrusted) return; clearTimeout(timer);
+    if (faked && Date.now() - at < 1000 && pick(e.target) === faked) { e.stopPropagation(); e.preventDefault(); } faked = null;
+  }, true);
+})();
 document.addEventListener('change', (e) => {
   const t = e.target;
   if (t && t.matches && t.matches('input[data-scan]')) { const files = Array.from(t.files || []); t.value = ''; scanFiles(files).catch(reportError); }
